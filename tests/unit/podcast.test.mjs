@@ -35,3 +35,17 @@ test('Unpublished and future episodes remain unavailable publicly', () => {
     assert.equal(podcastEpisodeSlug('../admin'), '');
     assert.equal(podcastEpisodeSlug('ep-001'), 'ep-001');
 });
+
+test('Threads banner is opt-in and accepts only valid HTTPS Threads profile URLs', () => {
+    const defaults = normalizePodcastSettings(null);
+    assert.equal(defaults.threadsBannerEnabled, false);
+    assert.equal(defaults.threadsUrl, '');
+    const valid = normalizePodcastSettings({ threadsBannerEnabled: true, threadsUrl: 'https://www.threads.com/@creator?x=1', threadsBannerTitle: 'Join us' });
+    assert.equal(valid.threadsBannerEnabled, true);
+    assert.equal(valid.threadsUrl, 'https://www.threads.com/@creator');
+    assert.equal(valid.threadsBannerTitle, 'Join us');
+    for (const url of ['https://threads.com.evil.example/@creator','http://threads.com/@creator','https://threads.com:444/@creator','https://threads.net/@creator/post/123','javascript:alert(1)']) {
+        assert.equal(normalizePodcastSettings({ threadsUrl: url }).threadsUrl, '');
+    }
+    assert.equal(normalizePodcastSettings({ threadsUrl: 'https://www.threads.net/@creator' }).threadsUrl, 'https://www.threads.net/@creator');
+});
