@@ -41,6 +41,15 @@ export default async function PodcastAdmin({ searchParams }: { searchParams: Pro
             <Field name="description" label="Description" value={settings.description} multiline />
             <Field name="rss" label="Spotify / Anchor RSS feed URL" value={settings.rss} />
             <p className="text-xs text-muted-foreground">Administrators can preview the page in Admin only mode before saving any settings or episodes. Public navigation is manual; add /podcast through Navigation when ready.</p>
+            <fieldset className="space-y-4 rounded-xl border border-foreground/10 p-4">
+                <legend className="px-2 text-sm font-semibold">Threads banner</legend>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="threadsBannerEnabled" defaultChecked={settings.threadsBannerEnabled} /> Show Threads banner</label>
+                <Field name="threadsUrl" label="Threads profile URL (https://www.threads.com/@username)" value={settings.threadsUrl} />
+                <Field name="threadsBannerTitle" label="Banner title" value={settings.threadsBannerTitle} />
+                <Field name="threadsBannerDescription" label="Banner description" value={settings.threadsBannerDescription} multiline />
+                <div className="grid gap-4 sm:grid-cols-2"><Field name="threadsBannerCta" label="Button label" value={settings.threadsBannerCta} /><Field name="threadsBannerImage" label="Optional artwork URL or local path" value={settings.threadsBannerImage} /></div>
+                <p className="text-xs text-muted-foreground">The banner appears only when enabled and a valid Threads profile URL is saved. No external widget or tracking script is loaded.</p>
+            </fieldset>
             <button className={button}>Save settings</button>
         </form>
         <form action={importPodcastRss} className={panel}><h2 className="text-xl font-semibold">RSS import</h2><p className="text-sm text-muted-foreground">Save the original feed URL first. Imports up to 100 recent feed entries as drafts. Repeated imports do not overwrite edited episodes.</p><button className={button}>Import from RSS</button></form>
