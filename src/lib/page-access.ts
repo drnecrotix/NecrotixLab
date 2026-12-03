@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 
 export const PAGE_ACCESS_CONFIG_SLUG = '__page-access-config';
 
-export const MANAGED_PAGE_KEYS = ['wiki', 'blog', 'gallery', 'store', 'projects', 'journey', 'resume'] as const;
+export const MANAGED_PAGE_KEYS = ['wiki', 'blog', 'gallery', 'store', 'projects', 'journey', 'resume', 'podcast'] as const;
 export type ManagedPageKey = (typeof MANAGED_PAGE_KEYS)[number];
 export type ManagedPageAccessMode = 'PUBLIC' | 'DISABLED' | 'ADMIN_ONLY';
 export type ManagedPageAccessSettings = Record<ManagedPageKey, ManagedPageAccessMode>;
@@ -17,6 +17,7 @@ export const defaultManagedPageAccessSettings: ManagedPageAccessSettings = {
     projects: 'PUBLIC',
     journey: 'PUBLIC',
     resume: 'PUBLIC',
+    podcast: 'ADMIN_ONLY',
 };
 
 const validModes = new Set<ManagedPageAccessMode>(['PUBLIC', 'DISABLED', 'ADMIN_ONLY']);
@@ -38,7 +39,15 @@ export async function getManagedPageAccessSettings() {
             where: { slug: PAGE_ACCESS_CONFIG_SLUG },
             select: { content: true },
         });
-        return normalizeManagedPageAccessSettings(config?.content);
+        const settings = normalizeManagedPageAccessSettings(config?.content);
+        const source = config?.content;
+        const explicit = source && typeof source === 'object' && !Array.isArray(source) && 'podcast' in source && validModes.has(source.podcast as ManagedPageAccessMode);
+        if (!explicit) {
+            const legacy = await prisma.page.findUnique({ where: { slug: '__podcast-config' }, select: { content: true } });
+            const content = legacy?.content;
+            if (content && typeof content === 'object' && !Array.isArray(content) && 'enabled' in content && content.enabled === true) settings.podcast = 'PUBLIC';
+        }
+        return settings;
     } catch {
         return defaultManagedPageAccessSettings;
     }
