@@ -22,7 +22,8 @@ function refresh() {
 
 export async function savePodcastSettings(form: FormData) {
     await requireEditor();
-    const content = normalizePodcastSettings({ ...Object.fromEntries(form.entries()), enabled: form.get('enabled') === 'on' });
+    const current = await loadPodcastSettings();
+    const content = normalizePodcastSettings({ ...Object.fromEntries(form.entries()), enabled: current.enabled });
     await prisma.page.upsert({ where: { slug: PODCAST_CONFIG_SLUG },
         create: { slug: PODCAST_CONFIG_SLUG, title: 'Podcast configuration', status: 'DRAFT', content },
         update: { status: 'DRAFT', content } });
