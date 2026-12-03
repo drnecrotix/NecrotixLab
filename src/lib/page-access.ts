@@ -43,7 +43,7 @@ export async function getManagedPageAccessSettings() {
         const source = config?.content;
         const explicit = source && typeof source === 'object' && !Array.isArray(source) && 'podcast' in source && validModes.has(source.podcast as ManagedPageAccessMode);
         if (!explicit) {
-            const legacy = await prisma.page.findUnique({ where: { slug: '__podcast-config' }, select: { content: true } });
+            const legacy = await prisma.page.findUnique({ where: { slug: '__podcast-config' }, select: { content: true } }).catch(() => null);
             const content = legacy?.content;
             if (content && typeof content === 'object' && !Array.isArray(content) && 'enabled' in content && content.enabled === true) settings.podcast = 'PUBLIC';
         }
