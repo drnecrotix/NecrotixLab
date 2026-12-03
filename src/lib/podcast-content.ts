@@ -36,6 +36,14 @@ export function podcastYouTubeId(value: unknown): string {
     } catch { return ''; }
 }
 
+export function podcastThreadsUrl(value: unknown): string {
+    const safe = podcastUrl(value);
+    if (!safe) return '';
+    const url = new URL(safe);
+    if (!['threads.com', 'www.threads.com', 'threads.net', 'www.threads.net'].includes(url.hostname) || url.port || !/^\/@[a-zA-Z0-9._]+\/?$/.test(url.pathname)) return '';
+    return url.origin + url.pathname;
+}
+
 export function normalizePodcastSettings(value: unknown) {
     const r = record(value);
     return {
@@ -48,6 +56,12 @@ export function normalizePodcastSettings(value: unknown) {
         youtube: podcastUrl(r.youtube),
         apple: podcastUrl(r.apple),
         rss: podcastUrl(r.rss),
+        threadsBannerEnabled: r.threadsBannerEnabled === true,
+        threadsUrl: podcastThreadsUrl(r.threadsUrl),
+        threadsBannerTitle: podcastText(r.threadsBannerTitle, 120) || 'Continue the conversation',
+        threadsBannerDescription: podcastText(r.threadsBannerDescription, 500) || 'Follow the podcast on Threads for thoughts, updates and discussions between episodes.',
+        threadsBannerCta: podcastText(r.threadsBannerCta, 60) || 'Follow on Threads',
+        threadsBannerImage: podcastImage(r.threadsBannerImage),
     };
 }
 
