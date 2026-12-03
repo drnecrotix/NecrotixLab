@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { getManagedPageAccessSettings, isManagedPagePublic, requireManagedPageAccess } from '@/lib/page-access';
+import { FeatureInDevelopment } from '@/components/layout/FeatureInDevelopment';
 import { loadPodcastSettings, loadPodcastEpisodes } from '@/lib/podcast-server';
 import { getPublicSiteUrl } from '@/lib/social-metadata';
 import { PodcastPlayer } from '@/components/podcast/PodcastPlayer';
@@ -9,15 +10,16 @@ import { PodcastPlayer } from '@/components/podcast/PodcastPlayer';
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
+    const access = await getManagedPageAccessSettings();
+    if (!isManagedPagePublic(access, 'podcast')) return { robots: { index: false, follow: false } };
     const settings = await loadPodcastSettings();
-    if (!settings.enabled) return { robots: { index: false, follow: false } };
     const canonical = getPublicSiteUrl() + '/podcast';
     return { title: settings.title, description: settings.description, alternates: { canonical }, openGraph: { title: settings.title, description: settings.description, url: canonical, type: 'website', images: settings.cover ? [settings.cover] : undefined } };
 }
 
 export default async function PodcastPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string }> }) {
+    if (!await requireManagedPageAccess('podcast')) return <FeatureInDevelopment />;
     const [settings, episodes, params] = await Promise.all([loadPodcastSettings(), loadPodcastEpisodes(), searchParams]);
-    if (!settings.enabled) notFound();
     const latest = episodes.find(e => e.featured) || episodes[0];
     const query = typeof params.q === 'string' ? params.q.slice(0, 200) : '';
     const category = typeof params.category === 'string' ? params.category.slice(0, 80) : '';
