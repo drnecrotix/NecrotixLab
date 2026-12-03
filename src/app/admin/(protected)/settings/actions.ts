@@ -101,6 +101,7 @@ export async function updatePageAccessSettings(form: FormData) {
             projects: field(form, 'projectsAccess', 20),
             journey: field(form, 'journeyAccess', 20),
             resume: field(form, 'resumeAccess', 20),
+            podcast: field(form, 'podcastAccess', 20),
         });
 
         await prisma.page.upsert({
@@ -123,6 +124,9 @@ export async function updatePageAccessSettings(form: FormData) {
         revalidatePath('/journey', 'layout');
         revalidatePath('/experience', 'layout');
         revalidatePath('/resume', 'layout');
+        revalidatePath('/podcast', 'layout');
+        revalidatePath('/admin/podcast');
+        revalidatePath('/api/navigation');
         revalidatePath('/sitemap.xml');
         revalidatePath('/admin/settings');
     } catch (error) {
