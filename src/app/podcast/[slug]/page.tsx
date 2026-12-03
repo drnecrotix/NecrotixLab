@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { getManagedPageAccessSettings, isManagedPagePublic, requireManagedPageAccess } from '@/lib/page-access';
+import { FeatureInDevelopment } from '@/components/layout/FeatureInDevelopment';
 import { loadPodcastSettings, loadPodcastEpisodes } from '@/lib/podcast-server';
 import { getPublicSiteUrl } from '@/lib/social-metadata';
 import { PodcastPlayer } from '@/components/podcast/PodcastPlayer';
@@ -10,13 +12,14 @@ export const dynamic = 'force-dynamic';
 
 async function load(slug: string) {
     const settings = await loadPodcastSettings();
-    if (!settings.enabled) return null;
     const episode = (await loadPodcastEpisodes()).find(e => e.slug === slug);
     return episode ? { settings, episode } : null;
 }
 
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const access = await getManagedPageAccessSettings();
+    if (!isManagedPagePublic(access, 'podcast')) return { robots: { index: false, follow: false } };
     const data = await load((await params).slug);
     if (!data) return { robots: { index: false, follow: false } };
     const { episode, settings } = data;
@@ -26,6 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EpisodePage({ params }: Props) {
+    if (!await requireManagedPageAccess('podcast')) return <FeatureInDevelopment />;
     const data = await load((await params).slug);
     if (!data) notFound();
     const { settings, episode } = data;
