@@ -32,36 +32,43 @@
     }
 }
 
-/* Journal reader — installed PWA only. */
+/* Reader mode is opt-in and styles only deliberate article surfaces. */
 html[data-pwa-standalone='1'][data-pwa-reader] {
     --reader-bg: #f4efe6;
     --reader-fg: #1c1916;
-    --reader-muted: #6b635a;
+    --reader-muted: #5e564d;
+    --reader-link: #623e90;
+    --reader-scheme: light;
     --reader-scale: 1;
 }
 
 html[data-pwa-standalone='1'][data-pwa-reader='sepia'] {
     --reader-bg: #eddfc7;
     --reader-fg: #3a2a18;
-    --reader-muted: #7a6248;
+    --reader-muted: #66503a;
+    --reader-link: #623e76;
 }
 
 html[data-pwa-standalone='1'][data-pwa-reader='night'] {
     --reader-bg: #121014;
     --reader-fg: #e7e2d8;
-    --reader-muted: #9a948a;
+    --reader-muted: #b7afa4;
+    --reader-link: #d3b9ff;
+    --reader-scheme: dark;
 }
 
 html[data-pwa-standalone='1'][data-pwa-vision='on'][data-pwa-reader] {
     --reader-bg: #fffaf0;
     --reader-fg: #111;
     --reader-muted: #333;
+    --reader-link: #4b227a;
 }
 
 html[data-pwa-standalone='1'][data-pwa-vision='on'][data-pwa-reader='night'] {
     --reader-bg: #000;
     --reader-fg: #fff;
     --reader-muted: #ddd;
+    --reader-link: #dfcaff;
 }
 
 html[data-pwa-standalone='1'][data-pwa-vision='on'][data-pwa-reader='sepia'] {
@@ -71,126 +78,143 @@ html[data-pwa-standalone='1'][data-pwa-vision='on'][data-pwa-reader='sepia'] {
 }
 
 html[data-pwa-standalone='1'][data-pwa-reader] body {
-    background: var(--reader-bg) !important;
-    color: var(--reader-fg) !important;
+    background: var(--reader-bg);
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen {
-    background: transparent !important;
-    color: var(--reader-fg) !important;
-    padding-top: 1.25rem !important;
+html[data-pwa-standalone='1'][data-pwa-reader] :is([data-pwa-reader-page], .pwa-reader-control) {
+    background: var(--reader-bg);
+    color: var(--reader-fg);
+    color-scheme: var(--reader-scheme);
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen h1 {
-    font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    color: var(--reader-fg) !important;
+html[data-pwa-standalone='1'][data-pwa-reader] .pwa-reader-control {
+    border-color: color-mix(in srgb, var(--reader-fg) 26%, transparent);
+}
+
+html[data-pwa-standalone='1'][data-pwa-reader] .pwa-reader-progress {
+    color: var(--reader-link);
+    background-color: color-mix(in srgb, var(--reader-fg) 12%, var(--reader-bg));
+}
+
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] {
+    --reader-font: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+    padding-top: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] > :is(header, div:not([role='dialog'])) {
+    width: 100%;
+    max-width: 43rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.05rem, 5vw, 2rem);
+}
+
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] h1 {
+    font: 600 clamp(2.2rem, 7vw, 4rem)/1.07 var(--reader-font);
+    letter-spacing: -0.035em;
     text-wrap: balance;
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen p,
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen article {
-    color: var(--reader-fg) !important;
-    font-size: calc(1.05rem * var(--reader-scale, 1));
-    line-height: 1.7;
-    text-wrap: pretty;
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] :is(h1, h2, h3, h4, h5, h6, strong, summary) {
+    color: var(--reader-fg);
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen article {
-    font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
-    max-width: 38rem;
-    margin-left: auto;
-    margin-right: auto;
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] :is(p, .text-muted-foreground) {
+    color: var(--reader-muted);
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen .prose {
-    font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
-    font-size: calc(1.05rem * var(--reader-scale, 1));
-    line-height: 1.75;
-    max-width: 38rem;
-    color: var(--reader-fg) !important;
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] :is([data-pwa-reader-flow], [data-pwa-reader-toc]) {
+    display: block;
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen .prose p,
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen .prose li,
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen .prose h2,
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen .prose h3 {
-    color: var(--reader-fg) !important;
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] [data-pwa-reader-infobox] {
+    margin-top: 2rem;
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen aside {
-    display: none !important;
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] [data-pwa-reader-infobox] > .sticky {
+    position: static;
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen > .grid {
-    display: block !important;
-    max-width: 42rem;
-    margin-left: auto;
-    margin-right: auto;
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] [data-pwa-reader-cover] img {
+    max-height: min(45vh, 23rem);
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen header .flex.flex-wrap.items-center.justify-between,
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen header .border-l,
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen article > details {
-    display: none !important;
-}
-
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen h2,
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen h3,
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen details summary {
-    color: var(--reader-fg) !important;
-}
-
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen .text-muted-foreground {
-    color: var(--reader-muted) !important;
-}
-
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen > section {
-    display: none !important;
-}
-
-html[data-pwa-standalone='1'][data-pwa-reader] [data-back-to-top] {
-    display: none !important;
-}
-
-html[data-pwa-standalone='1'][data-pwa-vision='on'] main.min-h-screen h1,
-html[data-pwa-standalone='1'][data-pwa-vision='on'] main.min-h-screen article,
-html[data-pwa-standalone='1'][data-pwa-vision='on'] main.min-h-screen p,
-html[data-pwa-standalone='1'][data-pwa-vision='on'] main.min-h-screen .prose {
-    font-family: ui-sans-serif, system-ui, 'Segoe UI', sans-serif !important;
-    letter-spacing: 0.03em;
-    word-spacing: 0.06em;
-    line-height: 1.85 !important;
-    font-weight: 500;
-}
-
-html[data-pwa-standalone='1'][data-pwa-vision='on'] main.min-h-screen article {
-    max-width: 36rem;
-}
-
-/* Keep rich-text details legible independently of the site's prose-invert class. */
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen .prose {
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] :is(.prose, [data-pwa-reader-poem]) {
     --tw-prose-body: var(--reader-fg);
     --tw-prose-headings: var(--reader-fg);
     --tw-prose-bold: var(--reader-fg);
-    --tw-prose-links: var(--reader-fg);
+    --tw-prose-links: var(--reader-link);
     --tw-prose-quotes: var(--reader-fg);
     --tw-prose-captions: var(--reader-muted);
     --tw-prose-counters: var(--reader-muted);
     --tw-prose-bullets: var(--reader-muted);
     --tw-prose-code: var(--reader-fg);
+    --tw-prose-th-borders: color-mix(in srgb, var(--reader-fg) 28%, transparent);
+    --tw-prose-td-borders: color-mix(in srgb, var(--reader-fg) 19%, transparent);
+    --tw-prose-hr: var(--tw-prose-td-borders);
+    --tw-prose-quote-borders: var(--tw-prose-th-borders);
+    max-width: 68ch;
+    color: var(--reader-fg);
+    font-family: var(--reader-font);
+    font-size: calc(1.0625rem * var(--reader-scale));
+    line-height: 1.75;
+    text-wrap: pretty;
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen .prose :is(a, strong, b, em, blockquote, h4, h5, h6, code):not(pre *) {
-    color: var(--reader-fg) !important;
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] .prose :is(p, li, blockquote) {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    color: var(--reader-fg);
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen .prose a {
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] .prose a {
+    color: var(--reader-link);
     text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.18em;
 }
 
-html[data-pwa-standalone='1'][data-pwa-reader] main.min-h-screen .prose :is(blockquote, th, td, hr) {
-    border-color: color-mix(in srgb, var(--reader-fg) 25%, transparent);
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] .prose :is(figcaption, caption) {
+    color: var(--reader-muted);
+}
+
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] .prose :is(table, pre) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-wrap: normal;
+    text-wrap: initial;
+}
+
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] .prose :is(img, video, iframe, svg) {
+    max-width: 100%;
+}
+
+html[data-pwa-standalone='1'][data-pwa-reader] [data-pwa-reader-page] :is(input, select) {
+    background-color: var(--reader-bg);
+    color: var(--reader-fg);
+}
+
+html[data-pwa-standalone='1'][data-pwa-reader] :is([data-pwa-reader-page] [data-pwa-reader-hide], [data-blog-progress], [data-back-to-top]) {
+    display: none !important;
+}
+
+html[data-pwa-standalone='1'][data-pwa-vision='on'] [data-pwa-reader-page] {
+    --reader-font: ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+}
+
+html[data-pwa-standalone='1'][data-pwa-vision='on'] [data-pwa-reader-page] :is(.prose, [data-pwa-reader-poem]) {
+    letter-spacing: 0.02em;
+    word-spacing: 0.08em;
+    line-height: 1.9;
+    font-weight: 500;
+}
+
+/* The regular Journal progress pill must also clear the audio/tab docks. */
+html[data-pwa-standalone='1']:not([data-pwa-reader]) [data-blog-progress] {
+    bottom: calc(max(var(--pwa-tabbar-offset, 0px), env(safe-area-inset-bottom, 0px)) + var(--podcast-dock-offset, 0px) + 1.25rem);
+    left: 0.75rem;
+    right: 6.25rem;
+    width: auto;
+    max-width: 42rem;
+    transform: none;
 }

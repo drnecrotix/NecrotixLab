@@ -27,7 +27,7 @@ export function WikiFaqPage({ content }: { content: WikiFaqContent }) {
     }, [ordered, query, category]);
 
     return (
-        <main className="min-h-screen bg-background pb-28 pt-28 text-foreground sm:pt-36">
+        <main data-pwa-reader-page="wiki" className="min-h-screen bg-background pb-28 pt-28 text-foreground sm:pt-36">
             <header className="mx-auto max-w-6xl px-5 sm:px-8">
                 <div className="border-b border-foreground/10 pb-10 sm:pb-12">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -55,7 +55,7 @@ export function WikiFaqPage({ content }: { content: WikiFaqContent }) {
                     </div>
                 ) : null}
 
-                <section className="mt-8">
+                <section data-pwa-reader-content className="mt-8">
                     <div className="divide-y divide-foreground/10 border-y border-foreground/10">
                         {filtered.map((item, index) => (
                             <details key={item.id} id={item.id} open={content.defaultExpanded || undefined} className="group scroll-mt-32 py-1">

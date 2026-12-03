@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EpisodePage({ params }: Props) {
-    if (!await requireManagedPageAccess('podcast')) return <FeatureInDevelopment />;
+    const podcastPublic = isManagedPagePublic(await getManagedPageAccessSettings(), 'podcast');
+    if (!podcastPublic && !await requireManagedPageAccess('podcast')) return <FeatureInDevelopment />;
     const data = await load((await params).slug);
     if (!data) notFound();
     const { settings, episode } = data;
@@ -40,7 +41,7 @@ export default async function EpisodePage({ params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
         <Link href="/podcast" className="text-sm text-muted-foreground hover:underline">← All episodes</Link>
         <header className="space-y-4"><p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{[settings.title, episode.category, episode.date, episode.duration].filter(Boolean).join(' · ')}</p><h1 className="break-words text-4xl font-semibold tracking-tight sm:text-6xl">{episode.title}</h1>{cover && <Image src={cover} alt="" width={720} height={405} unoptimized className="max-h-80 w-full rounded-2xl object-cover" />}</header>
-        <PodcastPlayer {...episode} />
+        <PodcastPlayer {...episode} cover={cover} series={settings.title} persistent={podcastPublic} />
         <section className="space-y-3"><h2 className="text-2xl font-semibold">Show notes</h2><p className="whitespace-pre-wrap break-words leading-relaxed text-muted-foreground">{episode.description}</p></section>
         {episode.transcript && <details className="rounded-xl border border-foreground/10 p-5"><summary className="cursor-pointer font-semibold">Transcript</summary><p className="mt-5 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted-foreground">{episode.transcript}</p></details>}
         <Link href="/contact" className="text-sm underline">Suggest a topic</Link>

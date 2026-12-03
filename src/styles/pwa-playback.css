@@ -1,0 +1,10 @@
+/* The native tab bar owns its measured footprint (including any safe-area inset). */
+html[data-pwa-standalone='1'][data-pwa-native='on'] {
+    --pwa-tabbar-offset: 0px;
+}
+html[data-pwa-standalone='1'][data-pwa-native='on'] body {
+    padding-bottom: calc(max(var(--pwa-tabbar-offset, 0px), env(safe-area-inset-bottom, 0px)) + var(--podcast-dock-offset, 0px));
+}
+html:not([data-pwa-native='on'][data-pwa-standalone='1']) body {
+    padding-bottom: var(--podcast-dock-offset, 0px);
+}

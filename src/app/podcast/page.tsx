@@ -19,7 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PodcastPage({ searchParams }: { searchParams: Promise<{ q?: string; category?: string }> }) {
-    if (!await requireManagedPageAccess('podcast')) return <FeatureInDevelopment />;
+    const podcastPublic = isManagedPagePublic(await getManagedPageAccessSettings(), 'podcast');
+    if (!podcastPublic && !await requireManagedPageAccess('podcast')) return <FeatureInDevelopment />;
     const [settings, episodes, params] = await Promise.all([loadPodcastSettings(), loadPodcastEpisodes(), searchParams]);
     const latest = episodes.find(e => e.featured) || episodes[0];
     const query = typeof params.q === 'string' ? params.q.slice(0, 200) : '';
@@ -74,7 +75,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                                 <p className="mt-2 break-words text-sm text-muted-foreground">{[latest.category, latest.date, latest.duration].filter(Boolean).join(' · ')}</p>
                             </div>
                             {latest.description && <p className="line-clamp-3 max-w-2xl whitespace-pre-line break-words leading-relaxed text-muted-foreground">{latest.description}</p>}
-                            {(latest.audio || latest.youtube || latest.spotify) && <PodcastPlayer {...latest} />}
+                            {(latest.audio || latest.youtube || latest.spotify) && <PodcastPlayer {...latest} cover={featuredCover} series={settings.title} persistent={podcastPublic} />}
                             <Link href={'/podcast/' + latest.slug} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
                                 Episode details <ArrowRight aria-hidden="true" className="h-4 w-4" />
                             </Link>

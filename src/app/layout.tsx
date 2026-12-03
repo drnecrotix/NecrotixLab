@@ -11,6 +11,8 @@ import { defaultPwaSettings, resolvedPwaIconUrls } from '@/lib/pwa-settings';
 import { appleSplashStartupImages } from '@/lib/pwa-icons';
 import { getPwaSettings } from '@/lib/pwa-settings.server';
 import { NativePwaLayer } from '@/components/pwa/NativePwaLayer';
+import { PodcastPlaybackProvider } from '@/components/podcast/PodcastPlaybackProvider';
+import { getManagedPageAccessSettings } from '@/lib/page-access';
 import { RuntimeErrorReporter } from '@/components/analytics/RuntimeErrorReporter';
 
 import '@/styles/globals.css';
@@ -18,6 +20,7 @@ import '@/styles/mobile-polish.css';
 import '@/styles/footer-alignment.css';
 import '@/styles/blog-mobile.css';
 import '@/styles/pwa-native.css';
+import '@/styles/pwa-playback.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
@@ -165,6 +168,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     }
 
     const customMetaTags = parseCustomMetaTags(homepage.customMetaTags);
+    const pageAccess = await getManagedPageAccessSettings();
 
     return (
         <html
@@ -186,15 +190,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <ThemeProvider defaultTheme={general.defaultTheme} allowDayMode={general.allowDayMode}>
                     <I18nProvider locale={locale} messages={messages}>
                         <SmoothScrollProvider>
-                            <ThemeAwareClickSpark>
-                                <ArcPreloaderWrapper>
-                                    <ConditionalNavigation>{children}</ConditionalNavigation>
-                                </ArcPreloaderWrapper>
-                                <TrafficAnalyticsTracker />
-                                <RuntimeErrorReporter />
-                                <ChatBot headless />
-                                <NativePwaLayer settings={pwa} />
-                            </ThemeAwareClickSpark>
+                            <PodcastPlaybackProvider>
+                                <ThemeAwareClickSpark>
+                                    <ArcPreloaderWrapper>
+                                        <ConditionalNavigation>{children}</ConditionalNavigation>
+                                    </ArcPreloaderWrapper>
+                                    <TrafficAnalyticsTracker />
+                                    <RuntimeErrorReporter />
+                                    <ChatBot headless />
+                                    <NativePwaLayer settings={pwa} pageAccess={pageAccess} />
+                                </ThemeAwareClickSpark>
+                            </PodcastPlaybackProvider>
                         </SmoothScrollProvider>
                     </I18nProvider>
                 </ThemeProvider>

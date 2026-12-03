@@ -33,3 +33,45 @@ test('storage failure does not replace successful navigation with an error', asy
     let result; events.fetch({request:{method:'GET',url:'https://example.com/blog',mode:'navigate'},respondWith:p=>result=p});
     assert.equal(await (await result).text(), 'online');
 });
+
+test('podcast pages, streaming destinations and ranged requests bypass cache', () => {
+    const {events} = harness();
+    for (const [path, destination, range] of [
+        ['/podcast', 'document', false],
+        ['/podcast/private-preview', 'document', false],
+        ['/uploads/episode.mp3', 'audio', false],
+        ['/uploads/episode.mp4', 'video', false],
+        ['/uploads/episode.mp3', '', true],
+    ]) {
+        events.fetch({
+            request: {method:'GET', url:'https://example.com'+path, mode:'navigate', destination,
+                headers: {has: name => name === 'range' && range}},
+            respondWith: () => assert.fail('Streaming and podcast pages must bypass cache'),
+        });
+    }
+});
+
+test('reader pages only cache explicit public HTML and evict if access becomes private', async () => {
+    const entries = new Map();
+    const cache = {
+        put: async (req, res) => entries.set(req.url, res),
+        delete: async (req) => entries.delete(req.url),
+        keys: async () => [...entries.keys()].map(url => ({url})),
+    };
+    let policy = 'public, max-age=60';
+    const {events} = harness({
+        caches: {open: async()=>cache},
+        fetch: async()=>new Response('article', {headers: {'content-type': 'text/html; charset=utf-8','cache-control': policy}}),
+    });
+    const request = {method:'GET', url:'https://example.com/wiki/guide', mode:'navigate'};
+    const navigate = async () => {
+        let result;
+        events.fetch({request, respondWith: p => result=p});
+        return await result;
+    };
+    assert.equal(await (await navigate()).text(), 'article');
+    assert.ok(entries.has(request.url));
+    policy = 'private, no-store';
+    assert.equal(await (await navigate()).text(), 'article');
+    assert.ok(!entries.has(request.url));
+});

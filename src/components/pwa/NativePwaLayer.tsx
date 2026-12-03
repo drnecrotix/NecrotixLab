@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
     BookOpen,
+    Book,
+    Headphones,
     Briefcase,
     Compass,
     FlaskConical,
@@ -21,6 +23,8 @@ import {
     WifiOff,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { pwaContentLinks, visiblePwaTabs } from '@/lib/pwa-navigation';
+import type { ManagedPageAccessSettings } from '@/lib/page-access';
 import { enabledPwaTabs, resolvedPwaIconUrls, type PwaSettings, type PwaTabIcon } from '@/lib/pwa-settings';
 import { readPwaClientPrefs, type PwaClientPrefs } from '@/lib/pwa-client-prefs';
 import { PwaClientSettings } from '@/components/pwa/PwaClientSettings';
@@ -40,6 +44,8 @@ type NavigatorWithBadge = Navigator & {
 const iconMap: Record<PwaTabIcon, typeof Home> = {
     home: Home,
     journal: BookOpen,
+    wiki: Book,
+    podcast: Headphones,
     projects: Briefcase,
     gallery: Image,
     lab: FlaskConical,
@@ -79,7 +85,7 @@ function pathMatches(pathname: string, href: string) {
     return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function NativePwaLayer({ settings }: { settings: PwaSettings }) {
+export function NativePwaLayer({ settings, pageAccess }: { settings: PwaSettings; pageAccess: ManagedPageAccessSettings }) {
     const pathname = usePathname() || '/';
     const [standalone, setStandalone] = useState(false);
     const [hydrated, setHydrated] = useState(false);
@@ -95,7 +101,11 @@ export function NativePwaLayer({ settings }: { settings: PwaSettings }) {
     const startY = useRef(0);
     const pulling = useRef(false);
     const isAdmin = pathname.startsWith('/admin');
-    const tabs = useMemo(() => enabledPwaTabs(settings), [settings]);
+    const tabs = useMemo(() => visiblePwaTabs(enabledPwaTabs(settings), pageAccess), [settings, pageAccess]);
+    const contentLinks = useMemo(() => pwaContentLinks(pageAccess), [pageAccess]);
+    const tabBarRef = useRef<HTMLElement>(null);
+    const showTabs = hydrated && standalone && settings.nativeChrome && !isAdmin && tabs.length > 0;
+    const showTabBarFloating = settings.tabBarStyle === 'floating';
     const allowPull = settings.pullToRefresh && clientPrefs.pullToRefresh;
 
     useEffect(() => {
@@ -227,7 +237,8 @@ export function NativePwaLayer({ settings }: { settings: PwaSettings }) {
         if (!standalone || !allowPull || isAdmin) return;
 
         const onStart = (event: TouchEvent) => {
-            if (window.scrollY > 2) return;
+            if (window.scrollY > 2 || event.touches.length !== 1) return;
+            if (event.target instanceof Element && event.target.closest('button, input, select, audio, video, dialog, [role="dialog"]')) return;
             startY.current = event.touches[0]?.clientY ?? 0;
             pulling.current = true;
         };
@@ -255,10 +266,17 @@ export function NativePwaLayer({ settings }: { settings: PwaSettings }) {
             setPullOffset(0);
         };
 
+        const onCancel = () => {
+            pulling.current = false;
+            pullRef.current = 0;
+            setPullOffset(0);
+        };
+        window.addEventListener('touchcancel', onCancel);
         window.addEventListener('touchstart', onStart, { passive: true });
         window.addEventListener('touchmove', onMove, { passive: true });
         window.addEventListener('touchend', onEnd);
         return () => {
+            window.removeEventListener('touchcancel', onCancel);
             window.removeEventListener('touchstart', onStart);
             window.removeEventListener('touchmove', onMove);
             window.removeEventListener('touchend', onEnd);
@@ -273,9 +291,28 @@ export function NativePwaLayer({ settings }: { settings: PwaSettings }) {
         setInstallEvent(null);
     }, [installEvent]);
 
+    useEffect(() => {
+        if (!showTabs || !tabBarRef.current) return;
+        const nav = tabBarRef.current;
+        const root = document.documentElement;
+        const sync = () => {
+            const inset = Number.parseFloat(window.getComputedStyle(nav).bottom) || 0;
+            const occupied = Math.max(0, nav.getBoundingClientRect().height + inset);
+            root.style.setProperty('--pwa-tabbar-offset', `${occupied}px`);
+        };
+        sync();
+        const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+        observer?.observe(nav);
+        window.addEventListener('resize', sync);
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener('resize', sync);
+            root.style.removeProperty('--pwa-tabbar-offset');
+        };
+    }, [showTabs, showTabBarFloating]);
+
     if (isAdmin) return null;
 
-    const showTabs = hydrated && standalone && settings.nativeChrome && tabs.length > 0;
     const showInstall = hydrated && !standalone && settings.showInstallPrompt && Boolean(installEvent) && !installDismissed;
     const showIos = hydrated && !standalone && iosHint;
     const showOffline = hydrated && standalone && settings.offlineBannerEnabled && offline;
@@ -308,7 +345,7 @@ export function NativePwaLayer({ settings }: { settings: PwaSettings }) {
             ) : null}
 
             {hydrated && standalone ? <PwaUpdateNotice settings={settings} standalone={standalone} /> : null}
-            {hydrated && standalone ? <PwaClientSettings standalone={standalone} /> : null}
+            {hydrated && standalone ? <PwaClientSettings standalone={standalone} contentLinks={contentLinks} /> : null}
 
             {showInstall ? (
                 <div className="fixed inset-x-3 bottom-3 z-[140] rounded-2xl border border-white/10 bg-black/85 p-3 text-white shadow-2xl backdrop-blur-xl sm:left-auto sm:right-4 sm:w-[360px]">
@@ -340,10 +377,11 @@ export function NativePwaLayer({ settings }: { settings: PwaSettings }) {
 
             {showTabs ? (
                 <nav
+                    ref={tabBarRef}
                     aria-label="Installed app tabs"
                     className={cn(
                         'fixed inset-x-0 bottom-0 z-[130] border-t border-white/10 bg-background/88 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-2xl',
-                        settings.tabBarStyle === 'floating' && 'inset-x-3 bottom-[max(0.65rem,env(safe-area-inset-bottom))] rounded-3xl border pb-2',
+                        showTabBarFloating && 'inset-x-3 bottom-[max(0.65rem,env(safe-area-inset-bottom))] rounded-3xl border pb-2',
                     )}
                 >
                     <div className="mx-auto grid max-w-lg grid-flow-col auto-cols-fr px-1 pt-1">
@@ -354,6 +392,7 @@ export function NativePwaLayer({ settings }: { settings: PwaSettings }) {
                                 <Link
                                     key={tab.id}
                                     href={tab.href}
+                                    aria-current={active ? 'page' : undefined}
                                     onClick={() => haptic(clientPrefs.haptics)}
                                     className={cn(
                                         'flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[10px] font-medium transition',
