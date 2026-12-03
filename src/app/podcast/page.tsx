@@ -56,7 +56,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                                 </a>)}
                             </nav>}
                         </div>
-                        {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className="aspect-square w-full max-w-[19rem] rounded-2xl border border-white/10 object-cover md:justify-self-end lg:max-w-[23rem]" /> :
+                        {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className="aspect-square w-full max-w-[12rem] rounded-2xl border border-white/10 object-cover sm:max-w-[19rem] md:justify-self-end lg:max-w-[23rem]" /> :
                             <div aria-hidden="true" className="hidden aspect-square w-full max-w-[23rem] items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-violet-200/80 md:flex md:justify-self-end">
                                 <Headphones className="h-20 w-20" strokeWidth={1} />
                             </div>}
@@ -94,7 +94,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                         <label className="relative block min-w-0">
                             <span className="sr-only">Search episodes</span>
                             <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground" />
-                            <input name="q" maxLength={200} placeholder="Search episodes" defaultValue={query} className="h-11 w-full rounded-xl border border-foreground/20 bg-background pl-10 pr-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
+                            <input name="q" type="search" maxLength={200} placeholder="Search episodes" defaultValue={query} className="h-11 w-full rounded-xl border border-foreground/20 bg-background pl-10 pr-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
                         </label>
                         {categories.length > 0 && <select name="category" aria-label="Category" defaultValue={category} className="h-11 w-full min-w-0 max-w-full rounded-xl border border-foreground/20 bg-background px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:max-w-[15rem]">
                             <option value="">All categories</option>
