@@ -9,9 +9,11 @@ export function spotifyFeedUrl(raw: string): string {
         && !u.port && /^\/s\/[A-Za-z0-9_-]+\/podcast\/rss\/?$/.test(u.pathname) && !u.search && !u.hash ? u.href : '';
 }
 
+const entities: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&#39;': "'" };
+
 function decode(raw: string): string {
     return raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-        .replace(/&(?:amp|lt|gt|quot|apos|#39);/g, (entity) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': "'", '&#39;': "'" })[entity] || entity).trim();
+        .replace(/&(?:amp|lt|gt|quot|apos|#39);/g, (entity) => entities[entity] || entity).trim();
 }
 
 function tag(xml: string, name: string) {
