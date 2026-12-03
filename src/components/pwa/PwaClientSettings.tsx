@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Moon, Settings, Sun, Vibrate, X } from 'lucide-react';
+import Link from 'next/link';
+import { BookOpen, Book, Headphones, Moon, Settings, Sun, Vibrate, X } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { cn } from '@/lib/utils';
+import type { PwaContentLink } from '@/lib/pwa-navigation';
 import {
     appearanceToTheme,
     readPwaClientPrefs,
@@ -13,7 +15,9 @@ import {
     type PwaClientPrefs,
 } from '@/lib/pwa-client-prefs';
 
-export function PwaClientSettings({ standalone }: { standalone: boolean }) {
+const contentIcons = { blog: BookOpen, wiki: Book, podcast: Headphones };
+
+export function PwaClientSettings({ standalone, contentLinks }: { standalone: boolean; contentLinks: PwaContentLink[] }) {
     const { theme, setTheme, resolvedTheme } = useTheme();
     const [open, setOpen] = useState(false);
     const [prefs, setPrefs] = useState<PwaClientPrefs>(readPwaClientPrefs);
@@ -78,7 +82,7 @@ export function PwaClientSettings({ standalone }: { standalone: boolean }) {
                     <div
                         role="dialog"
                         aria-label="App settings"
-                        className="fixed inset-x-3 z-[149] rounded-3xl border border-foreground/10 bg-background/95 p-4 text-foreground shadow-2xl backdrop-blur-xl sm:left-auto sm:right-3 sm:w-[22rem]"
+                        className="fixed inset-x-3 z-[149] max-h-[calc(100dvh-5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-3xl border border-foreground/10 bg-background/95 p-4 text-foreground shadow-2xl backdrop-blur-xl sm:left-auto sm:right-3 sm:w-[22rem]"
                         style={{ top: 'calc(3.4rem + env(safe-area-inset-top, 0px))' }}
                     >
                         <div className="mb-3 flex items-center justify-between">
@@ -90,6 +94,20 @@ export function PwaClientSettings({ standalone }: { standalone: boolean }) {
                                 <X className="size-4" />
                             </button>
                         </div>
+
+                        {contentLinks.length ? (
+                            <nav aria-label="Read and listen" className="mb-4 border-b border-foreground/10 pb-4">
+                                <p className="mb-2 text-xs font-medium text-muted-foreground">Read &amp; listen</p>
+                                <div className="flex flex-wrap gap-2">
+                                    {contentLinks.map((item) => {
+                                        const Icon = contentIcons[item.key];
+                                        return <Link key={item.key} href={item.href} onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-foreground/15 px-3 text-xs font-semibold hover:bg-foreground/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                                            <Icon aria-hidden="true" className="size-4" /> {item.label}
+                                        </Link>;
+                                    })}
+                                </div>
+                            </nav>
+                        ) : null}
 
                         <p className="mb-2 text-[11px] text-muted-foreground">Appearance</p>
                         <div className="grid grid-cols-2 gap-2">

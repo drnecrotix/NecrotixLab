@@ -24,7 +24,7 @@ import type { GeneralSiteSettings } from '@/lib/site-settings';
 import { updateGeneralSettings, updatePageAccessSettings } from '@/app/admin/(protected)/settings/actions';
 
 type SectionId = 'identity' | 'appearance' | 'access' | 'contact' | 'social' | 'regional';
-type AccessKey = 'wiki' | 'blog' | 'gallery' | 'store' | 'projects' | 'journey' | 'resume';
+type AccessKey = 'wiki' | 'blog' | 'gallery' | 'store' | 'projects' | 'journey' | 'resume' | 'podcast';
 type AccessValue = 'PUBLIC' | 'ADMIN_ONLY' | 'DISABLED';
 type AccessSettings = Record<AccessKey, AccessValue>;
 
@@ -42,6 +42,7 @@ const sections: Array<{ id: SectionId; label: string; hint: string; icon: typeof
 const accessMeta: Record<AccessKey, { title: string; path: string; description: string }> = {
     wiki: { title: 'Wiki', path: '/wiki', description: 'Wiki index, articles and FAQ pages.' },
     blog: { title: 'Blog', path: '/blog', description: 'Journal archive and public publications.' },
+    podcast: { title: 'Podcast', path: '/podcast', description: 'Podcast landing page and individual episodes.' },
     gallery: { title: 'Gallery', path: '/gallery', description: 'Gallery index and individual works.' },
     store: { title: 'Store', path: '/store', description: 'Catalog, product pages and checkout entry points.' },
     projects: { title: 'Projects', path: '/projects', description: 'Portfolio index and individual project pages.' },

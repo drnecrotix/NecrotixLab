@@ -226,7 +226,7 @@ export function BlogArticleFrame({
     const compactPublication = isNote || postType === 'THOUGHT';
 
     return (
-        <main className="min-h-screen bg-background pb-24 pt-28 text-foreground sm:pt-32">
+        <main data-pwa-reader-page="blog" className="min-h-screen bg-background pb-24 pt-28 text-foreground sm:pt-32">
             <header className="container mx-auto max-w-6xl px-6">
                 <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.48, ease: 'easeOut' }} className={cn('mx-auto', compactPublication ? 'max-w-2xl' : 'max-w-3xl')}>
                     <Link href="/blog" className="group mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground">
@@ -260,7 +260,7 @@ export function BlogArticleFrame({
             </header>
 
             {featuredImage && !compactPublication && (
-                <div className="container mx-auto mt-12 max-w-6xl px-6">
+                <div data-pwa-reader-cover className="container mx-auto mt-12 max-w-6xl px-6">
                     <motion.button type="button" onClick={() => setPreviewFeatured(true)} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }} className="group block w-full overflow-hidden rounded-3xl border border-foreground/10 bg-foreground/[0.025] text-left" aria-label="Open featured image">
                         { }
                         <img src={featuredImage} alt={displayTitle} className="max-h-[42rem] w-full object-cover transition duration-700 group-hover:scale-[1.012]" />
@@ -308,11 +308,11 @@ export function BlogArticleFrame({
             </div>
 
             <div className="container mx-auto mt-12 max-w-6xl px-6">
-                <motion.article initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.52, delay: 0.2 }} className="mx-auto min-w-0">
+                <motion.article data-pwa-reader-content initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.52, delay: 0.2 }} className="mx-auto min-w-0">
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div key={`body-${activeLocale}`} initial={{ opacity: 0, y: 10, filter: 'blur(3px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -10, filter: 'blur(3px)' }} transition={{ duration: 0.24, ease: 'easeOut' }}>
                             {postType === 'POETRY' ? (
-                                <div className="mx-auto max-w-2xl whitespace-pre-wrap font-serif text-lg leading-9 text-foreground md:text-xl md:leading-10">{displayContent.text ?? ''}</div>
+                                <div data-pwa-reader-poem className="mx-auto max-w-2xl whitespace-pre-wrap font-serif text-lg leading-9 text-foreground md:text-xl md:leading-10">{displayContent.text ?? ''}</div>
                             ) : (
                                 <EditorialArticleContent html={displayContent.html ?? ''} postType={postType} />
                             )}
@@ -330,7 +330,7 @@ export function BlogArticleFrame({
                 </motion.article>
             </div>
 
-            {comments && <div className="container mx-auto mt-16 max-w-6xl px-6"><div className="mx-auto max-w-3xl">{comments}</div></div>}
+            {comments && <div data-pwa-reader-hide className="container mx-auto mt-16 max-w-6xl px-6"><div className="mx-auto max-w-3xl">{comments}</div></div>}
 
             {relatedPosts.length > 0 && (
                 <section className="container mx-auto mt-20 max-w-6xl border-t border-foreground/10 px-6 pt-12">

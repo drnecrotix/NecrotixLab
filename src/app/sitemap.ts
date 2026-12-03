@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
-import { loadPodcastSettings, loadPodcastEpisodes } from '@/lib/podcast-server';
+import { loadPodcastEpisodes } from '@/lib/podcast-server';
 import { galleryItemHref, galleryItemImages, normalizeGallerySettings } from '@/lib/gallery-settings';
 import { getManagedPageAccessSettings, isManagedPagePublic } from '@/lib/page-access';
 import { defaultSeoDefaults, normalizeSeoDefaults } from '@/lib/seo-settings';
@@ -58,9 +58,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .map((image) => absoluteMediaUrl(baseUrl, image))
         .filter(Boolean);
 
-    const podcast = await loadPodcastSettings().catch(() => null);
+    const podcastPublic = isManagedPagePublic(pageAccess, 'podcast');
     const staticEntries: MetadataRoute.Sitemap = [
-        ...(podcast?.enabled ? [{ url: baseUrl + '/podcast', changeFrequency: 'weekly' as const, priority: 0.8 }] : []),
+        ...(podcastPublic ? [{ url: baseUrl + '/podcast', changeFrequency: 'weekly' as const, priority: 0.8 }] : []),
         { url: baseUrl, changeFrequency: 'weekly', priority: 1 },
         ...(seo.sitemapIncludeBlog && blogPublic ? [{ url: `${baseUrl}/blog`, changeFrequency: 'daily' as const, priority: 0.9 }] : []),
         ...(seo.sitemapIncludeProjects && projectsPublic ? [{ url: `${baseUrl}/projects`, changeFrequency: 'weekly' as const, priority: 0.9 }] : []),
@@ -123,7 +123,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 })
             : [];
 
-        const podcastEpisodes = podcast?.enabled ? await loadPodcastEpisodes().catch(() => []) : [];
+        const podcastEpisodes = podcastPublic ? await loadPodcastEpisodes().catch(() => []) : [];
         return [
             ...staticEntries,
             ...podcastEpisodes.map(episode => ({ url: baseUrl + '/podcast/' + episode.slug, lastModified: episode.updatedAt, changeFrequency: 'monthly' as const, priority: 0.7 })),

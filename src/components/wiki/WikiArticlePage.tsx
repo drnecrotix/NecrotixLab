@@ -39,7 +39,7 @@ export function WikiArticlePage({
     const updatedLabel = updatedAt.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
 
     return (
-        <main className="min-h-screen bg-background pb-28 pt-28 text-foreground sm:pt-36">
+        <main data-pwa-reader-page="wiki" className="min-h-screen bg-background pb-28 pt-28 text-foreground sm:pt-36">
             <header className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                 <div className="border-b border-foreground/10 pb-9 sm:pb-12">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -55,8 +55,8 @@ export function WikiArticlePage({
                 </div>
             </header>
 
-            <div className="mx-auto mt-8 grid max-w-7xl gap-9 px-5 sm:px-8 lg:grid-cols-[190px_minmax(0,1fr)_280px] lg:px-10 xl:grid-cols-[210px_minmax(0,1fr)_300px]">
-                <aside className="hidden lg:block">
+            <div data-pwa-reader-flow className="mx-auto mt-8 grid max-w-7xl gap-9 px-5 sm:px-8 lg:grid-cols-[190px_minmax(0,1fr)_280px] lg:px-10 xl:grid-cols-[210px_minmax(0,1fr)_300px]">
+                <aside data-pwa-reader-hide className="hidden lg:block">
                     <div className="sticky top-28 space-y-7">
                         <nav className="space-y-1.5 border-l border-foreground/10 pl-4">
                             <p className="mb-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Wiki</p>
@@ -73,14 +73,14 @@ export function WikiArticlePage({
                     </div>
                 </aside>
 
-                <article className="min-w-0">
-                    <div className="mb-6 grid grid-cols-3 gap-2 lg:hidden">
+                <article data-pwa-reader-content className="min-w-0">
+                    <div data-pwa-reader-hide className="mb-6 grid grid-cols-3 gap-2 lg:hidden">
                         <Link href="/wiki" className="inline-flex items-center justify-center gap-2 rounded-xl border border-foreground/15 bg-foreground/[0.045] px-3 py-2.5 text-xs font-semibold text-foreground/80 transition hover:border-sky-500/30 hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-300"><BookOpen className="size-4" /><span className="hidden min-[390px]:inline">Main</span></Link>
                         <Link href="/wiki/articles" className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2.5 text-xs font-semibold text-sky-700 dark:text-sky-300"><LibraryBig className="size-4" /><span className="hidden min-[390px]:inline">Articles</span></Link>
                         <Link href="/wiki/faq" className="inline-flex items-center justify-center gap-2 rounded-xl border border-foreground/15 bg-foreground/[0.045] px-3 py-2.5 text-xs font-semibold text-foreground/80 transition hover:border-sky-500/30 hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-300"><HelpCircle className="size-4" /> FAQ</Link>
                     </div>
                     {prepared.headings.length ? (
-                        <details className="group mb-7 overflow-hidden rounded-2xl border border-sky-500/25 bg-sky-500/[0.045] shadow-sm transition open:bg-sky-500/[0.065] lg:hidden">
+                        <details data-pwa-reader-toc className="group mb-7 overflow-hidden rounded-2xl border border-sky-500/25 bg-sky-500/[0.045] shadow-sm transition open:bg-sky-500/[0.065] lg:hidden">
                             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
                                 <span className="flex min-w-0 items-center gap-3">
                                     <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-sky-500/20 bg-sky-500/10 text-sky-600 dark:text-sky-300"><ListTree className="size-4" /></span>
@@ -131,7 +131,7 @@ export function WikiArticlePage({
                     ) : null}
                 </article>
 
-                <aside>
+                <aside data-pwa-reader-infobox>
                     {(content.image || facts.length) ? (
                         <div className="sticky top-28 overflow-hidden rounded-[1.4rem] border border-foreground/10 bg-foreground/[0.018]">
                             {content.image ? <div className="border-b border-foreground/10 p-4 text-center">{ }<img src={content.image} alt={title} className="mx-auto h-36 w-36 rounded-2xl border border-foreground/10 object-cover" />{content.imageCaption ? <p className="mt-2 font-mono text-[8px] uppercase tracking-[0.15em] text-muted-foreground">{content.imageCaption}</p> : null}</div> : null}

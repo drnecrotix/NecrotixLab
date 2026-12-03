@@ -43,7 +43,7 @@ export function PersonalWikiPage({ content, identity, updatedAt }: { content: Pe
     ];
 
     return (
-        <main className="min-h-screen bg-background pb-28 pt-28 text-foreground sm:pt-36">
+        <main data-pwa-reader-page="wiki" className="min-h-screen bg-background pb-28 pt-28 text-foreground sm:pt-36">
             <header className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
                 <div className="border-b border-foreground/10 pb-10 sm:pb-14">
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -55,12 +55,12 @@ export function PersonalWikiPage({ content, identity, updatedAt }: { content: Pe
                             <div className="inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-foreground/[0.02] px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground"><Clock3 className="size-3.5" /> Updated {updatedLabel}</div>
                         </div>
                     </div>
-                    <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
+                    <div data-pwa-reader-flow className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-end">
                         <div>
                             <h1 className="max-w-5xl text-5xl font-black tracking-[-0.055em] sm:text-7xl lg:text-8xl">{content.title || identity.name}</h1>
                             <p className="mt-5 max-w-3xl text-base font-medium leading-7 text-foreground/70 sm:text-lg">{content.subtitle}</p>
                         </div>
-                        <div className="border-l border-foreground/10 pl-5">
+                        <div data-pwa-reader-hide className="border-l border-foreground/10 pl-5">
                             <div className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground"><BookOpen className="size-3.5" /> Main Wiki article</div>
                             <p className="mt-3 text-xs leading-5 text-muted-foreground">The biography is the root article. Projects, communities, organizations and the dedicated FAQ live in the connected Wiki archive.</p>
                         </div>
@@ -68,8 +68,8 @@ export function PersonalWikiPage({ content, identity, updatedAt }: { content: Pe
                 </div>
             </header>
             {content.showContents && toc.length > 1 ? (
-                <div className="mx-auto mt-6 max-w-7xl px-5 sm:px-8 lg:hidden">
-                    <div className="mb-3 grid grid-cols-3 gap-2">
+                <div data-pwa-reader-toc className="mx-auto mt-6 max-w-7xl px-5 sm:px-8 lg:hidden">
+                    <div data-pwa-reader-hide className="mb-3 grid grid-cols-3 gap-2">
                         <Link href="/wiki" className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3 py-2.5 text-xs font-semibold text-sky-700 dark:text-sky-300"><BookOpen className="size-4" /><span className="hidden min-[390px]:inline">Main</span></Link>
                         <Link href="/wiki/articles" className="inline-flex items-center justify-center gap-2 rounded-xl border border-foreground/15 bg-foreground/[0.045] px-3 py-2.5 text-xs font-semibold text-foreground/80 transition hover:border-sky-500/30 hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-300"><LibraryBig className="size-4" /><span className="hidden min-[390px]:inline">Articles</span></Link>
                         <Link href="/wiki/faq" className="inline-flex items-center justify-center gap-2 rounded-xl border border-foreground/15 bg-foreground/[0.045] px-3 py-2.5 text-xs font-semibold text-foreground/80 transition hover:border-sky-500/30 hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-300"><HelpCircle className="size-4" /> FAQ</Link>
@@ -82,8 +82,8 @@ export function PersonalWikiPage({ content, identity, updatedAt }: { content: Pe
                     </details>
                 </div>
             ) : null}
-            <div className="mx-auto mt-10 grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[190px_minmax(0,1fr)_280px] lg:px-10 xl:grid-cols-[210px_minmax(0,1fr)_300px]">
-                <aside className="hidden lg:block">
+            <div data-pwa-reader-flow className="mx-auto mt-10 grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[190px_minmax(0,1fr)_280px] lg:px-10 xl:grid-cols-[210px_minmax(0,1fr)_300px]">
+                <aside data-pwa-reader-hide className="hidden lg:block">
                     <div className="sticky top-28 space-y-8">
                         <nav className="space-y-1.5 border-l border-foreground/10 pl-4">
                             <p className="mb-3 font-mono text-[9px] font-bold uppercase tracking-[0.22em] text-muted-foreground">Wiki</p>
@@ -101,7 +101,7 @@ export function PersonalWikiPage({ content, identity, updatedAt }: { content: Pe
                         ) : null}
                     </div>
                 </aside>
-                <article className="min-w-0">
+                <article data-pwa-reader-content className="min-w-0">
                     <section id="introduction" className="scroll-mt-28 border-b border-foreground/10 pb-12">
                         <div className="mb-5 flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground"><Hash className="size-3.5" /> 01 · Introduction</div>
                         <div className={`${richTextClass} text-[1.04rem] sm:text-lg`} dangerouslySetInnerHTML={{ __html: content.lead }} />
@@ -138,7 +138,7 @@ export function PersonalWikiPage({ content, identity, updatedAt }: { content: Pe
                         </section>
                     ) : null}
                 </article>
-                <aside>
+                <aside data-pwa-reader-infobox>
                     {content.showInfobox ? (
                         <div className="sticky top-28 overflow-hidden rounded-[1.4rem] border border-foreground/10 bg-foreground/[0.018]">
                             <div className="border-b border-foreground/10 p-4 text-center">

@@ -3,6 +3,8 @@ export const PWA_CONFIG_SLUG = '__pwa-config';
 export const PWA_TAB_ICONS = [
     'home',
     'journal',
+    'wiki',
+    'podcast',
     'projects',
     'gallery',
     'lab',
@@ -176,9 +178,9 @@ export const defaultPwaSettings: PwaSettings = {
     tabs: [
         { id: 'home', label: 'Home', href: '/', icon: 'home', enabled: true },
         { id: 'journal', label: 'Journal', href: '/blog', icon: 'journal', enabled: true },
+        { id: 'wiki', label: 'Wiki', href: '/wiki', icon: 'wiki', enabled: true },
+        { id: 'podcast', label: 'Podcast', href: '/podcast', icon: 'podcast', enabled: true },
         { id: 'projects', label: 'Projects', href: '/projects', icon: 'projects', enabled: true },
-        { id: 'gallery', label: 'Gallery', href: '/gallery', icon: 'gallery', enabled: true },
-        { id: 'more', label: 'More', href: '/contact', icon: 'more', enabled: true },
     ],
     shortcuts: [
         { name: 'Journal', url: '/blog', description: 'Open the journal', iconUrl: PWA_GENERATED_PACK.icon96 },

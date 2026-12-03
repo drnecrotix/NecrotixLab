@@ -35,6 +35,7 @@ function managedKeyFromHref(href: string): ManagedPageKey | null {
     const path = href.split(/[?#]/, 1)[0] || '';
     if (path === '/wiki' || path.startsWith('/wiki/')) return 'wiki';
     if (path === '/blog' || path.startsWith('/blog/')) return 'blog';
+    if (path === '/podcast' || path.startsWith('/podcast/')) return 'podcast';
     if (path === '/gallery' || path.startsWith('/gallery/')) return 'gallery';
     if (path === '/store' || path.startsWith('/store/')) return 'store';
     if (path === '/projects' || path.startsWith('/projects/')) return 'projects';

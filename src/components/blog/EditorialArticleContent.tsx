@@ -206,6 +206,7 @@ export function EditorialArticleContent({ html, postType }: { html: string; post
                 'pointer-events-none fixed left-1/2 bottom-[calc(env(safe-area-inset-bottom)+1.25rem)] z-[10050] w-[calc(100vw-1rem)] -translate-x-1/2 transition-all duration-200 ease-out sm:bottom-6 sm:w-[min(42rem,calc(100vw-2rem))]',
                 progressVisible ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
             )}
+            data-blog-progress
             role="progressbar"
             aria-label="Reading progress"
             aria-valuemin={0}
@@ -230,7 +231,7 @@ export function EditorialArticleContent({ html, postType }: { html: string; post
             {progressIndicator}
 
             {showToc && (
-                <details open={mobileTocOpen} onToggle={(event) => setMobileTocOpen(event.currentTarget.open)} className="mb-8 rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-4 xl:hidden">
+                <details data-pwa-reader-toc open={mobileTocOpen} onToggle={(event) => setMobileTocOpen(event.currentTarget.open)} className="mb-8 rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-4 xl:hidden">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-foreground">
                         On this page <ChevronDown className={cn('size-4 text-muted-foreground transition', mobileTocOpen && 'rotate-180')} />
                     </summary>
@@ -238,9 +239,9 @@ export function EditorialArticleContent({ html, postType }: { html: string; post
                 </details>
             )}
 
-            <div className={cn(showToc && 'xl:grid xl:grid-cols-[190px_minmax(0,1fr)] xl:items-start xl:gap-14')}>
+            <div data-pwa-reader-flow className={cn(showToc && 'xl:grid xl:grid-cols-[190px_minmax(0,1fr)] xl:items-start xl:gap-14')}>
                 {showToc && (
-                    <aside className="sticky top-28 hidden max-h-[calc(100vh-9rem)] overflow-y-auto pr-2 xl:block">
+                    <aside data-pwa-reader-hide className="sticky top-28 hidden max-h-[calc(100vh-9rem)] overflow-y-auto pr-2 xl:block">
                         <p className="mb-4 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">On this page</p>
                         <TocList headings={headings} />
                     </aside>

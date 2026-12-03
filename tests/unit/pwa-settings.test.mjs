@@ -101,7 +101,7 @@ test('disabled tabs are omitted from the native tab bar', () => {
     const settings = normalizePwaSettings({
         tabs: defaultPwaSettings.tabs.map((tab, index) => ({ ...tab, enabled: index < 3 })),
     });
-    assert.deepEqual(enabledPwaTabs(settings).map((tab) => tab.id), ['home', 'journal', 'projects']);
+    assert.deepEqual(enabledPwaTabs(settings).map((tab) => tab.id), ['home', 'journal', 'wiki']);
 });
 
 test('install banners and the service worker stay off unless explicitly enabled', () => {
@@ -180,4 +180,11 @@ test('automatic icon pack does not advertise an unversioned source logo', () => 
         assert.match(icon.src, /\?v=saved-logo$/);
         assert.notEqual(icon.src, settings.iconUrl);
     }
+});
+
+test('fresh PWA configurations provide Journal, Wiki and Podcast tabs without overriding saved tabs', () => {
+    const defaults = normalizePwaSettings(null);
+    assert.deepEqual(defaults.tabs.map(({ href }) => href), ['/', '/blog', '/wiki', '/podcast', '/projects']);
+    const saved = { id: 'my-wiki', label: 'Read', href: '/wiki', icon: 'wiki', enabled: false };
+    assert.deepEqual(normalizePwaSettings({ tabs: [saved] }).tabs[0], saved);
 });
