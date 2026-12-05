@@ -8,7 +8,9 @@
     --button: #9c2c18;
     --button-ink: #fff8f1;
     --signal: #9c2c18;
-    --signal-ink: #fff8f1;
+    --trace: #ff9a79;
+    --banner-ink: #fcf1e4;
+    --banner-base: #2a2523;
     --typeset: ui-monospace, SFMono-Regular, Consolas, monospace;
     min-block-size: 80svh;
     color: var(--ink);
@@ -25,7 +27,9 @@
     --button: #f78d6f;
     --button-ink: #211b15;
     --signal: #f78d6f;
-    --signal-ink: #211b15;
+    --trace: #ff9a79;
+    --banner-ink: #fcf1e4;
+    --banner-base: #1b201d;
 }
 
 .wrap {
@@ -132,13 +136,13 @@
     min-width: 0;
 }
 
-.heroImage, .workImage, .photoImage {
+.workImage, .photoImage {
     display: block;
     overflow: hidden;
     background: var(--image-mat);
 }
 
-.heroImage img, .workImage img, .photoImage img {
+.workImage img, .photoImage img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -321,7 +325,7 @@
     padding-block: .55rem .65rem;
 }
 
-.mastheadLabel, .quickLinks > p, .typePlate > span:last-child, .imageCaption > span {
+.mastheadLabel, .heroRole, .quickLinks > p, .imageCaption > span {
     font-family: var(--typeset);
     font-size: .73rem;
     font-weight: 650;
@@ -331,19 +335,8 @@
     overflow-wrap: anywhere;
 }
 
-.mastheadLabel:last-of-type { text-align: end; }
-
-.wordmark {
-    flex-basis: 100%;
-    margin: .55rem 0 0 -.046em;
-    font-size: clamp(2rem, 17.4cqi, 14rem);
-    line-height: .80;
-    letter-spacing: -.085em;
-    font-weight: 830;
-    white-space: nowrap;
-}
-
-.wordmark span { color: var(--accent); }
+.mastheadLabel:last-of-type { text-align: end; color: var(--accent); }
+.mastheadLabel i { font-style: normal; color: var(--accent); }
 
 .heroSpread {
     display: grid;
@@ -367,31 +360,89 @@
 :global(.dark) .primary:hover { color: var(--paper); }
 .secondary { border-color: transparent; padding-inline: .35rem; text-decoration: underline; text-underline-offset: .23em; }
 
-.heroImage { aspect-ratio: 2 / 1; }
-.heroImage img { object-fit: cover; }
-.projectCover img { object-fit: contain; }
+.heroRole { color: var(--accent); margin-bottom: .42rem; }
+.heroBio h1 { font-size: clamp(2.4rem, 5.2vw, 5.6rem); font-weight: 780; }
+.bioLink {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-size: .84rem;
+    font-weight: 620;
+    color: var(--secondary);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+}
+.bioLink:hover { color: var(--accent); }
 .imageCaption { margin-top: .45rem; }
 
-.typePlate {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: .65rem;
-    padding: .8rem 1rem;
-    color: var(--signal-ink);
-    background-color: var(--signal);
+.banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 13.5rem;
+    aspect-ratio: 1.65;
+    background-color: var(--banner-base);
+    background-image: radial-gradient(circle, rgb(255 235 220 / 19%) 1px, transparent 1px);
+    background-size: 15px 15px;
+    color: var(--banner-ink);
+    container-type: inline-size;
 }
 
-.typePlate > span:first-child {
-    font-size: clamp(2.8rem, 20cqi, 16rem);
-    font-weight: 830;
-    line-height: .78;
-    letter-spacing: -.13em;
+.bannerPhoto { display: block; position: absolute; inset: 0; }
+.bannerPhoto:focus-visible { z-index: 1; outline-offset: -5px; }
+.bannerPhoto img { object-fit: cover; object-position: center 38%; }
+.bannerProject img { object-fit: contain; }
+
+.bannerArt {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(0deg, rgb(16 14 13 / 92%), rgb(16 14 13 / 20%) 45%, transparent 70%);
 }
 
-.typePlate > span:first-child > span {
-    color: transparent;
-    -webkit-text-stroke: 1px var(--signal-ink);
+.bannerTrace {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--trace);
+}
+
+.bannerGuide { stroke: var(--banner-ink); stroke-width: .8; opacity: .38; }
+.bannerOrbit, .bannerOrbitAlt { stroke: currentColor; stroke-width: 1.1; opacity: .84; }
+.bannerOrbitAlt { opacity: .50; stroke-dasharray: .008 .012; }
+.bannerPoint { fill: currentColor; }
+.bannerWordmark {
+    position: absolute;
+    inset-inline: 5%;
+    inset-block-end: 8%;
+    margin: 0;
+    font-size: clamp(1.8rem, 16cqi, 8.5rem);
+    line-height: .80;
+    letter-spacing: -.08em;
+    font-weight: 840;
+    white-space: nowrap;
+}
+.bannerWordmark span { color: var(--trace); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .bannerOrbit { animation: trace-on 1250ms cubic-bezier(.22, 1, .32, 1) both; }
+    .bannerOrbitAlt { animation: graphic-in 950ms ease-out both; }
+    .bannerPoint { animation: point-in 850ms .38s ease-out both; }
+    .bannerWordmark { animation: title-in 740ms cubic-bezier(.22, 1, .32, 1) both; }
+}
+
+@keyframes trace-on {
+    from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@keyframes graphic-in { from { opacity: 0; } to { opacity: .50; } }
+@keyframes point-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes title-in { from { translate: 0 .22em; } to { translate: 0 0; } }
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .bannerPhoto img { transition: scale 600ms cubic-bezier(.22, 1, .32, 1); }
+    .bannerPhoto:hover img { scale: 1.035; }
 }
 
 .quickLinks {
@@ -416,9 +467,9 @@
 
 @media (min-width: 48rem) {
     .masthead { padding-block: .7rem 1rem; }
-    .heroSpread { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 5rem); margin-block: 1.65rem; }
-    .heroImage { aspect-ratio: 16 / 9; }
-    .typePlate { aspect-ratio: 5 / 2; }
+    .heroSpread { grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(1.5rem, 4vw, 4rem); margin-block: 1.45rem; }
+    .heroCopy { border-inline-start: 1px solid var(--line); padding-inline-start: clamp(1rem, 3vw, 3rem); }
+    .banner { aspect-ratio: 1.74; }
     .quickLinks { column-gap: clamp(1rem, 5vw, 5rem); }
     .personal:has(.personalPhoto):has(.poem) { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
     .workSpread:has(.work + .work) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 4vw, 4rem); }
