@@ -1,53 +1,45 @@
 import { expect, test } from '@playwright/test';
 
 for (const theme of ['light', 'dark']) {
-    test(`studio homepage shows inquiry and an accessible founder panel in ${theme}`, async ({ page }) => {
+    test(`signature homepage keeps its shortcuts and expandable profile in ${theme}`, async ({ page }) => {
         await page.addInitScript((value) => localStorage.setItem('portfolio-theme', value), theme);
         await page.goto('/', { waitUntil: 'domcontentloaded' });
 
         await expect(page.locator('html')).toHaveClass(new RegExp(`(?:^|\\s)${theme}(?:\\s|$)`));
         const hero = page.locator('#home-hero');
-        await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
-        await expect(hero.locator('[data-home-bio]')).toBeVisible();
-        const artwork = hero.locator('[data-banner-motion]');
-        await expect(artwork).toBeVisible();
-        await expect(artwork.locator('svg')).toBeVisible();
-        const inquiry = hero.locator('a[href="/contact"]');
-        await expect(inquiry).toBeInViewport();
-        await expect(hero.locator('a[href="/projects"], a[href="#home-projects"]').first()).toBeInViewport();
+        await expect(hero.getByRole('heading', { level: 1 })).toHaveCount(1);
+        await expect(hero.locator('[data-hero-line]')).toHaveCount(3);
+        await expect(hero.locator('a[href="/contact"]')).toBeInViewport();
+        await expect(hero.locator('a[href="/projects"], a[href="#home-projects"]').last()).toBeInViewport();
         await expect(hero.locator('nav a[href^="/blog?category="]')).toBeVisible();
         await expect(hero.locator('nav a[href="/gallery?kind=photography"]')).toBeVisible();
         await expect(hero.locator('nav a[href="/wiki"]')).toBeVisible();
         await expect(page.getByText('Loading', { exact: true })).toHaveCount(0);
 
-        const bounds = await hero.evaluate(element => {
-            const action = element.querySelector('a[href="/contact"]')!.getBoundingClientRect();
-            const image = element.querySelector('[data-home-cover]')!.getBoundingClientRect();
-            const bio = element.querySelector('[data-home-bio]')!.getBoundingClientRect();
-            return { actionHeight: action.height, actionTop: action.top, imageTop: image.top, imageLeft: image.left, bioTop: bio.top, bioRight: bio.right };
-        });
-        expect(bounds.actionHeight).toBeGreaterThanOrEqual(44);
-        if ((page.viewportSize()?.width || 0) < 768) {
-            expect(bounds.bioTop).toBeLessThan(bounds.imageTop);
-            expect(bounds.actionTop).toBeLessThan(bounds.imageTop);
-        } else {
-            expect(bounds.bioRight).toBeLessThan(bounds.imageLeft);
-        }
-
-        await page.emulateMedia({ reducedMotion: 'no-preference' });
-        await expect(artwork.locator('svg path').nth(1)).not.toHaveCSS('animation-name', 'none');
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-        await expect(artwork.locator('svg path').nth(1)).toHaveCSS('animation-name', 'none');
-
         const profile = hero.locator('details[data-home-bio]');
-        await expect(profile.locator('a[href="/wiki"]')).toBeHidden();
+        const profileWiki = profile.locator('a[href="/wiki"]');
+        await expect(profileWiki).toBeHidden();
         const toggle = profile.locator('summary');
         if ((page.viewportSize()?.width || 0) < 768) await toggle.tap();
         else await toggle.press('Enter');
         await expect(profile).toHaveAttribute('open', '');
-        await expect(profile.locator('a[href="/wiki"]')).toBeVisible();
+        await expect(profileWiki).toBeVisible();
         await toggle.click();
-        await expect(profile.locator('a[href="/wiki"]')).toBeHidden();
+        await expect(profileWiki).toBeHidden();
+
+        const motionLine = hero.locator('[data-hero-line]').first();
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await expect(motionLine).not.toHaveCSS('animation-name', 'none');
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await expect(motionLine).toHaveCSS('animation-name', 'none');
+
+        await expect(hero.locator('[data-hero-workspace]')).toHaveAttribute('href', '/projects');
+        await page.evaluate(() => {
+            window.addEventListener('portfolio:toggle-chatbot', () => document.body.setAttribute('data-home-assistant-opened', ''), { once: true });
+        });
+        await hero.locator('[data-hero-assistant]').click();
+        await expect(page.locator('body')).toHaveAttribute('data-home-assistant-opened', '');
+        await expect(page.getByRole('button', { name: 'Send message' })).toBeVisible();
 
         const dimensions = await page.evaluate(() => ({
             viewport: document.documentElement.clientWidth,

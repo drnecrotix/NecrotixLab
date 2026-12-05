@@ -1,12 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ArrowUpRight, Aperture, BookOpen, Braces, Code2, FileText, Github, Instagram, Linkedin, MessageCircle, Plus } from 'lucide-react';
 import { galleryItemHref, type GalleryItemSetting } from '@/lib/gallery-settings';
-import { defaultHomepageContent, type HomepageContent } from '@/lib/homepage-content';
+import type { HomepageContent } from '@/lib/homepage-content';
 import type { PublicIdentity } from '@/lib/public-identity';
 import type { PublicPost } from '@/lib/cms-posts';
 import type { Project } from '@/types';
 import styles from '@/components/homepage/EditorialHome.module.css';
+import { HeroVisual } from '@/components/sections/HeroVisual';
 
 type ProjectKind = 'client' | 'product';
 
@@ -24,27 +24,25 @@ type Props = {
 
 const copy = {
     en: {
-        studio: 'Independent studio', index: 'Studio index', frame: 'Frame',
-        bioRole: 'Developer & creator', bioIntro: 'I build websites, tools and communities. Away from the screen, I write and take photographs.', bioLink: 'Full profile in Wiki', profile: 'About the founder', stage: 'Project preview', subtitle: 'Client work and independent products, from first idea through launch.',
-        headline: 'Websites and digital products',
-        intro: 'I design and build websites and tools, from my own products to projects for clients.',
+        studio: 'Independent digital studio',
+        headline: 'Websites & digital products.',
+        intro: 'I build websites, tools and digital products, and work directly with the people who use them.',
         seeWork: 'View my work', contact: 'Send an inquiry', services: 'Services',
         work: 'Selected work', allWork: 'All projects', viewProject: 'View project', client: 'Client work', product: 'Independent product',
         completed: 'Completed', ongoing: 'In progress', role: 'My role',
-        personal: 'Photography & poetry', poetry: 'Poetry', photography: 'Photography', readPoem: 'Read the poem',
+        personal: 'Away from the code', poetry: 'Poetry', photography: 'Photography', readPoem: 'Read the poem',
         allPoems: 'All poems', allPhotos: 'Photography archive', journal: 'Journal', allPosts: 'All publications',
         about: 'Behind NecrotixLab', wiki: 'About me and my work', technology: 'Technical practice', exploreLab: 'Explore the lab',
         aboutSection: 'About', projectCaption: 'Featured project', photoCaption: 'From the photo archive',
     },
     bg: {
-        studio: 'Независимо студио', index: 'Съдържание', frame: 'Кадър',
-        bioRole: 'Разработчик и автор', bioIntro: 'Правя сайтове, инструменти и онлайн общности. Извън екрана пиша и снимам.', bioLink: 'Пълен профил в Wiki', profile: 'Кой стои зад студиото', stage: 'Преглед на проекта', subtitle: 'Разработки за клиенти и собствени продукти. От първата идея до пускането.',
-        headline: 'Сайтове и дигитални продукти',
-        intro: 'Правя сайтове и инструменти. Тук събирам както собствените си продукти, така и работата си за клиенти.',
+        studio: 'Независимо дигитално студио',
+        headline: 'Сайтове и дигитални продукти.',
+        intro: 'Създавам сайтове, инструменти и дигитални продукти и работя пряко с хората, които ги използват.',
         seeWork: 'Виж работата ми', contact: 'Изпрати запитване', services: 'Услуги',
         work: 'Избрани проекти', allWork: 'Всички проекти', viewProject: 'Виж проекта', client: 'Клиентски проект', product: 'Собствен продукт',
         completed: 'Завършен', ongoing: 'В разработка', role: 'Моята роля',
-        personal: 'Фотография и стихове', poetry: 'Стихове', photography: 'Фотография', readPoem: 'Прочети стихотворението',
+        personal: 'Далеч от кода', poetry: 'Стихове', photography: 'Фотография', readPoem: 'Прочети стихотворението',
         allPoems: 'Всички стихове', allPhotos: 'Всички фотографии', journal: 'Дневник', allPosts: 'Всички публикации',
         about: 'Зад NecrotixLab', wiki: 'За мен и работата ми', technology: 'Техническа работа', exploreLab: 'Виж лабораторията',
         aboutSection: 'За мен', projectCaption: 'Избран проект', photoCaption: 'От фотоархива',
@@ -133,7 +131,6 @@ export default function HomeClient({
     const t = locale === 'bg' ? copy.bg : copy.en;
     const projectList = access.projects && content.showProjects ? projects : [];
     const works = selectWorks(projectList, projectKinds);
-    const heroProject = projectList.find(project => project.status === 'completed' && Boolean(project.slug && project.title) && projectImage(project));
     const photos = access.gallery && content.showGallery
         ? galleryItems.filter(item => item.creativeType === 'photography' && item.type === 'image' && item.isVisible && !item.isNsfw && item.slug && imageUrl(item.thumbnailUrl || item.mediaUrl))
         : [];
@@ -147,101 +144,36 @@ export default function HomeClient({
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
     const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
-    const visibleQuickLinks = (access.blog && content.showBlogPosts) || (access.gallery && content.showGallery) || access.wiki || content.showServicesAndLab;
-    const configuredIntro = content.intro?.trim();
-    const heroBody = configuredIntro && !/^hi,?\s+i[’']m dr\.?\s+necrotix\b/i.test(configuredIntro) ? configuredIntro : t.intro;
-    const customProfile = content.profileDescription?.trim();
-    const profileText = configuredIntro && configuredIntro !== defaultHomepageContent.intro
-        ? configuredIntro
-        : customProfile && customProfile !== defaultHomepageContent.profileDescription ? customProfile : t.bioIntro;
-    const profileLead = profileText.length > 200 ? profileText.slice(0, 199).replace(/\s+\S*$/, '') + '…' : profileText;
-    const profileRole = content.profileTitle?.trim() && content.profileTitle !== defaultHomepageContent.profileTitle ? content.profileTitle : t.bioRole;
-    const buildHref = access.projects ? works.length ? '#home-projects' : '/projects' : undefined;
-    const creativeHref = photo || poem ? '#home-creative' : access.gallery && content.showGallery ? photographyHref : access.blog && content.showBlogPosts ? poetryHref : undefined;
-    const buildWord = (content.lineThreePrefix || 'BUILD').trim().slice(0, 24);
-    const createWord = (content.lineThreeSuffix || 'CREATE').trim().slice(0, 24);
-    const socialLinks = [
-        { label: 'GitHub', href: imageUrl(identity.githubUrl), Icon: Github },
-        { label: 'LinkedIn', href: imageUrl(identity.linkedinUrl), Icon: Linkedin },
-        { label: 'Instagram', href: imageUrl(identity.instagramUrl), Icon: Instagram },
-        { label: 'Discord', href: imageUrl(identity.discordUrl), Icon: MessageCircle },
-    ].filter(({ href }) => href.startsWith('https://'));
+    const shortcuts = [
+        content.showServicesAndLab && { href: '/services', label: t.services },
+        access.blog && content.showBlogPosts && { href: poetryHref, label: t.poetry },
+        access.gallery && content.showGallery && { href: photographyHref, label: t.photography },
+        access.wiki && { href: '/wiki', label: t.aboutSection },
+    ].filter((item): item is { href: string; label: string } => Boolean(item));
 
     return (
         <main className={styles.page} id="main-content">
             <div className={styles.wrap}>
-                {content.showHero ? <header className={styles.hero} id="home-hero">
-                    <div className={styles.heroSpread}>
-                        <div className={styles.heroCopy}>
-                            <p className={styles.studioLabel}><Braces aria-hidden="true" size={19} /><strong>NecrotixLab</strong><span>{t.studio}</span></p>
-                            <h1>{t.headline}</h1>
-                            <p className={styles.heroIntro}>{hasBio ? t.subtitle : heroBody}</p>
-                            <div className={styles.actions}>
-                                <Link href="/contact" className={styles.primary}>{t.contact}<ArrowUpRight aria-hidden="true" size={17} /></Link>
-                                {access.projects && <Link href={works.length ? '#home-projects' : '/projects'} className={styles.secondary}>{t.seeWork}<ArrowDown aria-hidden="true" size={17} /></Link>}
-                            </div>
-                            {hasBio && <details className={styles.studioProfile} data-home-bio>
-                                <summary>
-                                    <span><strong>{identity.name || 'Dr. Necrotix'}</strong><small>{t.profile}</small></span>
-                                    <Plus className={styles.profileToggle} aria-hidden="true" size={20} />
-                                </summary>
-                                <div className={styles.profileContent}>
-                                    <p className={styles.heroRole}>{profileRole}</p>
-                                    <p>{profileLead}</p>
-                                    {(socialLinks.length > 0 || access.wiki) && <div className={styles.profileLinks}>
-                                        {socialLinks.map(({ Icon, href, label }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><Icon size={18} aria-hidden="true" /></a>)}
-                                        {access.wiki && <Link href="/wiki">{t.bioLink}<ArrowUpRight aria-hidden="true" size={15} /></Link>}
-                                    </div>}
-                                </div>
-                            </details>}
-                        </div>
-                        <div data-home-cover className={styles.studioStage}>
-                            <div aria-hidden="true" data-banner-motion className={styles.stageTrace}>
-                                <svg viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" fill="none">
-                                    <path d="M-60 397H61l65-65h60l110-110h333m-41-57H457l-53 53h-75l-61 61H94l-58 58h-96m443-233h-90l-60 60h-91l-102 102H-60" />
-                                    <path data-studio-pulse d="M-60 397H61l65-65h60l110-110h333" pathLength="1" />
-                                </svg>
-                            </div>
-                            <div className={styles.stageTitle}>
-                                <span>{content.lineOne?.trim().slice(0, 48) || 'DIGITAL LAB'}</span>
-                                <div>
-                                    {buildHref ? <Link href={buildHref}>{buildWord}<ArrowUpRight aria-hidden="true" size={16} /></Link> : <strong>{buildWord}</strong>}
-                                    {creativeHref ? <Link href={creativeHref}>{createWord}<ArrowUpRight aria-hidden="true" size={16} /></Link> : <strong>{createWord}</strong>}
-                                </div>
-                            </div>
-                            {heroProject ? <Link className={styles.stageWindow} href={projectHref(heroProject)} aria-label={t.viewProject + ': ' + heroProject.title}>
-                                <div className={styles.windowBar}>
-                                    <span className={styles.windowControls} aria-hidden="true"><i /><i /><i /></span>
-                                    <span>{t.stage}</span><ArrowUpRight size={17} aria-hidden="true" />
-                                </div>
-                                <div className={styles.stageMedia}>
-                                    <Image src={projectImage(heroProject)} alt="" fill sizes="(max-width: 767px) 84vw, 48vw" unoptimized priority />
-                                </div>
-                                <div className={styles.windowFooter}><strong>{heroProject.title}</strong><span>{t.viewProject} <ArrowRight size={15} aria-hidden="true" /></span></div>
-                            </Link> : <div className={styles.stageFallback} aria-hidden="true">
-                                <Braces size={60} strokeWidth={1.2} />
-                                <strong>NecrotixLab</strong>
-                            </div>}
-                        </div>
-                    </div>
-                    {visibleQuickLinks ? <nav className={styles.quickLinks} aria-label={t.index}>
-                        {content.showServicesAndLab && <Link href="/services"><Code2 aria-hidden="true" size={18} />{t.services}</Link>}
-                        {access.blog && content.showBlogPosts && <Link href={poetryHref}><FileText aria-hidden="true" size={18} />{t.poetry}</Link>}
-                        {access.gallery && content.showGallery && <Link href={photographyHref}><Aperture aria-hidden="true" size={18} />{t.photography}</Link>}
-                        {access.wiki && <Link href="/wiki"><BookOpen aria-hidden="true" size={18} />Wiki</Link>}
-                    </nav> : null}
-                </header> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
+                {content.showHero ? <HeroVisual
+                    content={content}
+                    identity={identity}
+                    locale={locale}
+                    projectsHref={access.projects ? works.length ? '#home-projects' : '/projects' : undefined}
+                    canShowWorkspace={access.projects}
+                    wikiHref={access.wiki ? '/wiki' : undefined}
+                    shortcuts={shortcuts}
+                /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
 
                 {works.length > 0 && <section className={styles.section} id="home-projects" aria-labelledby="projects-title">
                     <div className={styles.sectionHeader}>
                         <h2 id="projects-title">{locale === 'bg' ? t.work : content.homeProjectsTitle || t.work}</h2>
                         <TextLink href="/projects">{t.allWork}</TextLink>
                     </div>
-                    <div className={styles.workSpread}>{works.map(project => <ProjectRow key={project.id} project={project} kind={kindFor(project, projectKinds)} t={t} />)}</div>
+                    {works.map(project => <ProjectRow key={project.id} project={project} kind={kindFor(project, projectKinds)} t={t} />)}
                 </section>}
 
-                {(photo || poem) && <section className={`${styles.section} ${styles.personalSection}`} id="home-creative" aria-labelledby="home-personal-title">
-                    <div className={styles.sectionHeader}><h2 id="home-personal-title">{photo && poem ? t.personal : photo ? t.photography : t.poetry}</h2></div>
+                {(photo || poem) && <section className={styles.section} aria-labelledby="home-personal-title">
+                    <div className={styles.sectionHeader}><h2 id="home-personal-title">{t.personal}</h2></div>
                     <div className={styles.personal}>
                         {photo && <figure className={styles.personalPhoto}>
                             <Link className={styles.photoImage} href={galleryItemHref(photo.slug)}>
