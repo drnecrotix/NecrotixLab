@@ -21,11 +21,16 @@ export function GalleryPageClient({
   content,
   watermark,
   activeTag,
+  initialFilter = 'all',
+  photographyTitle = 'Photography',
 }: {
   content: GallerySettings;
   watermark: ContentWatermarkSettings;
   activeTag?: string | null;
+  initialFilter?: 'all' | 'photography';
+  photographyTitle?: string;
 }) {
+  const directPhotography = initialFilter === 'photography';
   const { isLowPowerMode } = usePerformance();
   const [canRenderWebGl, setCanRenderWebGl] = useState(false);
 
@@ -42,13 +47,13 @@ export function GalleryPageClient({
 
   return (
     <main className="bg-background min-h-screen selection:bg-cyan-500/30 selection:text-cyan-500 overflow-x-hidden relative">
-      {!isLowPowerMode && canRenderWebGl && (
+      {!directPhotography && !isLowPowerMode && canRenderWebGl && (
         <div className="fixed inset-0 z-0 pointer-events-none opacity-50 dark:opacity-50 mix-blend-multiply dark:mix-blend-screen">
           <ErrorBoundary fallback={null}><DeferredMount><GLSLHills /></DeferredMount></ErrorBoundary>
         </div>
       )}
       <div className="relative z-10">
-        <ManifestoHero isLowPowerMode={isLowPowerMode} content={content} />
+        {!directPhotography && <ManifestoHero isLowPowerMode={isLowPowerMode} content={content} />}
         {activeTag ? (
           <div className="container mx-auto -mt-3 mb-4 px-4 sm:px-6">
             <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-500/20 bg-background/85 px-4 py-3 shadow-sm backdrop-blur-md">
@@ -68,7 +73,7 @@ export function GalleryPageClient({
         ) : null}
         <ErrorBoundary fallback={<div className="container mx-auto py-20 text-center">Gallery Grid Unavailable</div>}>
           <ContentWatermarkScope settings={watermark}>
-            <CleanFilmGrid isLowPowerMode={isLowPowerMode} content={content} />
+            <CleanFilmGrid key={initialFilter} isLowPowerMode={isLowPowerMode} content={content} initialFilter={initialFilter} photographyTitle={photographyTitle} />
           </ContentWatermarkScope>
         </ErrorBoundary>
       </div>

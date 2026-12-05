@@ -13,10 +13,11 @@ export function ArcPreloaderWrapper({ children }: { children: React.ReactNode })
         if (pathname !== initialPath.current) setHasNavigated(true);
     }, [pathname]);
 
-    // Keep the cinematic reveal for an initial public page load only. When it is
+    // Render the editorial homepage immediately; retain the reveal on other
+    // initial public loads. When the reveal is
     // bypassed, still provide an explicit completed preload state so components
     // using usePreloadState() never remain stuck in the default intro phase.
-    if (pathname.startsWith('/admin') || hasNavigated) {
+    if (pathname === '/' || pathname.startsWith('/admin') || hasNavigated) {
         return (
             <PreloadContext.Provider value={{ isPreloading: false, phase: 'done' }}>
                 {children}

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { GalleryPageClient } from '@/components/sections/gallery/GalleryPageClient';
 import { prisma } from '@/lib/prisma';
+import { getLocale } from 'next-intl/server';
 import { CONTENT_WATERMARK_CONFIG_SLUG, normalizeContentWatermarkSettings } from '@/lib/content-watermark';
 import { galleryItemHref, galleryItemImages, normalizeGallerySettings } from '@/lib/gallery-settings';
 import { getPublicSiteUrl } from '@/lib/social-metadata';
@@ -61,10 +62,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function GalleryPage() {
-  const [{ siteName, content: rawContent }, watermarkPage] = await Promise.all([
+export default async function GalleryPage({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
+  const [{ siteName, content: rawContent }, watermarkPage, params, locale] = await Promise.all([
     loadGallery(),
     prisma.page.findUnique({ where: { slug: CONTENT_WATERMARK_CONFIG_SLUG }, select: { content: true } }).catch(() => null),
+    searchParams,
+    getLocale(),
   ]);
   const content = await protectGalleryMedia(rawContent);
   const watermark = normalizeContentWatermarkSettings(watermarkPage?.content);
@@ -91,7 +94,9 @@ export default async function GalleryPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(gallerySchema).replace(/</g, '\\u003c') }} />
-      <GalleryPageClient content={content} watermark={watermark} />
+      <GalleryPageClient content={content} watermark={watermark}
+        initialFilter={params.kind === 'photography' ? 'photography' : 'all'}
+        photographyTitle={locale === 'bg' ? 'Фотография' : 'Photography'} />
     </>
   );
 }
