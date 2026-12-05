@@ -149,7 +149,7 @@ export default function HomeClient({
         access.blog && content.showBlogPosts && { href: poetryHref, label: t.poetry },
         access.gallery && content.showGallery && { href: photographyHref, label: t.photography },
         access.wiki && { href: '/wiki', label: t.aboutSection },
-    ].filter((item): item is { href: string; label: string } => Boolean(item));
+    ].filter(item => item !== false);
 
     return (
         <main className={styles.page} id="main-content">
