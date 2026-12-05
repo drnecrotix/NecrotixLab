@@ -79,7 +79,6 @@
     font-weight: 850;
     line-height: .96;
     letter-spacing: -.083em;
-    text-transform: uppercase;
 }
 
 .signatureLine > span { min-width: 0; overflow-wrap: anywhere; }
