@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowDown, ArrowRight, ArrowUpRight, Aperture, BookOpen, Braces, Code2, FileText, Github, Instagram, Linkedin, MessageCircle, Plus } from 'lucide-react';
 import { galleryItemHref, type GalleryItemSetting } from '@/lib/gallery-settings';
 import { defaultHomepageContent, type HomepageContent } from '@/lib/homepage-content';
 import type { PublicIdentity } from '@/lib/public-identity';
@@ -24,8 +25,8 @@ type Props = {
 const copy = {
     en: {
         studio: 'Independent studio', index: 'Studio index', frame: 'Frame',
-        bioRole: 'Developer & creator', bioIntro: 'I build websites, tools and communities. Away from the screen, I write and take photographs.', bioLink: 'Short bio & Wiki',
-        headline: 'Websites & digital products.',
+        bioRole: 'Developer & creator', bioIntro: 'I build websites, tools and communities. Away from the screen, I write and take photographs.', bioLink: 'Full profile in Wiki', profile: 'About the founder', stage: 'Project preview', subtitle: 'Client work and independent products, from first idea through launch.',
+        headline: 'Websites and digital products',
         intro: 'I design and build websites and tools, from my own products to projects for clients.',
         seeWork: 'View my work', contact: 'Send an inquiry', services: 'Services',
         work: 'Selected work', allWork: 'All projects', viewProject: 'View project', client: 'Client work', product: 'Independent product',
@@ -37,8 +38,8 @@ const copy = {
     },
     bg: {
         studio: 'Независимо студио', index: 'Съдържание', frame: 'Кадър',
-        bioRole: 'Разработчик и автор', bioIntro: 'Правя сайтове, инструменти и онлайн общности. Извън екрана пиша и снимам.', bioLink: 'За мен в Wiki',
-        headline: 'Сайтове и дигитални продукти.',
+        bioRole: 'Разработчик и автор', bioIntro: 'Правя сайтове, инструменти и онлайн общности. Извън екрана пиша и снимам.', bioLink: 'Пълен профил в Wiki', profile: 'Кой стои зад студиото', stage: 'Преглед на проекта', subtitle: 'Разработки за клиенти и собствени продукти. От първата идея до пускането.',
+        headline: 'Сайтове и дигитални продукти',
         intro: 'Правя сайтове и инструменти. Тук събирам както собствените си продукти, така и работата си за клиенти.',
         seeWork: 'Виж работата ми', contact: 'Изпрати запитване', services: 'Услуги',
         work: 'Избрани проекти', allWork: 'Всички проекти', viewProject: 'Виж проекта', client: 'Клиентски проект', product: 'Собствен продукт',
@@ -136,8 +137,7 @@ export default function HomeClient({
     const photos = access.gallery && content.showGallery
         ? galleryItems.filter(item => item.creativeType === 'photography' && item.type === 'image' && item.isVisible && !item.isNsfw && item.slug && imageUrl(item.thumbnailUrl || item.mediaUrl))
         : [];
-    const coverPhoto = photos[0];
-    const photo = content.showHero ? photos[1] : coverPhoto;
+    const photo = photos[0];
     const journal = access.blog && content.showBlogPosts ? posts.filter(post => post.slug && post.title) : [];
     const poem = journal.find(isPoem);
     const verse = poem ? (poem.content.text?.trim().split(/\r?\n/).filter(line => line.trim()).slice(0, 4).join('\n') || poem.excerpt || '').slice(0, 360) : '';
@@ -156,62 +156,79 @@ export default function HomeClient({
         : customProfile && customProfile !== defaultHomepageContent.profileDescription ? customProfile : t.bioIntro;
     const profileLead = profileText.length > 200 ? profileText.slice(0, 199).replace(/\s+\S*$/, '') + '…' : profileText;
     const profileRole = content.profileTitle?.trim() && content.profileTitle !== defaultHomepageContent.profileTitle ? content.profileTitle : t.bioRole;
-    const bannerTitle = content.lineOne?.trim().slice(0, 48) || defaultHomepageContent.lineOne;
+    const buildHref = access.projects ? works.length ? '#home-projects' : '/projects' : undefined;
+    const creativeHref = photo || poem ? '#home-creative' : access.gallery && content.showGallery ? photographyHref : access.blog && content.showBlogPosts ? poetryHref : undefined;
+    const buildWord = (content.lineThreePrefix || 'BUILD').trim().slice(0, 24);
+    const createWord = (content.lineThreeSuffix || 'CREATE').trim().slice(0, 24);
+    const socialLinks = [
+        { label: 'GitHub', href: imageUrl(identity.githubUrl), Icon: Github },
+        { label: 'LinkedIn', href: imageUrl(identity.linkedinUrl), Icon: Linkedin },
+        { label: 'Instagram', href: imageUrl(identity.instagramUrl), Icon: Instagram },
+        { label: 'Discord', href: imageUrl(identity.discordUrl), Icon: MessageCircle },
+    ].filter(({ href }) => href.startsWith('https://'));
 
     return (
         <main className={styles.page} id="main-content">
             <div className={styles.wrap}>
                 {content.showHero ? <header className={styles.hero} id="home-hero">
-                    <div className={styles.masthead}>
-                        <span className={styles.mastheadLabel}>NecrotixLab <i aria-hidden="true">/</i> {t.studio}</span>
-                        <span className={styles.mastheadLabel}>{bannerTitle}</span>
-                    </div>
                     <div className={styles.heroSpread}>
                         <div className={styles.heroCopy}>
-                            {hasBio ? <div data-home-bio className={styles.heroBio}>
-                                <p className={styles.heroRole}>{profileRole}</p>
-                                <h1>{identity.name || 'Dr. Necrotix'}</h1>
-                                <p className={styles.heroIntro}>{profileLead}</p>
-                            </div> : <div>
-                                <h1>{t.headline}</h1>
-                                <p className={styles.heroIntro}>{heroBody}</p>
-                            </div>}
+                            <p className={styles.studioLabel}><Braces aria-hidden="true" size={19} /><strong>NecrotixLab</strong><span>{t.studio}</span></p>
+                            <h1>{t.headline}</h1>
+                            <p className={styles.heroIntro}>{hasBio ? t.subtitle : heroBody}</p>
                             <div className={styles.actions}>
-                                <Link href="/contact" className={styles.primary}>{t.contact}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 12 12 4M5 4h7v7" /></svg></Link>
-                                {access.projects && <Link href={works.length ? '#home-projects' : '/projects'} className={styles.secondary}>{t.seeWork}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M8 3v10m-4-4 4 4 4-4" /></svg></Link>}
+                                <Link href="/contact" className={styles.primary}>{t.contact}<ArrowUpRight aria-hidden="true" size={17} /></Link>
+                                {access.projects && <Link href={works.length ? '#home-projects' : '/projects'} className={styles.secondary}>{t.seeWork}<ArrowDown aria-hidden="true" size={17} /></Link>}
                             </div>
-                            {hasBio && access.wiki && <Link href="/wiki" className={styles.bioLink}>{t.bioLink}</Link>}
+                            {hasBio && <details className={styles.studioProfile} data-home-bio>
+                                <summary>
+                                    <span><strong>{identity.name || 'Dr. Necrotix'}</strong><small>{t.profile}</small></span>
+                                    <Plus className={styles.profileToggle} aria-hidden="true" size={20} />
+                                </summary>
+                                <div className={styles.profileContent}>
+                                    <p className={styles.heroRole}>{profileRole}</p>
+                                    <p>{profileLead}</p>
+                                    {(socialLinks.length > 0 || access.wiki) && <div className={styles.profileLinks}>
+                                        {socialLinks.map(({ Icon, href, label }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><Icon size={18} aria-hidden="true" /></a>)}
+                                        {access.wiki && <Link href="/wiki">{t.bioLink}<ArrowUpRight aria-hidden="true" size={15} /></Link>}
+                                    </div>}
+                                </div>
+                            </details>}
                         </div>
-                        <figure data-home-cover className={styles.heroFigure}>
-                            <div className={styles.banner}>
-                                {coverPhoto ? <Link className={styles.bannerPhoto} href={galleryItemHref(coverPhoto.slug)} aria-label={coverPhoto.title}>
-                                    <Image src={imageUrl(coverPhoto.thumbnailUrl || coverPhoto.mediaUrl)} alt="" fill sizes="(max-width: 767px) 94vw, 65vw" unoptimized priority />
-                                </Link> : profileImage && hasBio ? <div className={styles.bannerPhoto}>
-                                    <Image src={profileImage} alt="" fill sizes="(max-width: 767px) 94vw, 65vw" unoptimized priority />
-                                </div> : heroProject ? <Link className={`${styles.bannerPhoto} ${styles.bannerProject}`} href={projectHref(heroProject)} aria-label={t.viewProject + ': ' + heroProject.title}>
-                                    <Image src={projectImage(heroProject)} alt="" fill sizes="(max-width: 767px) 94vw, 65vw" unoptimized priority />
-                                </Link> : null}
-                                <div aria-hidden="true" data-banner-motion className={styles.bannerArt}>
-                                    <svg className={styles.bannerTrace} viewBox="0 0 600 400" fill="none" preserveAspectRatio="xMidYMid slice">
-                                        <path className={styles.bannerGuide} d="M24 24h34m-34 0v34m552-34h-34m34 0v34M24 376h34m-34 0v-34m552 34h-34m34 0v-34M300 24v352M24 200h552" />
-                                        <path className={styles.bannerOrbit} pathLength="1" d="M54 289c-28-39 49-128 171-192s246-86 274-47c29 39-48 128-170 192S83 328 54 289Z" />
-                                        <path className={styles.bannerOrbitAlt} pathLength="1" d="M121 64c35-30 143 5 241 81 99 76 150 163 115 193s-143-6-242-82C137 181 86 94 121 64Z" />
-                                        <circle className={styles.bannerPoint} cx="499" cy="50" r="5" />
-                                        <circle className={styles.bannerPoint} cx="121" cy="64" r="3" />
-                                    </svg>
-                                    <p className={styles.bannerWordmark}>Necrotix<span>Lab</span></p>
+                        <div data-home-cover className={styles.studioStage}>
+                            <div aria-hidden="true" data-banner-motion className={styles.stageTrace}>
+                                <svg viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" fill="none">
+                                    <path d="M-60 397H61l65-65h60l110-110h333m-41-57H457l-53 53h-75l-61 61H94l-58 58h-96m443-233h-90l-60 60h-91l-102 102H-60" />
+                                    <path data-studio-pulse d="M-60 397H61l65-65h60l110-110h333" pathLength="1" />
+                                </svg>
+                            </div>
+                            <div className={styles.stageTitle}>
+                                <span>{content.lineOne?.trim().slice(0, 48) || 'DIGITAL LAB'}</span>
+                                <div>
+                                    {buildHref ? <Link href={buildHref}>{buildWord}<ArrowUpRight aria-hidden="true" size={16} /></Link> : <strong>{buildWord}</strong>}
+                                    {creativeHref ? <Link href={creativeHref}>{createWord}<ArrowUpRight aria-hidden="true" size={16} /></Link> : <strong>{createWord}</strong>}
                                 </div>
                             </div>
-                            {coverPhoto ? <figcaption className={styles.imageCaption}><span>{t.frame} 01 / {t.photography}</span><Link href={galleryItemHref(coverPhoto.slug)}>{coverPhoto.title}</Link></figcaption> : heroProject && !(profileImage && hasBio) ?
-                                <figcaption className={styles.imageCaption}><span>{t.projectCaption}</span><Link href={projectHref(heroProject)}>{heroProject.title}</Link></figcaption> : null}
-                        </figure>
+                            {heroProject ? <Link className={styles.stageWindow} href={projectHref(heroProject)} aria-label={t.viewProject + ': ' + heroProject.title}>
+                                <div className={styles.windowBar}>
+                                    <span className={styles.windowControls} aria-hidden="true"><i /><i /><i /></span>
+                                    <span>{t.stage}</span><ArrowUpRight size={17} aria-hidden="true" />
+                                </div>
+                                <div className={styles.stageMedia}>
+                                    <Image src={projectImage(heroProject)} alt="" fill sizes="(max-width: 767px) 84vw, 48vw" unoptimized priority />
+                                </div>
+                                <div className={styles.windowFooter}><strong>{heroProject.title}</strong><span>{t.viewProject} <ArrowRight size={15} aria-hidden="true" /></span></div>
+                            </Link> : <div className={styles.stageFallback} aria-hidden="true">
+                                <Braces size={60} strokeWidth={1.2} />
+                                <strong>NecrotixLab</strong>
+                            </div>}
+                        </div>
                     </div>
                     {visibleQuickLinks ? <nav className={styles.quickLinks} aria-label={t.index}>
-                        <p aria-hidden="true">{t.index}</p>
-                        {content.showServicesAndLab && <TextLink href="/services">{t.services}</TextLink>}
-                        {access.blog && content.showBlogPosts && <TextLink href={poetryHref}>{t.poetry}</TextLink>}
-                        {access.gallery && content.showGallery && <TextLink href={photographyHref}>{t.photography}</TextLink>}
-                        {access.wiki && <TextLink href="/wiki">{t.aboutSection}</TextLink>}
+                        {content.showServicesAndLab && <Link href="/services"><Code2 aria-hidden="true" size={18} />{t.services}</Link>}
+                        {access.blog && content.showBlogPosts && <Link href={poetryHref}><FileText aria-hidden="true" size={18} />{t.poetry}</Link>}
+                        {access.gallery && content.showGallery && <Link href={photographyHref}><Aperture aria-hidden="true" size={18} />{t.photography}</Link>}
+                        {access.wiki && <Link href="/wiki"><BookOpen aria-hidden="true" size={18} />Wiki</Link>}
                     </nav> : null}
                 </header> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
 
@@ -223,7 +240,7 @@ export default function HomeClient({
                     <div className={styles.workSpread}>{works.map(project => <ProjectRow key={project.id} project={project} kind={kindFor(project, projectKinds)} t={t} />)}</div>
                 </section>}
 
-                {(photo || poem) && <section className={`${styles.section} ${styles.personalSection}`} aria-labelledby="home-personal-title">
+                {(photo || poem) && <section className={`${styles.section} ${styles.personalSection}`} id="home-creative" aria-labelledby="home-personal-title">
                     <div className={styles.sectionHeader}><h2 id="home-personal-title">{photo && poem ? t.personal : photo ? t.photography : t.poetry}</h2></div>
                     <div className={styles.personal}>
                         {photo && <figure className={styles.personalPhoto}>
