@@ -1,37 +1,13 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { LoadingScreen } from '@/components/layout';
-import { HeroVisual } from '@/components/sections/HeroVisual';
-import { HomeBlogSection } from '@/components/home/HomeBlogSection';
-import { HomeProjectsSection } from '@/components/home/HomeProjectsSection';
-import { HomeCapabilitiesSection, HomeServicesAndLabSection } from '@/components/home/HomeEditorialSections';
-import { HomeEngineeringSection } from '@/components/home/HomeEngineeringSection';
-import { HomeGallerySection } from '@/components/home/HomeGallerySection';
-import type { GalleryItemSetting } from '@/lib/gallery-settings';
-import { usePreloadState } from '@/components/ui/arc-preloader-hero';
+import Image from 'next/image';
+import Link from 'next/link';
+import { galleryItemHref, type GalleryItemSetting } from '@/lib/gallery-settings';
 import type { HomepageContent } from '@/lib/homepage-content';
 import type { PublicIdentity } from '@/lib/public-identity';
 import type { PublicPost } from '@/lib/cms-posts';
 import type { Project } from '@/types';
+import styles from '@/components/homepage/EditorialHome.module.css';
 
-function readPortfolioLoaded() {
-    try {
-        return window.sessionStorage.getItem('portfolioLoaded');
-    } catch {
-        return null;
-    }
-}
-
-function writePortfolioLoaded() {
-    try {
-        window.sessionStorage.setItem('portfolioLoaded', 'true');
-    } catch {
-        // Some embedded browsers can restrict sessionStorage. The loader should
-        // still complete normally even when persistence is unavailable.
-    }
-}
+type ProjectKind = 'client' | 'product';
 
 type Props = {
     content: HomepageContent;
@@ -39,62 +15,225 @@ type Props = {
     posts: PublicPost[];
     projects: Project[];
     galleryItems: GalleryItemSetting[];
+    locale?: string;
+    access?: { blog: boolean; gallery: boolean; wiki: boolean; projects: boolean };
+    projectKinds?: Record<string, ProjectKind>;
+    links?: { poetry?: string; photography?: string };
 };
 
-export default function HomeClient({ content, identity, posts, projects, galleryItems }: Props) {
-    const { phase } = usePreloadState();
-    const [isLoading, setIsLoading] = useState(true);
-    const [isInitialLoadingExit, setIsInitialLoadingExit] = useState(false);
-    const [skipAnimation, setSkipAnimation] = useState(false);
+const copy = {
+    en: {
+        studio: 'Independent digital studio',
+        headline: 'Websites & digital products.',
+        intro: 'I build websites, tools and digital products, and work directly with the people who use them.',
+        seeWork: 'View my work', contact: 'Send an inquiry', services: 'Services',
+        work: 'Selected work', allWork: 'All projects', viewProject: 'View project', client: 'Client work', product: 'Independent product',
+        completed: 'Completed', ongoing: 'In progress', role: 'My role',
+        personal: 'Away from the code', poetry: 'Poetry', photography: 'Photography', readPoem: 'Read the poem',
+        allPoems: 'All poems', allPhotos: 'Photography archive', journal: 'Journal', allPosts: 'All publications',
+        about: 'Behind NecrotixLab', wiki: 'About me and my work', technology: 'Technical practice', exploreLab: 'Explore the lab',
+        aboutSection: 'About', projectCaption: 'Featured project', photoCaption: 'From the photo archive',
+    },
+    bg: {
+        studio: 'Независимо дигитално студио',
+        headline: 'Сайтове и дигитални продукти.',
+        intro: 'Създавам сайтове, инструменти и дигитални продукти и работя пряко с хората, които ги използват.',
+        seeWork: 'Виж работата ми', contact: 'Изпрати запитване', services: 'Услуги',
+        work: 'Избрани проекти', allWork: 'Всички проекти', viewProject: 'Виж проекта', client: 'Клиентски проект', product: 'Собствен продукт',
+        completed: 'Завършен', ongoing: 'В разработка', role: 'Моята роля',
+        personal: 'Далеч от кода', poetry: 'Стихове', photography: 'Фотография', readPoem: 'Прочети стихотворението',
+        allPoems: 'Всички стихове', allPhotos: 'Всички фотографии', journal: 'Дневник', allPosts: 'Всички публикации',
+        about: 'Зад NecrotixLab', wiki: 'За мен и работата ми', technology: 'Техническа работа', exploreLab: 'Виж лабораторията',
+        aboutSection: 'За мен', projectCaption: 'Избран проект', photoCaption: 'От фотоархива',
+    },
+} as const;
 
-    useEffect(() => {
-        const hasLoaded = readPortfolioLoaded();
-        const frame = window.requestAnimationFrame(() => {
-            if (hasLoaded) {
-                setSkipAnimation(true);
-                setIsLoading(false);
-            }
-        });
-        return () => window.cancelAnimationFrame(frame);
-    }, []);
+type HomeCopy = typeof copy[keyof typeof copy];
+const defaultAccess = { blog: true, gallery: true, wiki: true, projects: true };
 
+function imageUrl(value: unknown): string {
+    if (typeof value !== 'string') return '';
+    const raw = value.trim();
+    if (raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\')) return raw;
+    try {
+        const url = new URL(raw);
+        return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+    } catch { return ''; }
+}
 
-    const isReadyToAnimate = isLoading ? isInitialLoadingExit : phase === 'reveal' || phase === 'done';
-    const showBlog = content.showBlogPosts && posts.length > 0;
-    const showProjects = content.showProjects && projects.length > 0;
-    const loaderDuration = 2000;
+function internalLink(value: string | undefined, fallback: string): string {
+    return value?.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : fallback;
+}
 
-    const handleLoadingComplete = () => {
-        setIsLoading(false);
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        writePortfolioLoaded();
-    };
+function kindFor(project: Project, kinds?: Props['projectKinds']): ProjectKind | undefined {
+    if (kinds?.[project.slug]) return kinds[project.slug];
+    const label = project.category?.trim().toLowerCase();
+    if (['client', 'client work', 'client project', 'freelance', 'клиентски проект'].includes(label || '')) return 'client';
+    if (['product', 'independent product', 'own products', 'собствен продукт'].includes(label || '')) return 'product';
+    if (project.slug === 'bg-gamer' || project.slug === 'quiz-cat') return 'product';
+    return undefined;
+}
 
-    const journalSection = showBlog ? <HomeBlogSection posts={posts} content={content} /> : null;
-    const projectsSection = showProjects ? <HomeProjectsSection projects={projects} content={content} /> : null;
+function projectImage(project: Project): string {
+    return imageUrl(project.image) || (project.galleryImages || []).map(imageUrl).find(Boolean) || '';
+}
+
+function projectHref(project: Project) {
+    return '/projects/' + encodeURIComponent(project.slug);
+}
+
+function postHref(post: PublicPost) {
+    return '/blog/' + encodeURIComponent(post.slug);
+}
+
+function isPoem(post: PublicPost) {
+    return post.type === 'POETRY' || post.categorySlug === 'poetry' || post.typeSlug === 'poetry';
+}
+
+function selectWorks(projects: Project[], kinds?: Props['projectKinds']) {
+    const completed = projects.filter(project => project.status === 'completed' && project.slug && project.title);
+    const client = completed.find(project => kindFor(project, kinds) === 'client');
+    const product = completed.find(project => kindFor(project, kinds) === 'product');
+    const chosen = [client, product].filter((project): project is Project => Boolean(project));
+    if (chosen.length < 2) {
+        chosen.push(...completed.filter(project => !chosen.includes(project)).slice(0, 2 - chosen.length));
+    }
+    return chosen;
+}
+
+function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
+    return <Link className={styles.textLink} href={href}>{children}</Link>;
+}
+
+function ProjectRow({ project, kind, t }: { project: Project; kind?: ProjectKind; t: HomeCopy }) {
+    const image = projectImage(project);
+    const href = projectHref(project);
+    return (
+        <article className={styles.work}>
+            <div className={styles.workText}>
+                <p className={styles.kicker}>{[kind ? t[kind] : '', t.completed].filter(Boolean).join(' · ')}</p>
+                <h3><Link href={href}>{project.title}</Link></h3>
+                {project.description && <p className={styles.description}>{project.description}</p>}
+                {project.role && <p className={styles.credit}>{t.role}: {project.role}</p>}
+                <TextLink href={href}>{t.viewProject}<span className={styles.srOnly}>: {project.title}</span></TextLink>
+            </div>
+            {image && <Link href={href} className={styles.workImage} aria-label={t.viewProject + ': ' + project.title}>
+                <Image src={image} alt="" width={840} height={540} unoptimized />
+            </Link>}
+        </article>
+    );
+}
+
+export default function HomeClient({
+    content, identity, posts, projects, galleryItems, locale = 'en', access = defaultAccess, projectKinds, links,
+}: Props) {
+    const t = locale === 'bg' ? copy.bg : copy.en;
+    const projectList = access.projects && content.showProjects ? projects : [];
+    const works = selectWorks(projectList, projectKinds);
+    const heroProject = projectList.find(project => project.status === 'completed' && Boolean(project.slug && project.title) && projectImage(project));
+    const photos = access.gallery && content.showGallery
+        ? galleryItems.filter(item => item.creativeType === 'photography' && item.type === 'image' && item.isVisible && !item.isNsfw && item.slug && imageUrl(item.thumbnailUrl || item.mediaUrl))
+        : [];
+    const photo = photos[0];
+    const journal = access.blog && content.showBlogPosts ? posts.filter(post => post.slug && post.title) : [];
+    const poem = journal.find(isPoem);
+    const verse = poem ? (poem.content.text?.trim().split(/\r?\n/).filter(line => line.trim()).slice(0, 4).join('\n') || poem.excerpt || '').slice(0, 360) : '';
+    const otherPosts = journal.filter(post => post !== poem).slice(0, 2);
+    const poemCategory = poem?.category && /^(poetry|поезия)$/i.test(poem.category.trim()) ? poem.categorySlug : '';
+    const poetryHref = internalLink(links?.poetry, '/blog?category=' + encodeURIComponent(poemCategory || 'poetry'));
+    const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
+    const profileImage = imageUrl(identity.avatar || content.profileImage);
+    const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
+    const visibleQuickLinks = (access.blog && content.showBlogPosts) || (access.gallery && content.showGallery) || access.wiki || content.showServicesAndLab;
+    const configuredIntro = content.intro?.trim();
+    const heroBody = configuredIntro && !/^hi,?\s+i[’']m dr\.?\s+necrotix\b/i.test(configuredIntro) ? configuredIntro : t.intro;
 
     return (
-        <>
-            {content.showHero && isLoading && <LoadingScreen onComplete={handleLoadingComplete} onExitStart={() => setIsInitialLoadingExit(true)} duration={loaderDuration} />}
-            {content.showHero && <motion.main
-                id="home-hero"
-                initial={skipAnimation ? false : { opacity: 0, y: 40 }}
-                animate={skipAnimation ? { opacity: 1, y: 0 } : isReadyToAnimate ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-                transition={{ duration: skipAnimation ? 0 : 1.4, ease: skipAnimation ? 'linear' : [0.16, 1, 0.3, 1], opacity: { duration: skipAnimation ? 0 : 0.8 } }}
-                className="home-hero-container relative flex h-[100svh] min-h-[100svh] flex-none overflow-hidden will-change-transform will-change-opacity [&>div]:!h-[100svh] [&>div]:!min-h-[100svh]"
-            >
-                <HeroVisual
-                    isExiting={isReadyToAnimate}
-                    content={content}
-                    identity={identity}
-                />
-            </motion.main>}
-            {content.showCapabilities && <HomeCapabilitiesSection discordUrl={identity.discordUrl} content={content} />}
-            {journalSection}
-            {content.showEngineering && <HomeEngineeringSection content={content} />}
-            {projectsSection}
-            {content.showGallery && <HomeGallerySection items={galleryItems} />}
-            {content.showServicesAndLab && <HomeServicesAndLabSection projects={projects} />}
-        </>
+        <main className={styles.page} id="main-content">
+            <div className={styles.wrap}>
+                {content.showHero ? <header className={styles.hero} id="home-hero">
+                    <div className={styles.heroCopy}>
+                        <p className={styles.kicker}><strong>NecrotixLab</strong> <span aria-hidden="true">/</span> {t.studio}</p>
+                        <h1>{t.headline}</h1>
+                        <p className={styles.heroIntro}>{heroBody}</p>
+                        <div className={styles.actions}>
+                            {access.projects && <Link href={works.length ? '#home-projects' : '/projects'} className={styles.primary}>{t.seeWork}</Link>}
+                            <Link href="/contact" className={access.projects ? styles.secondary : styles.primary}>{t.contact}</Link>
+                        </div>
+                        {visibleQuickLinks ? <nav className={styles.quickLinks} aria-label={locale === 'bg' ? 'Бързи връзки' : 'Explore NecrotixLab'}>
+                            {content.showServicesAndLab && <TextLink href="/services">{t.services}</TextLink>}
+                            {access.blog && content.showBlogPosts && <TextLink href={poetryHref}>{t.poetry}</TextLink>}
+                            {access.gallery && content.showGallery && <TextLink href={photographyHref}>{t.photography}</TextLink>}
+                            {access.wiki && <TextLink href="/wiki">{t.aboutSection}</TextLink>}
+                        </nav> : null}
+                    </div>
+                    {heroProject ? <figure className={styles.heroFigure}>
+                        <Link className={styles.heroImage} href={projectHref(heroProject)} aria-label={t.viewProject + ': ' + heroProject.title}>
+                            <Image src={projectImage(heroProject)} alt="" width={1080} height={720} unoptimized priority />
+                        </Link>
+                        <figcaption className={styles.imageCaption}><span>{t.projectCaption}</span><Link href={projectHref(heroProject)}>{heroProject.title}</Link></figcaption>
+                    </figure> : photo ? <figure className={styles.heroFigure}>
+                        <Link className={styles.heroImage} href={galleryItemHref(photo.slug)}>
+                            <Image src={imageUrl(photo.thumbnailUrl || photo.mediaUrl)} alt={photo.altText || photo.title} width={1080} height={720} unoptimized priority />
+                        </Link>
+                        <figcaption className={styles.imageCaption}><span>{t.photoCaption}</span><Link href={galleryItemHref(photo.slug)}>{photo.title}</Link></figcaption>
+                    </figure> : null}
+                </header> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
+
+                {works.length > 0 && <section className={styles.section} id="home-projects" aria-labelledby="projects-title">
+                    <div className={styles.sectionHeader}>
+                        <h2 id="projects-title">{locale === 'bg' ? t.work : content.homeProjectsTitle || t.work}</h2>
+                        <TextLink href="/projects">{t.allWork}</TextLink>
+                    </div>
+                    {works.map(project => <ProjectRow key={project.id} project={project} kind={kindFor(project, projectKinds)} t={t} />)}
+                </section>}
+
+                {(photo || poem) && <section className={styles.section} aria-labelledby="home-personal-title">
+                    <div className={styles.sectionHeader}><h2 id="home-personal-title">{t.personal}</h2></div>
+                    <div className={styles.personal}>
+                        {photo && <figure className={styles.personalPhoto}>
+                            <Link className={styles.photoImage} href={galleryItemHref(photo.slug)}>
+                                <Image src={imageUrl(photo.thumbnailUrl || photo.mediaUrl)} alt={photo.altText || photo.title} width={900} height={720} unoptimized loading="lazy" />
+                            </Link>
+                            <figcaption className={styles.imageCaption}><span>{photo.title}</span><TextLink href={photographyHref}>{t.allPhotos}</TextLink></figcaption>
+                        </figure>}
+                        {poem && <article className={styles.poem}>
+                            <p className={styles.kicker}>{t.poetry}</p>
+                            <h3><Link href={postHref(poem)}>{poem.title}</Link></h3>
+                            {verse && <blockquote>{verse}</blockquote>}
+                            <div className={styles.inlineLinks}><TextLink href={postHref(poem)}>{t.readPoem}</TextLink><TextLink href={poetryHref}>{t.allPoems}</TextLink></div>
+                        </article>}
+                    </div>
+                </section>}
+
+                {otherPosts.length > 0 && <section className={styles.section} aria-labelledby="home-journal-title">
+                    <div className={styles.sectionHeader}><h2 id="home-journal-title">{locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal}</h2><TextLink href="/blog">{t.allPosts}</TextLink></div>
+                    <ul className={styles.journal} role="list">
+                        {otherPosts.map(post => <li key={post.id}><Link href={postHref(post)}>{post.title}</Link><span>{post.category || post.typeLabel}</span></li>)}
+                    </ul>
+                </section>}
+
+                {hasBio && <section className={styles.section} aria-labelledby="home-about-title">
+                    <div className={styles.bio}>
+                        {profileImage && <Image src={profileImage} alt="" width={280} height={280} className={styles.portrait} unoptimized loading="lazy" />}
+                        <div>
+                            <p className={styles.kicker}>{t.about}</p>
+                            <h2 id="home-about-title">{identity.name || 'Dr. Necrotix'}</h2>
+                            {content.profileDescription && <p className={styles.description}>{content.profileDescription}</p>}
+                            {access.wiki && <TextLink href="/wiki">{t.wiki}</TextLink>}
+                        </div>
+                    </div>
+                </section>}
+
+                {(content.showServicesAndLab || content.showEngineering) && <section className={styles.section} aria-labelledby="home-lab-title">
+                    <div className={styles.sectionHeader}><h2 id="home-lab-title">{t.technology}</h2></div>
+                    <div className={styles.serviceLinks}>
+                        {content.showServicesAndLab && <TextLink href="/services">{t.services}</TextLink>}
+                        {content.showServicesAndLab && <TextLink href="/lab">{t.exploreLab}</TextLink>}
+                        {content.showEngineering && <TextLink href={internalLink(content.engineeringButtonUrl, '/services#engineering')}>{content.engineeringButtonLabel || 'CAD & CNC'}</TextLink>}
+                    </div>
+                </section>}
+            </div>
+        </main>
     );
 }

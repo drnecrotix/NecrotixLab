@@ -62,8 +62,13 @@ function GalleryPreview({ item, sizes, className, fit = 'cover' }: { item: Galle
     );
 }
 
-export default function CleanFilmGrid({ isLowPowerMode, content }: { isLowPowerMode?: boolean; content: GallerySettings }) {
-    const [filter, setFilter] = useState<FilterType>('all');
+export default function CleanFilmGrid({ isLowPowerMode, content, initialFilter = 'all', photographyTitle = 'Photography' }: {
+    isLowPowerMode?: boolean;
+    content: GallerySettings;
+    initialFilter?: FilterType;
+    photographyTitle?: string;
+}) {
+    const [filter, setFilter] = useState<FilterType>(initialFilter);
     const [viewMode, setViewMode] = useState<ViewMode>('grid');
     const [visibleCount, setVisibleCount] = useState(18);
     const [sliderIndex, setSliderIndex] = useState(0);
@@ -224,14 +229,14 @@ export default function CleanFilmGrid({ isLowPowerMode, content }: { isLowPowerM
             <div className="relative z-10 mx-auto mb-9 flex max-w-[1920px] flex-col items-start justify-between gap-6 border-b border-neutral-500 pb-5 dark:border-white/20 md:flex-row md:items-end">
                 <div className="flex-1">
                     <span className="mb-3 block text-[11px] font-medium uppercase tracking-[0.3em] text-muted-foreground/80 md:text-xs">{content.sectionEyebrow}</span>
-                    <h2 className="text-3xl font-medium leading-tight tracking-tight text-foreground/90 md:text-5xl">{content.sectionTitle}</h2>
+                    <h2 className="text-3xl font-medium leading-tight tracking-tight text-foreground/90 md:text-5xl">{filter === 'photography' && initialFilter === 'photography' ? photographyTitle : content.sectionTitle}</h2>
                 </div>
 
                 <div className="flex w-full flex-col gap-3 md:w-auto md:items-end">
                     <div className={cn('flex max-w-full overflow-x-auto scrollbar-hide', viewMode === 'grid' ? 'gap-2' : 'gap-1 rounded-full border border-black/5 bg-black/5 p-1 shadow-inner backdrop-blur-md dark:border-white/5 dark:bg-white/5')}>
-                        <button onClick={() => changeFilter('all')} className={cn(viewMode === 'grid' ? 'shrink-0 rounded-sm border border-border bg-muted/50 px-3 py-2.5 text-xs font-semibold transition' : 'shrink-0 rounded-full px-4 py-2 text-xs font-medium transition', filter === 'all' && viewMode === 'grid' ? 'border-primary text-foreground ring-1 ring-primary/30' : filter === 'all' ? 'bg-white text-foreground shadow-md ring-1 ring-black/5 dark:bg-neutral-800 dark:ring-white/10' : 'text-muted-foreground hover:bg-white/50 hover:text-foreground dark:hover:bg-white/10')}>{content.filterAll}</button>
+                        <button type="button" aria-pressed={filter === 'all'} onClick={() => changeFilter('all')} className={cn(viewMode === 'grid' ? 'shrink-0 rounded-sm border border-border bg-muted/50 px-3 py-2.5 text-xs font-semibold transition' : 'shrink-0 rounded-full px-4 py-2 text-xs font-medium transition', filter === 'all' && viewMode === 'grid' ? 'border-primary text-foreground ring-1 ring-primary/30' : filter === 'all' ? 'bg-white text-foreground shadow-md ring-1 ring-black/5 dark:bg-neutral-800 dark:ring-white/10' : 'text-muted-foreground hover:bg-white/50 hover:text-foreground dark:hover:bg-white/10')}>{content.filterAll}</button>
                         {availableTypes.map((option) => (
-                            <button key={option.value} onClick={() => changeFilter(option.value)} className={cn(viewMode === 'grid' ? 'shrink-0 rounded-sm border border-border bg-muted/50 px-3 py-2.5 text-xs font-semibold transition' : 'shrink-0 rounded-full px-4 py-2 text-xs font-medium transition', filter === option.value && viewMode === 'grid' ? 'border-primary text-foreground ring-1 ring-primary/30' : filter === option.value ? 'bg-white text-foreground shadow-md ring-1 ring-black/5 dark:bg-neutral-800 dark:ring-white/10' : 'text-muted-foreground hover:bg-white/50 hover:text-foreground dark:hover:bg-white/10')}>{option.label}</button>
+                            <button key={option.value} type="button" aria-pressed={filter === option.value} onClick={() => changeFilter(option.value)} className={cn(viewMode === 'grid' ? 'shrink-0 rounded-sm border border-border bg-muted/50 px-3 py-2.5 text-xs font-semibold transition' : 'shrink-0 rounded-full px-4 py-2 text-xs font-medium transition', filter === option.value && viewMode === 'grid' ? 'border-primary text-foreground ring-1 ring-primary/30' : filter === option.value ? 'bg-white text-foreground shadow-md ring-1 ring-black/5 dark:bg-neutral-800 dark:ring-white/10' : 'text-muted-foreground hover:bg-white/50 hover:text-foreground dark:hover:bg-white/10')}>{option.label}</button>
                         ))}
                     </div>
 
