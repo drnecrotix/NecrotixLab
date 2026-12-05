@@ -23,25 +23,25 @@ type Props = {
 
 const copy = {
     en: {
-        studio: 'Independent digital studio',
+        studio: 'Independent studio', index: 'Studio index', frame: 'Frame',
         headline: 'Websites & digital products.',
-        intro: 'I build websites, tools and digital products, and work directly with the people who use them.',
+        intro: 'I design and build websites and tools, from my own products to projects for clients.',
         seeWork: 'View my work', contact: 'Send an inquiry', services: 'Services',
         work: 'Selected work', allWork: 'All projects', viewProject: 'View project', client: 'Client work', product: 'Independent product',
         completed: 'Completed', ongoing: 'In progress', role: 'My role',
-        personal: 'Away from the code', poetry: 'Poetry', photography: 'Photography', readPoem: 'Read the poem',
+        personal: 'Photography & poetry', poetry: 'Poetry', photography: 'Photography', readPoem: 'Read the poem',
         allPoems: 'All poems', allPhotos: 'Photography archive', journal: 'Journal', allPosts: 'All publications',
         about: 'Behind NecrotixLab', wiki: 'About me and my work', technology: 'Technical practice', exploreLab: 'Explore the lab',
         aboutSection: 'About', projectCaption: 'Featured project', photoCaption: 'From the photo archive',
     },
     bg: {
-        studio: 'Независимо дигитално студио',
+        studio: 'Независимо студио', index: 'Съдържание', frame: 'Кадър',
         headline: 'Сайтове и дигитални продукти.',
-        intro: 'Създавам сайтове, инструменти и дигитални продукти и работя пряко с хората, които ги използват.',
+        intro: 'Правя сайтове и инструменти. Тук събирам както собствените си продукти, така и работата си за клиенти.',
         seeWork: 'Виж работата ми', contact: 'Изпрати запитване', services: 'Услуги',
         work: 'Избрани проекти', allWork: 'Всички проекти', viewProject: 'Виж проекта', client: 'Клиентски проект', product: 'Собствен продукт',
         completed: 'Завършен', ongoing: 'В разработка', role: 'Моята роля',
-        personal: 'Далеч от кода', poetry: 'Стихове', photography: 'Фотография', readPoem: 'Прочети стихотворението',
+        personal: 'Фотография и стихове', poetry: 'Стихове', photography: 'Фотография', readPoem: 'Прочети стихотворението',
         allPoems: 'Всички стихове', allPhotos: 'Всички фотографии', journal: 'Дневник', allPosts: 'Всички публикации',
         about: 'Зад NecrotixLab', wiki: 'За мен и работата ми', technology: 'Техническа работа', exploreLab: 'Виж лабораторията',
         aboutSection: 'За мен', projectCaption: 'Избран проект', photoCaption: 'От фотоархива',
@@ -134,7 +134,8 @@ export default function HomeClient({
     const photos = access.gallery && content.showGallery
         ? galleryItems.filter(item => item.creativeType === 'photography' && item.type === 'image' && item.isVisible && !item.isNsfw && item.slug && imageUrl(item.thumbnailUrl || item.mediaUrl))
         : [];
-    const photo = photos[0];
+    const coverPhoto = photos[0];
+    const photo = content.showHero ? photos[1] : coverPhoto;
     const journal = access.blog && content.showBlogPosts ? posts.filter(post => post.slug && post.title) : [];
     const poem = journal.find(isPoem);
     const verse = poem ? (poem.content.text?.trim().split(/\r?\n/).filter(line => line.trim()).slice(0, 4).join('\n') || poem.excerpt || '').slice(0, 360) : '';
@@ -152,32 +153,42 @@ export default function HomeClient({
         <main className={styles.page} id="main-content">
             <div className={styles.wrap}>
                 {content.showHero ? <header className={styles.hero} id="home-hero">
-                    <div className={styles.heroCopy}>
-                        <p className={styles.kicker}><strong>NecrotixLab</strong> <span aria-hidden="true">/</span> {t.studio}</p>
-                        <h1>{t.headline}</h1>
-                        <p className={styles.heroIntro}>{heroBody}</p>
-                        <div className={styles.actions}>
-                            {access.projects && <Link href={works.length ? '#home-projects' : '/projects'} className={styles.primary}>{t.seeWork}</Link>}
-                            <Link href="/contact" className={access.projects ? styles.secondary : styles.primary}>{t.contact}</Link>
-                        </div>
-                        {visibleQuickLinks ? <nav className={styles.quickLinks} aria-label={locale === 'bg' ? 'Бързи връзки' : 'Explore NecrotixLab'}>
-                            {content.showServicesAndLab && <TextLink href="/services">{t.services}</TextLink>}
-                            {access.blog && content.showBlogPosts && <TextLink href={poetryHref}>{t.poetry}</TextLink>}
-                            {access.gallery && content.showGallery && <TextLink href={photographyHref}>{t.photography}</TextLink>}
-                            {access.wiki && <TextLink href="/wiki">{t.aboutSection}</TextLink>}
-                        </nav> : null}
+                    <div className={styles.masthead}>
+                        <span className={styles.mastheadLabel}>{t.studio}</span>
+                        <span className={styles.mastheadLabel}>{identity.name || 'Dr. Necrotix'}</span>
+                        <p aria-hidden="true" className={styles.wordmark}>Necrotix<span>Lab</span></p>
                     </div>
-                    {heroProject ? <figure className={styles.heroFigure}>
-                        <Link className={styles.heroImage} href={projectHref(heroProject)} aria-label={t.viewProject + ': ' + heroProject.title}>
-                            <Image src={projectImage(heroProject)} alt="" width={1080} height={720} unoptimized priority />
-                        </Link>
-                        <figcaption className={styles.imageCaption}><span>{t.projectCaption}</span><Link href={projectHref(heroProject)}>{heroProject.title}</Link></figcaption>
-                    </figure> : photo ? <figure className={styles.heroFigure}>
-                        <Link className={styles.heroImage} href={galleryItemHref(photo.slug)}>
-                            <Image src={imageUrl(photo.thumbnailUrl || photo.mediaUrl)} alt={photo.altText || photo.title} width={1080} height={720} unoptimized priority />
-                        </Link>
-                        <figcaption className={styles.imageCaption}><span>{t.photoCaption}</span><Link href={galleryItemHref(photo.slug)}>{photo.title}</Link></figcaption>
-                    </figure> : null}
+                    <div className={styles.heroSpread}>
+                        <div className={styles.heroCopy}>
+                            <h1>{t.headline}</h1>
+                            <p className={styles.heroIntro}>{heroBody}</p>
+                            <div className={styles.actions}>
+                                <Link href="/contact" className={styles.primary}>{t.contact}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 12 12 4M5 4h7v7" /></svg></Link>
+                                {access.projects && <Link href={works.length ? '#home-projects' : '/projects'} className={styles.secondary}>{t.seeWork}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M8 3v10m-4-4 4 4 4-4" /></svg></Link>}
+                            </div>
+                        </div>
+                        {coverPhoto ? <figure data-home-cover className={styles.heroFigure}>
+                            <Link className={styles.heroImage} href={galleryItemHref(coverPhoto.slug)}>
+                                <Image src={imageUrl(coverPhoto.thumbnailUrl || coverPhoto.mediaUrl)} alt={coverPhoto.altText || coverPhoto.title} width={1080} height={720} unoptimized priority />
+                            </Link>
+                            <figcaption className={styles.imageCaption}><span>{t.frame} 01 / {t.photography}</span><Link href={galleryItemHref(coverPhoto.slug)}>{coverPhoto.title}</Link></figcaption>
+                        </figure> : heroProject ? <figure data-home-cover className={styles.heroFigure}>
+                            <Link className={`${styles.heroImage} ${styles.projectCover}`} href={projectHref(heroProject)} aria-label={t.viewProject + ': ' + heroProject.title}>
+                                <Image src={projectImage(heroProject)} alt="" width={1080} height={720} unoptimized priority />
+                            </Link>
+                            <figcaption className={styles.imageCaption}><span>{t.projectCaption}</span><Link href={projectHref(heroProject)}>{heroProject.title}</Link></figcaption>
+                        </figure> : <div data-home-cover className={styles.typePlate} aria-hidden="true">
+                            <span>N<span>L</span></span>
+                            <span>NECROTIXLAB.COM</span>
+                        </div>}
+                    </div>
+                    {visibleQuickLinks ? <nav className={styles.quickLinks} aria-label={t.index}>
+                        <p aria-hidden="true">{t.index}</p>
+                        {content.showServicesAndLab && <TextLink href="/services">{t.services}</TextLink>}
+                        {access.blog && content.showBlogPosts && <TextLink href={poetryHref}>{t.poetry}</TextLink>}
+                        {access.gallery && content.showGallery && <TextLink href={photographyHref}>{t.photography}</TextLink>}
+                        {access.wiki && <TextLink href="/wiki">{t.aboutSection}</TextLink>}
+                    </nav> : null}
                 </header> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
 
                 {works.length > 0 && <section className={styles.section} id="home-projects" aria-labelledby="projects-title">
@@ -185,11 +196,11 @@ export default function HomeClient({
                         <h2 id="projects-title">{locale === 'bg' ? t.work : content.homeProjectsTitle || t.work}</h2>
                         <TextLink href="/projects">{t.allWork}</TextLink>
                     </div>
-                    {works.map(project => <ProjectRow key={project.id} project={project} kind={kindFor(project, projectKinds)} t={t} />)}
+                    <div className={styles.workSpread}>{works.map(project => <ProjectRow key={project.id} project={project} kind={kindFor(project, projectKinds)} t={t} />)}</div>
                 </section>}
 
-                {(photo || poem) && <section className={styles.section} aria-labelledby="home-personal-title">
-                    <div className={styles.sectionHeader}><h2 id="home-personal-title">{t.personal}</h2></div>
+                {(photo || poem) && <section className={`${styles.section} ${styles.personalSection}`} aria-labelledby="home-personal-title">
+                    <div className={styles.sectionHeader}><h2 id="home-personal-title">{photo && poem ? t.personal : photo ? t.photography : t.poetry}</h2></div>
                     <div className={styles.personal}>
                         {photo && <figure className={styles.personalPhoto}>
                             <Link className={styles.photoImage} href={galleryItemHref(photo.slug)}>
