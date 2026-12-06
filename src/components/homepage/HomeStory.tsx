@@ -7,8 +7,8 @@ import styles from './HomeStory.module.css';
 type Chapter = { id: string; mark: string };
 
 const copy = {
-    bg: { reel: 'От студиото', work: 'Проекти', workTitle: 'От идея до екран.' },
-    en: { reel: 'From the studio', work: 'Projects', workTitle: 'From idea to screen.' },
+    bg: { reel: 'От студиото', work: 'Проекти' },
+    en: { reel: 'From the studio', work: 'Projects' },
 };
 
 export function HomeStory({ projects, collectionLabel, locale }: {
@@ -52,10 +52,7 @@ export function HomeStory({ projects, collectionLabel, locale }: {
         </div>
 
         {project && <section tabIndex={-1} id="home-projects" aria-labelledby="projects-title" data-story-scene="work" data-current={current === 'home-projects'} className={styles.work}>
-            <div className={styles.workCopy}>
-                <p className={styles.marker}>{t.work}</p>
-                <h2 id="projects-title">{t.workTitle}</h2>
-            </div>
+            <h2 id="projects-title">{t.work}</h2>
             <ProjectDeck projects={projects} locale={locale} />
         </section>}
 

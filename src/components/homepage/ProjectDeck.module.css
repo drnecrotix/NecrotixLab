@@ -3,28 +3,15 @@
     --deck-gap: clamp(.35rem, 1vw, 1rem);
     --deck-accent: #535148;
     --rig-outline: #292c38;
-    --rig-grid: #a0a2aab0;
-    --rig-fog: #dedcd775;
     --rig-plinth: #c9c4b8;
-    --rig-front: #888b92;
     --rig-side: #555d6d;
     --rig-edge: #efe1bb;
 }
 :global(.dark) .deck {
     --deck-accent: #e6d3ac;
-    --rig-grid: #6978878c;
-    --rig-fog: #2a29337d;
     --rig-plinth: #6b6d74;
-    --rig-front: #454a57;
     --rig-side: #343a4b;
     --rig-edge: #e0c799;
-}
-.hint {
-    margin: 0 0 .45rem;
-    color: var(--deck-accent);
-    font: 660 .68rem/1.35 ui-monospace, monospace;
-    text-transform: uppercase;
-    letter-spacing: .065em;
 }
 .track {
     --frame-width: 94%;
@@ -51,14 +38,14 @@
 }
 .frame[data-rig-tone='1'] { --rig-face: #a8b5a3; --rig-ochre: #667666; --rig-signal: #e1b06d; }
 .frame[data-rig-tone='2'] { --rig-face: #a9b5c8; --rig-ochre: #677b99; --rig-signal: #8addf9; }
-.scene { position: relative; isolation: isolate; aspect-ratio: 480 / 326; }
+.scene { position: relative; isolation: isolate; aspect-ratio: 480 / 291; }
 .consoleArt { width: 100%; height: auto; display: block; overflow: visible; }
 .screen, .missing {
     position: absolute;
     top: 10.74%;
     left: 5.84%;
     width: 85.83%;
-    height: 71.16%;
+    height: 79.72%;
     object-fit: contain;
     min-width: 0;
 }
@@ -71,19 +58,8 @@
         repeating-linear-gradient(0deg, #9fb6b911 0 1px, transparent 1px 5px),
         radial-gradient(ellipse at 50% 70%, #213644, #101a22);
 }
-.consoleLabel {
-    display: grid; justify-items: center; text-align: center;
-    gap: .22rem; padding: .4rem .35rem .1rem;
-    overflow-wrap: anywhere;
-}
-.consoleLabel strong { font-size: clamp(1.05rem, 3vw, 1.75rem); line-height: 1.12; font-weight: 750; letter-spacing: -.025em; }
-.consoleLabel span { color: var(--deck-accent); font: 640 .64rem/1.35 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .055em; }
 .projectLink { display: block; color: inherit; text-decoration: none; }
-.projectLink:is(:hover, :focus-visible) .consoleLabel strong {
-    text-decoration: underline;
-    text-underline-offset: .17em;
-    text-decoration-thickness: 1px;
-}
+@media (hover: hover) { .projectLink:hover .frame { filter: brightness(1.05); } }
 .track:focus-visible, .projectLink:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 @media (min-width: 48rem) {
     .track { --frame-width: 72%; --tilt-angle: -29deg; --frame-shrink: .085; }

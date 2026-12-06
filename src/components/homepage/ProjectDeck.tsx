@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import styles from './ProjectDeck.module.css';
 import { ProjectConsole } from './ProjectConsole';
 
@@ -23,12 +23,13 @@ export type ContactPhoto = {
 };
 
 const copy = {
-    bg: { label: 'Избрани проекти', hint: 'Плъзни за още проекти', open: 'Виж проекта' },
-    en: { label: 'Selected projects', hint: 'Swipe for more projects', open: 'View project' },
+    bg: { label: 'Избрани проекти', hint: 'Плъзни или използвай клавишите за наляво и надясно, за да смениш проекта.', open: 'Виж проекта' },
+    en: { label: 'Selected projects', hint: 'Swipe or use the left and right arrow keys to browse projects.', open: 'View project' },
 };
 
 export function ProjectDeck({ projects, locale }: { projects: DeckProject[]; locale: string }) {
     const track = useRef<HTMLDivElement>(null);
+    const hintId = useId();
     const [active, setActive] = useState(0);
     const current = projects[active] ?? projects[0];
     const ui = locale === 'bg' ? copy.bg : copy.en;
@@ -89,10 +90,10 @@ export function ProjectDeck({ projects, locale }: { projects: DeckProject[]; loc
 
     if (!current) return null;
     return <div className={styles.deck} data-project-deck>
-        {multi && <p className={styles.hint}>{ui.hint}</p>}
+        {multi && <p className="sr-only" id={hintId}>{ui.hint}</p>}
         <div ref={track} data-project-track className={styles.track}
             data-single={!multi} tabIndex={multi ? 0 : undefined} onKeyDown={multi ? keys : undefined}
-            role={multi ? 'region' : undefined} aria-label={multi ? ui.label : undefined}>
+            role={multi ? 'region' : undefined} aria-label={multi ? ui.label : undefined} aria-describedby={multi ? hintId : undefined}>
             {projects.map((project, index) => <div key={project.id} className={styles.slide}
                 data-current={index === active} aria-hidden={index !== active || undefined}>
                 <Link href={project.href} className={styles.projectLink} prefetch={false}
