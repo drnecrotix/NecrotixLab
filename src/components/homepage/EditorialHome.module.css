@@ -102,7 +102,7 @@
     margin-bottom: clamp(.85rem, 2.25vw, 1.85rem);
 }
 
-.section h2 {
+.section h2:not([data-studio-title]) {
     font-size: clamp(1.85rem, 4vw, 3.25rem);
     font-weight: 650;
     letter-spacing: -.047em;
@@ -216,17 +216,8 @@
 }
 .wrap .section + .section { border-top-color: var(--line); }
 .sectionTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem 1rem; min-width: 0; }
-.sectionMark {
-    flex: none;
-    display: inline-flex;
-    align-items: center;
-    gap: .24rem;
-    color: var(--index);
-    font: 650 .77rem/1 ui-monospace, monospace;
-    font-variant-numeric: tabular-nums;
-}
 .wrap .sectionHeader { margin-block-end: clamp(1.05rem, 3.2vw, 2.45rem); gap: .2rem 1.15rem; }
-.wrap .section h2 { font-size: clamp(1.95rem, 5vw, 4.05rem); font-weight: 740; text-wrap: balance; }
+.wrap .section h2:not([data-studio-title]) { font-size: clamp(1.95rem, 5vw, 4.05rem); font-weight: 740; text-wrap: balance; }
 .wrap .textLink { gap: .35rem; text-decoration-color: var(--index); }
 .wrap .textLink svg, .directory svg { flex: none; }
 .personal { align-items: stretch; gap: clamp(.85rem, 3vw, 2rem); }

@@ -151,3 +151,115 @@
     clip-path: none; background: var(--home-dialog-bg, #f8f2e7); color: inherit;
     min-height: 44px; padding: .3rem .6rem;
 }
+
+/* Inked edges and flat facets borrow from the workshop illustrations.
+   The artwork is on the mount and card stock, not on the photograph. */
+.card {
+    --stock: #efe5ce;
+    --stock-reverse: #f0e5cf;
+    --ink: #29262b;
+    --edition-ink: #733a2f;
+    --edition-wash: #c79375;
+    --stock-edge: #3c3742;
+    --stock-side: #b7a08a;
+    --stock-depth: inset 0 0 0 1px #fff5dc, inset 0 -3px #a8876d39;
+}
+.card[data-plate-ink='1'] { --edition-ink: #3c513c; --edition-wash: #a4ac7d; }
+.card[data-plate-ink='2'] { --edition-ink: #33465b; --edition-wash: #95a7bb; }
+:global(.dark) .card {
+    --stock: #daceb5;
+    --stock-reverse: #ddd0b6;
+    --stock-edge: #34313c;
+    --stock-side: #7f7480;
+    --stock-depth: inset 0 0 0 1px #f7e9c9, inset 0 -3px #82654b40;
+}
+.front, .viewerFace, .back {
+    border-width: 1.5px;
+    border-radius: .24rem .07rem .2rem .08rem;
+    box-shadow: var(--stock-depth), 2px 2px var(--stock-side);
+}
+.front { padding: clamp(.42rem, 1.15vw, .95rem); gap: .38rem; }
+.print {
+    aspect-ratio: 1.42;
+    border-color: var(--edition-ink);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--stock) 70%, transparent);
+    background:
+        var(--stock-grain) 0 0 / 104px 104px,
+        linear-gradient(146deg, var(--edition-wash) 0 12%, transparent 12.5% 85%, var(--edition-wash) 85.5%),
+        color-mix(in srgb, var(--stock) 84%, var(--edition-wash));
+}
+.mount { inset: clamp(.2rem, .55vw, .44rem); }
+.front:hover .print { border-color: var(--stock-edge); }
+.caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start; gap: .35rem;
+    padding: .36rem 0 .24rem;
+    border-block-start: 1px solid color-mix(in srgb, var(--edition-ink) 53%, transparent);
+    font-weight: 630;
+    line-height: 1.16;
+    overflow-wrap: anywhere;
+}
+.plate {
+    color: var(--edition-ink);
+    border-block-end: 1px solid color-mix(in srgb, var(--edition-ink) 51%, transparent);
+    font: 620 .65rem/1.26 ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+}
+.viewerFace {
+    padding: clamp(.55rem, 2vw, 1.3rem) clamp(.55rem, 2.8vw, 1.7rem) .5rem;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: clamp(.48rem, 1.3vw, .9rem);
+}
+.zoomFrame {
+    width: min(100%, calc(min(58dvh, 29rem) * var(--photo-ratio, 1.3333)));
+    box-shadow: 0 0 0 1px var(--edition-ink), 2px 2px color-mix(in srgb, var(--edition-wash) 76%, transparent);
+}
+.impression {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding-block-start: .45rem;
+    color: var(--edition-ink);
+    border-block-start: 1px solid color-mix(in srgb, var(--edition-ink) 40%, transparent);
+    font: 500 .69rem/1.1 Georgia, serif;
+    letter-spacing: .13em; text-transform: uppercase;
+}
+.viewer .back { padding: clamp(.75rem, 3.2vw, 1.95rem); }
+.printHeader {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end; gap: .65rem;
+    padding-block-end: .48rem;
+    border-block-end: 1px solid var(--edition-ink);
+}
+.series {
+    margin: 0 0 .25rem;
+    color: var(--edition-ink);
+    font: 620 .61rem/1.25 ui-monospace, monospace;
+    text-transform: uppercase; letter-spacing: .06em;
+}
+.head {
+    padding: 0; border: 0; text-transform: none;
+    font: 500 clamp(1.12rem, 3.1vw, 1.75rem)/1.04 Georgia, serif;
+    letter-spacing: -.025em;
+}
+.reversePlate {
+    align-self: stretch; display: grid; place-items: center;
+    min-width: 1.75em;
+    padding-inline: .24em;
+    color: var(--edition-ink);
+    border-inline-start: 1px solid color-mix(in srgb, var(--edition-ink) 36%, transparent);
+    font: italic 400 clamp(1.85rem, 6vw, 3.25rem)/1 Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -.1em;
+    background:
+        linear-gradient(142deg, color-mix(in srgb, var(--edition-wash) 54%, transparent) 0 21%, transparent 21.5%),
+        repeating-linear-gradient(145deg, transparent 0 3px, color-mix(in srgb, var(--edition-ink) 13%, transparent) 3px 4px);
+}
+.viewer .back blockquote { font: 400 clamp(.9rem, 2vw, 1.12rem)/1.5 Georgia, serif; }
+.postscript { border-block-color: color-mix(in srgb, var(--edition-ink) 38%, transparent); }
+.postscript a {
+    color: var(--edition-ink);
+    font: 600 .82rem/1.2 Georgia, serif;
+    text-decoration-thickness: 1px;
+}
+.viewerFace:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }

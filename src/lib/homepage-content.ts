@@ -1,3 +1,5 @@
+import { normalizeProfileSocialLinks, type ProfileSocialLink } from './profile-social-links';
+
 export type HomepageContent = {
     showHero: boolean;
     showCapabilities: boolean;
@@ -19,6 +21,7 @@ export type HomepageContent = {
     profileTitle: string;
     profileDescription: string;
     profileImage: string;
+    profileSocialLinks: ProfileSocialLink[];
     capabilitiesEyebrow: string;
     capabilitiesTitle: string;
     capabilitiesDescription: string;
@@ -84,6 +87,7 @@ export const defaultHomepageContent: HomepageContent = {
     profileTitle: 'Developer, Creator & Community Builder',
     profileDescription: 'Dr Necrotix builds software, digital experiences, creative projects and online communities with a focus on practical execution and distinctive identity.',
     profileImage: '',
+    profileSocialLinks: [],
     capabilitiesEyebrow: 'NecrotixLab / Independent digital studio',
     capabilitiesTitle: 'Ideas made useful, visual and real.',
     capabilitiesDescription: 'NecrotixLab is the independent practice of Dr. Necrotix - building digital products, community systems and visual stories from Bulgaria.',
@@ -134,6 +138,7 @@ export function normalizeHomepageContent(value: unknown): HomepageContent {
         ...defaultHomepageContent,
         ...source,
         showHero: source.showHero !== false,
+        profileSocialLinks: normalizeProfileSocialLinks(source.profileSocialLinks),
         showCapabilities: source.showCapabilities !== false,
         showEngineering: source.showEngineering !== false,
         showGallery: source.showGallery !== false,

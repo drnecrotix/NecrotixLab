@@ -9,16 +9,16 @@ import styles from './JournalPostcard.module.css';
 export type JournalPhoto = { title: string; href: string; excerpt: string; src: string; cover: string; alt: string };
 
 const copy = {
-    bg: { open: 'Отвори', about: 'За творбата', back: 'Обърни обратно', close: 'Затвори', view: 'Галерия', empty: 'Няма добавено описание.',
+    bg: { open: 'Отвори', about: 'За творбата', back: 'Обърни обратно', close: 'Затвори', view: 'Галерия', series: 'Фотографски архив', empty: 'Няма добавено описание.',
         hint: 'Докосни за описание. Увеличи с два пръста или с клавишите плюс и минус.' },
-    en: { open: 'Open', about: 'About this work', back: 'Turn back', close: 'Close', view: 'Gallery', empty: 'No description has been added.',
+    en: { open: 'Open', about: 'About this work', back: 'Turn back', close: 'Close', view: 'Gallery', series: 'Photographic archive', empty: 'No description has been added.',
         hint: 'Tap for the description. Pinch or use the plus and minus keys to zoom.' },
 };
 const clampZoom = (value: number) => Math.min(3, Math.max(1, value));
 type Point = { x: number; y: number };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale: string }) {
+export function JournalPostcard({ photo, locale, index }: { photo: JournalPhoto; locale: string; index: number }) {
     const [opened, setOpened] = useState(false);
     const [back, setBack] = useState(false);
     const [turned, setTurned] = useState(false);
@@ -34,6 +34,10 @@ export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale
     const pinch = useRef<{ distance: number; zoom: number } | null>(null);
     const pinched = useRef(false);
     const t = locale === 'bg' ? copy.bg : copy.en;
+    const plate = String(index + 1).padStart(2, '0');
+    // Keep each work's ink consistent as the gallery order changes.
+    const ink = Array.from(photo.href).reduce((hash, char) =>
+        (Math.imul(hash, 31) + (char.codePointAt(0) ?? 0)) >>> 0, 0) % 3;
 
     useLayoutEffect(() => {
         if (opened && !dialog.current?.open) dialog.current?.showModal();
@@ -96,13 +100,13 @@ export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale
     };
     const transform = { '--zoom': zoom } as CSSProperties;
 
-    return <article className={styles.card} data-journal-postcard>
+    return <article className={styles.card} data-journal-postcard data-plate-ink={ink}>
         <button type="button" ref={trigger} className={styles.front} aria-label={t.open + ': ' + photo.title}
             aria-haspopup="dialog" aria-controls={uid} onClick={() => setOpened(true)}>
             <span className={styles.print}><span className={styles.mount}>
                 <Image src={photo.cover} alt="" width={560} height={420} unoptimized loading="lazy" />
             </span></span>
-            <span className={styles.caption}>{photo.title}</span>
+            <span className={styles.caption}><span>{photo.title}</span><span className={styles.plate} aria-hidden="true">{plate}</span></span>
         </button>
         <HomeDialog dialogRef={dialog} id={uid} labelId={uid + '-title'} onClose={close}>
             {opened && <div className={styles.viewer} data-photo-viewer>
@@ -123,16 +127,20 @@ export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale
                             onClick={event => {
                                 if (!pinched.current || event.detail === 0) flip(true, event.detail === 0);
                             }}>
-                            <span className={styles.zoomFrame} style={{ aspectRatio: ratio }}>
+                            <span className={styles.zoomFrame} style={{ aspectRatio: ratio, '--photo-ratio': ratio } as CSSProperties}>
                                 <Image src={photo.src} alt={photo.alt} width={1100} height={800} unoptimized style={transform}
                                     onLoad={event => {
                                         const image = event.currentTarget;
                                         if (image.naturalWidth && image.naturalHeight) setRatio(image.naturalWidth / image.naturalHeight);
                                     }} />
                             </span>
+                            <span className={styles.impression} aria-hidden="true"><span>NecrotixLab</span><span className={styles.plate}>{plate}</span></span>
                         </button>
                         <div className={styles.back} inert={!back}>
-                            <p className={styles.head}>{t.about}</p>
+                            <header className={styles.printHeader}>
+                                <div><p className={styles.series}>{t.series}</p><p className={styles.head}>{t.about}</p></div>
+                                <span className={styles.reversePlate} aria-hidden="true">{plate}</span>
+                            </header>
                             <blockquote id={uid + '-description'} cite={photo.href}>{photo.excerpt || t.empty}</blockquote>
                             <button ref={reverse} type="button" className={styles.turnBack}
                                 aria-label={t.back} aria-describedby={uid + '-description'}
