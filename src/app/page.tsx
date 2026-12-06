@@ -63,9 +63,8 @@ export default async function HomePage() {
                 .filter(item => item.isVisible && !item.isNsfw && item.type === 'image' && item.creativeType === 'photography'
                     && Boolean(item.thumbnailUrl || item.mediaUrl) && Boolean(item.slug))
                 .sort((a, b) => a.order - b.order);
-            const homepageFrames = photos.slice(0, 4);
-            const albums = showPosts ? photos.filter(photo => photo.story.trim()).slice(0, 4) : [];
-            return (await protectGalleryMedia({ ...gallery, items: [...new Set([...homepageFrames, ...albums])] })).items;
+            const postcards = [...photos.filter(photo => photo.story.trim()), ...photos.filter(photo => !photo.story.trim())].slice(0, 10);
+            return (await protectGalleryMedia({ ...gallery, items: postcards })).items;
         })().catch(() => []) : [],
     ]);
 

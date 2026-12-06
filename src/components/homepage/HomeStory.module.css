@@ -28,7 +28,7 @@
 }
 .reel p { text-transform: uppercase; letter-spacing: .075em; padding-block: .55rem .1rem; }
 .reel ol { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
-.reel a, .routes a { min-height: 44px; display: inline-flex; gap: .45rem; align-items: center; }
+.reel a { min-height: 44px; display: inline-flex; gap: .45rem; align-items: center; }
 .reel a { border-bottom: 1px solid transparent; }
 .reel a span { opacity: .7; }
 .reel a[aria-current="step"] { border-color: var(--violet); color: var(--violet); }
@@ -72,60 +72,6 @@
 .workCopy { min-width: 0; }
 .workCopy .marker { color: var(--violet); }
 .workCopy h2 { max-width: 15ch; }
-.routes { display: flex; flex-wrap: wrap; gap: .12rem 1rem; min-width: 0; }
-.routes a { font-size: .89rem; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; overflow-wrap: anywhere; max-width: 100%; }
-.routes a svg { flex: none; }
-.routes a:hover { text-decoration-thickness: 2px; }
 
-.photo {
-    min-width: 0;
-    padding: var(--reel-pad);
-    background: #171611;
-    color: #f5eee0;
-    display: grid;
-    grid-template-areas: "title" "frame" "strip";
-    gap: clamp(.85rem, 2.45vw, 2rem);
-}
-.photoCopy { grid-area: title; min-width: 0; }
-.photoCopy .marker { color: #d3b88e; }
-.photoCopy .routes { margin-block-start: .45rem; }
-.photoFrame { grid-area: frame; min-width: 0; }
-.photoImage {
-    display: grid; place-items: center; overflow: hidden;
-    height: clamp(17rem, 54vw, 39rem);
-    padding: clamp(.55rem, 1.7vw, 1.65rem);
-    border: 1px solid #554b39;
-    background: repeating-linear-gradient(90deg, #1d1b16 0 1px, #100f0d 1px 5px);
-}
-.photoImage img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-.photoFrame figcaption {
-    display: flex; justify-content: space-between; gap: .75rem; min-width: 0;
-    padding-block: .65rem .15rem; overflow-wrap: anywhere;
-    color: #e2d6c3; font: 650 .77rem/1.35 ui-monospace, monospace;
-}
-.photoFrame figcaption span:last-child { white-space: nowrap; color: #d3b88e; }
-.thumbs {
-    grid-area: strip; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
-    gap: .4rem; min-width: 0; align-self: start;
-    padding-block: .5rem; border-block: 1px dashed #6a5940; background: #211e17;
-}
-.thumbs button { position: relative; min-height: 46px; min-width: 0; padding: 2px; border: 1px solid transparent; overflow: hidden; }
-.thumbs button[aria-pressed="true"], .thumbs button:hover { border-color: #e4c49b; }
-.thumbs img { display: block; width: 100%; aspect-ratio: 1.5; object-fit: cover; }
-.thumbs button span {
-    display: block; padding-block-start: .26rem; text-align: left; color: #e4c49b;
-    font: 650 .67rem/1 ui-monospace, monospace;
-}
 .story :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-@media (min-width: 52rem) {
-    .photo { grid-template-areas: "title title" "frame strip"; grid-template-columns: minmax(0, 1fr) clamp(6.5rem, 15vw, 11rem); }
-    .photoCopy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .3rem .85rem; }
-    .photoCopy .marker { grid-column: 1 / -1; }
-    .photoCopy h2, .photoCopy .routes { margin: 0; }
-    .thumbs { grid-auto-flow: row; grid-auto-rows: auto; padding: .45rem; border-block: 0; border-inline: 1px dashed #6a5940; }
-}
-@media (max-width: 35rem) { .work, .photo { margin-inline: -.48rem; } }
-@media (prefers-reduced-motion: no-preference) {
-    .photoImage img { animation: expose 220ms ease-out both; }
-}
-@keyframes expose { from { opacity: .58; } to { opacity: 1; } }
+@media (max-width: 35rem) { .work { margin-inline: -.48rem; } }

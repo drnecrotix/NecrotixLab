@@ -279,3 +279,31 @@
 }
 
 .section[id="home-journal"] { scroll-margin-block-start: 6rem; }
+.collectionLinks { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1rem; }
+.postcardGroup {
+    --shelf-top: #fff;
+    --shelf-face: #f0f0f2;
+    --shelf-end: #c7c7cc;
+    --shelf-grain: #ffffff32;
+    --shelf-under: #28282d12;
+    --shelf-edge: #a7a7ad;
+    --journal-card-shadow: #24242b15;
+    max-width: 72rem;
+    margin-inline: auto;
+    margin-block-start: clamp(1.05rem, 3vw, 2.45rem);
+    container-type: inline-size;
+    scroll-margin-block-start: 6rem;
+}
+:global(.dark) .postcardGroup {
+    --shelf-top: #303035;
+    --shelf-face: #18181b;
+    --shelf-end: #08080a;
+    --shelf-grain: #ffffff0d;
+    --shelf-under: #0009;
+    --shelf-edge: #66666f;
+    --journal-card-shadow: #0004;
+}
+.postcardGroup .photoTrack { --visible: 4; z-index: 0; }
+@container (max-width: 48rem) { .postcardGroup .photoTrack { --visible: 3; } }
+@container (max-width: 37rem) { .postcardGroup .photoTrack { --visible: 2; } }
+@container (max-width: 17rem) { .postcardGroup .photoTrack { --visible: 1; } }

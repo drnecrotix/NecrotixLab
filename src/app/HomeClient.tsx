@@ -11,8 +11,9 @@ import { HeroVisual } from '@/components/sections/HeroVisual';
 import { HomeStory } from '@/components/homepage/HomeStory';
 import { PracticeMap } from '@/components/homepage/PracticeMap';
 import { JournalShelf } from '@/components/homepage/JournalShelf';
-import type { JournalPhoto } from '@/components/homepage/JournalPostcard';
+import { JournalPostcard, type JournalPhoto } from '@/components/homepage/JournalPostcard';
 import { plainTextFromHtml } from '@/lib/reading-time';
+import rail from '@/components/homepage/JournalShelf.module.css';
 
 type ProjectKind = 'client' | 'product';
 
@@ -153,10 +154,6 @@ export default function HomeClient({
     const photos = access.gallery && content.showGallery
         ? galleryItems.filter(item => item.creativeType === 'photography' && item.type === 'image' && item.isVisible && !item.isNsfw && item.slug && imageUrl(item.thumbnailUrl || item.mediaUrl))
         : [];
-    const contactPhotos = photos.slice(0, 4).map(photo => ({
-        id: photo.id, title: photo.title, alt: photo.altText || photo.title,
-        src: imageUrl(photo.thumbnailUrl || photo.mediaUrl), href: galleryItemHref(photo.slug),
-    }));
     const journal = access.blog && content.showBlogPosts ? posts.filter(post => post.slug && post.title) : [];
     const poem = journal.find(isPoem);
     const journalSelection = poem ? [poem, ...journal.filter(post => post !== poem)] : journal;
@@ -164,18 +161,23 @@ export default function HomeClient({
         title: post.title, href: postHref(post), label: isPoem(post) ? t.poetry : post.category || post.typeLabel,
         excerpt: journalExcerpt(post), verse: isPoem(post),
     }));
-    const postcards: JournalPhoto[] = photos.filter(photo => photo.story.trim() && (imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl)))
-        .slice(0, 4).map(photo => ({
-            title: photo.title, href: galleryItemHref(photo.slug), excerpt: shortExcerpt(photo.story, 133),
+    const postcards: JournalPhoto[] = photos.map(photo => ({
+            title: photo.title, href: galleryItemHref(photo.slug), excerpt: shortExcerpt(photo.story, 390), alt: photo.altText || photo.title,
+            cover: imageUrl(photo.thumbnailUrl) || imageUrl(photo.mediaUrl),
             src: imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl),
         }));
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
     const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
     const hasJournal = books.length > 0;
+    const hasPhotography = postcards.length > 0;
+    const journalTitle = locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal;
+    const collectionTitle = hasJournal
+        ? hasPhotography ? journalTitle + (locale === 'bg' ? ' и ' : ' & ') + (locale === 'bg' ? 'фотография' : t.photography) : journalTitle
+        : hasPhotography ? t.photography : '';
     const hasLab = content.showServicesAndLab || content.showEngineering;
     const sections = [
-        works.length > 0 && 'projects', contactPhotos.length > 0 && 'photo', hasJournal && 'journal', hasLab && 'lab',
+        works.length > 0 && 'projects', collectionTitle && 'journal', hasLab && 'lab',
     ].filter(Boolean);
     const number = (section: string) => sections.indexOf(section) + 1;
     const hasBelowHero = sections.length > 0;
@@ -196,12 +198,24 @@ export default function HomeClient({
                 canShowWorkspace={access.projects}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
-                <HomeStory projects={works} photos={contactPhotos} locale={locale} photographyHref={photographyHref} showJournal={hasJournal} />
+                <HomeStory projects={works} collectionLabel={collectionTitle} locale={locale} />
 
-                {hasJournal && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
-                    <SectionHeading id="home-journal-title" index={number('journal')} title={locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal}
-                        action={<TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>} />
-                    <JournalShelf books={books} postcards={postcards} locale={locale} />
+                {collectionTitle && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
+                    <SectionHeading id="home-journal-title" index={number('journal')} title={collectionTitle} action={
+                        <div className={styles.collectionLinks}>
+                            {hasJournal && <TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>}
+                            {hasPhotography && <TextLink href={photographyHref}>{t.allPhotos}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>}
+                        </div>
+                    } />
+                    {hasJournal && <JournalShelf books={books} locale={locale} />}
+                    {hasPhotography && <div id="home-photography" tabIndex={-1} className={styles.postcardGroup}>
+                        <div className={rail.shelf}>
+                            <div data-photo-track className={rail.bookTrack + ' ' + styles.photoTrack}
+                                role="group" aria-label={t.photography} tabIndex={postcards.length > 1 ? 0 : undefined}>
+                                {postcards.map(item => <JournalPostcard key={item.href} photo={item} locale={locale} />)}
+                            </div>
+                        </div>
+                    </div>}
                 </section>}
 
                 {hasBio && !content.showHero && <section className={styles.section} aria-labelledby="home-about-title">

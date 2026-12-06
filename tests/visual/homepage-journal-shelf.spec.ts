@@ -47,16 +47,21 @@ test('Journal books reveal their own published excerpts and source links', async
         await expect.poll(() => track.evaluate(node => node.scrollLeft)).toBeGreaterThan(20);
 
         await poetryBook.click();
-        await expect(poetryBook).toHaveAttribute('aria-expanded', 'true');
-        await expect(pages.locator('blockquote')).toHaveText(poem.quote);
-        await expect(pages.getByRole('link')).toHaveAttribute('href', '/blog/' + poem.slug);
+        const reader = page.getByRole('dialog', { name: poem.title });
+        await expect(reader).toBeVisible();
+        await expect(reader.locator('blockquote')).toHaveText(poem.quote);
+        await expect(reader.getByRole('link', { name: 'Read more', exact: true })).toHaveAttribute('href', '/blog/' + poem.slug);
+        await expect(reader.locator('blockquote + a')).toHaveText('Read more');
+        await page.keyboard.press('Escape');
+        await expect(reader).toBeHidden();
+        await expect(poetryBook).toBeFocused();
         await thoughtBook.press('Enter');
-        await expect(poetryBook).toHaveAttribute('aria-expanded', 'false');
-        await expect(thoughtBook).toHaveAttribute('aria-expanded', 'true');
-        await expect(pages.locator('blockquote')).toHaveText(thought.quote);
-        await expect(pages.getByRole('link')).toHaveAttribute('href', '/blog/' + thought.slug);
+        const secondReader = page.getByRole('dialog', { name: thought.title });
+        await expect(secondReader).toBeVisible();
+        await expect(secondReader.locator('blockquote')).toHaveText(thought.quote);
+        await expect(secondReader.getByRole('link', { name: 'Read more', exact: true })).toHaveAttribute('href', '/blog/' + thought.slug);
         await expect(pages).toHaveCSS('animation-name', 'none');
-        await thoughtBook.press('Space');
+        await secondReader.getByRole('button', { name: 'Close', exact: true }).click();
         await expect(pages).toHaveCount(0);
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     } finally {

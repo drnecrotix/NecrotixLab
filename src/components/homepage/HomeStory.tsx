@@ -1,46 +1,29 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
-import { ProjectDeck, type ContactPhoto, type DeckProject } from './ProjectDeck';
+import { ProjectDeck, type DeckProject } from './ProjectDeck';
 import styles from './HomeStory.module.css';
 
 type Chapter = { id: string; mark: string };
 const number = (index: number) => String(index + 1).padStart(2, '0');
 
 const copy = {
-    bg: {
-        reel: 'От студиото', work: 'Проекти', photo: 'Фотография', journal: 'Дневник',
-        workTitle: 'От идея до екран.', photoTitle: 'Фотография', photoSeries: 'Кадри от фотоархива',
-        archive: 'Фотоархив', frames: 'Избери кадър',
-    },
-    en: {
-        reel: 'From the studio', work: 'Projects', photo: 'Photography', journal: 'Journal',
-        workTitle: 'From idea to screen.', photoTitle: 'Photography', photoSeries: 'Frames from the archive',
-        archive: 'Photography archive', frames: 'Choose a frame',
-    },
+    bg: { reel: 'От студиото', work: 'Проекти', workTitle: 'От идея до екран.' },
+    en: { reel: 'From the studio', work: 'Projects', workTitle: 'From idea to screen.' },
 };
 
-export function HomeStory({ projects, photos, showJournal, locale, photographyHref }: {
+export function HomeStory({ projects, collectionLabel, locale }: {
     projects: DeckProject[];
-    photos: ContactPhoto[];
-    showJournal: boolean;
+    collectionLabel: string;
     locale: string;
-    photographyHref: string;
 }) {
     const t = locale === 'bg' ? copy.bg : copy.en;
     const [active, setActive] = useState('');
-    const [frame, setFrame] = useState(0);
     const project = projects[0];
-    const photo = photos[frame] ?? photos[0];
     const hasWork = Boolean(project);
-    const hasPhoto = Boolean(photo);
     const chapters: Chapter[] = [
         ...(hasWork ? [{ id: 'home-projects', mark: t.work }] : []),
-        ...(hasPhoto ? [{ id: 'home-photography', mark: t.photo }] : []),
-        ...(showJournal ? [{ id: 'home-journal', mark: t.journal }] : []),
+        ...(collectionLabel ? [{ id: 'home-journal', mark: collectionLabel }] : []),
     ];
 
     const jump = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -79,27 +62,5 @@ export function HomeStory({ projects, photos, showJournal, locale, photographyHr
             <ProjectDeck projects={projects} locale={locale} />
         </section>}
 
-        {photo && <section tabIndex={-1} id="home-photography" aria-labelledby="home-photography-title" data-story-scene="photo" data-current={current === 'home-photography'} className={styles.photo}>
-            <div className={styles.photoCopy}>
-                {mark('home-photography', t.photoSeries)}
-                <h2 id="home-photography-title">{t.photoTitle}</h2>
-                <div className={styles.routes}><Link href={photographyHref}>{t.archive}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
-            </div>
-            <figure className={styles.photoFrame}>
-                <Link className={styles.photoImage} href={photo.href}>
-                    <Image key={photo.id} src={photo.src} alt={photo.alt} width={1200} height={900} unoptimized loading="lazy" />
-                </Link>
-                <figcaption aria-live="polite">
-                    <span>{photo.title}</span><span>{number(frame)} / {String(photos.length).padStart(2, '0')}</span>
-                </figcaption>
-            </figure>
-            {photos.length > 1 && <div role="group" aria-label={t.frames} className={styles.thumbs}>
-                {photos.map((item, index) => <button key={item.id} type="button" onClick={() => setFrame(index)}
-                    aria-label={item.title} aria-pressed={photo.id === item.id}>
-                    <Image src={item.src} alt="" width={148} height={92} unoptimized loading="lazy" />
-                    <span aria-hidden="true">{number(index)}</span>
-                </button>)}
-            </div>}
-        </section>}
     </div>;
 }

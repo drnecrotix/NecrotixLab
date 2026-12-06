@@ -1,34 +1,47 @@
 .card {
-    --stock: #f7f0e2;
+    --stock: #f4ede0;
+    --stock-reverse: #eee5d5;
     --ink: #362d28;
     --rule: #a49480;
-    flex: 0 1 var(--max-cover, 16.3rem);
+    --stock-grain: url('/assets/textures/postcard-stock.svg');
+    --stock-edge: #b7a58d;
+    --stock-depth: inset 0 1px #fffaf0, inset 0 -2px #866d4e28;
+    flex: 0 0 var(--book-width);
+    scroll-snap-align: start;
     min-width: 0;
     width: 100%;
     perspective: 700px;
     position: relative;
 }
-.card[data-flipped=true] { z-index: 1; }
+.scene { perspective: 700px; min-width: 0; }
 .inner {
     display: grid;
     min-width: 0;
     transform-style: preserve-3d;
     transform-origin: 50% 54%;
 }
-.front, .back {
+.front, .viewerFace, .back {
+    background-color: var(--stock);
+    background-image: var(--stock-grain);
+    background-size: 104px 104px;
+    border: 1px solid var(--stock-edge);
+    border-radius: 2px;
+    box-shadow: var(--stock-depth), 0 2px 6px var(--journal-card-shadow, #0003);
+}
+.viewerFace, .back {
     grid-area: 1 / 1;
     min-width: 0;
     display: grid;
     color: var(--ink);
-    background-color: var(--stock);
-    border: 1px solid #b5a58f;
-    box-shadow: .14rem .18rem .3rem var(--journal-card-shadow, #0004);
     padding: clamp(.36rem, 1.1vw, .75rem);
     backface-visibility: hidden;
     overflow-wrap: anywhere;
 }
 .front {
     cursor: pointer;
+    width: 100%; display: grid;
+    padding: clamp(.36rem, 1.1vw, .75rem);
+    color: var(--ink);
     grid-template-rows: minmax(0, 1fr) auto;
     text-align: left;
     gap: clamp(.38rem, .9vw, .64rem);
@@ -36,10 +49,10 @@
 .print {
     position: relative;
     min-width: 0;
-    min-height: clamp(5.4rem, 10.5vw, 11rem);
-    background: #e7ded0;
-    box-shadow: inset 0 0 0 1px #cabca544;
-    border: 1px solid #fff9ee;
+    aspect-ratio: 1.35;
+    background: #e8dfd0 var(--stock-grain) 0 0 / 104px 104px;
+    box-shadow: inset 0 1px 2px #68544229;
+    border: 1px solid #cdbfa9;
 }
 .mount {
     position: absolute; inset: .13rem;
@@ -50,8 +63,6 @@
     display: block;
     width: 100%; height: 100%; min-width: 0; min-height: 0;
     object-fit: contain;
-    outline: 1px solid #f9f4e8;
-    box-shadow: 0 .11rem .25rem #211a172f;
 }
 .front:hover .print { border-color: #9c7d68; }
 .caption {
@@ -65,9 +76,9 @@
     grid-template-rows: auto 1fr auto;
     gap: .34rem;
     transform: rotateY(180deg);
-    background-image:
-        linear-gradient(90deg, transparent .23rem, #ad75682c .23rem calc(.23rem + 1px), transparent calc(.23rem + 1px)),
-        repeating-linear-gradient(0deg, transparent 0 23px, #ac9c8122 23px 24px);
+    background-color: var(--stock-reverse);
+    background-image: var(--stock-grain), linear-gradient(128deg, #fff8ec6b, #bba08019);
+    background-size: 104px 104px, 100% 100%;
 }
 .head {
     border-block-end: 1px solid var(--rule);
@@ -88,7 +99,7 @@
 .turnBack { position: absolute; inset: 0; cursor: pointer; }
 .back blockquote { margin: 0; align-self: center; font: 400 clamp(.79rem, 1.5vw, .99rem)/1.38 Georgia, serif; }
 .front:focus-visible, .turnBack:focus-visible, .postscript a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-.card[data-flipped=true] .inner { transform: rotateY(180deg); }
+.scene[data-flipped=true] .inner { transform: rotateY(180deg); }
 
 @keyframes lift-and-turn {
     0% { transform: rotateY(0); }
@@ -105,10 +116,38 @@
     100% { transform: rotateY(0); }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .card[data-flipped=true] .inner { animation: lift-and-turn 680ms ease-in-out both; }
-    .card[data-turned=true][data-flipped=false] .inner { animation: turn-and-settle 610ms ease-in-out both; }
+    .scene[data-flipped=true] .inner { animation: lift-and-turn 680ms ease-in-out both; }
+    .scene[data-turned=true][data-flipped=false] .inner { animation: turn-and-settle 610ms ease-in-out both; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .card[data-flipped=true] .inner, .back { transform: none; }
-    .card[data-flipped=true] .front, .card[data-flipped=false] .back { visibility: hidden; }
+    .scene[data-flipped=true] .inner, .back { transform: none; }
+    .scene[data-flipped=true] .viewerFace, .scene[data-flipped=false] .back { visibility: hidden; }
+}
+
+.viewer { position: relative; padding: clamp(.65rem, 2.4vw, 1.5rem); }
+.viewerHeader { margin-block-end: .65rem; }
+.viewerHeader h3 { font: 650 clamp(1.2rem, 4vw, 2rem)/1.13 Georgia, serif; overflow-wrap: anywhere; }
+.viewerFace, .viewer .back { padding: .5rem; }
+.viewerFace { cursor: pointer; touch-action: none; }
+.zoomFrame {
+    display: block; position: relative; overflow: hidden; min-width: 0;
+    width: 100%; max-height: min(58dvh, 29rem); align-self: center;
+    box-shadow: 0 0 0 1px #8e785b35;
+}
+.zoomFrame img {
+    display: block; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
+    max-width: none; width: 100%; height: 100%; object-fit: contain;
+    transform: scale(var(--zoom));
+}
+.viewer .back { min-height: 13rem; }
+.viewer .back blockquote { max-width: 57ch; padding-block: .85rem; }
+
+.quietClose {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+}
+.quietClose:focus-visible {
+    z-index: 1; inset: .65rem .65rem auto auto; width: auto; height: auto;
+    clip-path: none; background: var(--home-dialog-bg, #f8f2e7); color: inherit;
+    min-height: 44px; padding: .3rem .6rem;
 }
