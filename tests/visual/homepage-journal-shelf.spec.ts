@@ -1,0 +1,66 @@
+import { expect, test } from '@playwright/test';
+import { PrismaClient } from '@prisma/client';
+
+test('Journal books reveal their own published excerpts and source links', async ({ page }, testInfo) => {
+    test.skip(!process.env.DATABASE_URL, 'This test needs the isolated visual-test database');
+    const prisma = new PrismaClient();
+    const prefix = 'visual-journal-' + testInfo.workerIndex + '-';
+    const poem = { slug: prefix + 'poem', title: 'Journal shelf: poem', quote: 'First line of the test poem.' };
+    const thought = { slug: prefix + 'thought', title: 'Journal shelf: thought', quote: 'The exact quote from the thought.' };
+    const draft = { slug: prefix + 'draft', title: 'Journal shelf: private draft' };
+    const extras = [1, 2, 3].map(index => ({
+        slug: prefix + 'extra-' + index,
+        title: 'Journal shelf: volume ' + index,
+        authorName: 'Visual fixture',
+        status: 'PUBLISHED' as const,
+        type: 'THOUGHT' as const,
+        publishedAt: new Date(Date.UTC(2026, 0, index)),
+        content: { html: '<p>Another entry.</p>' },
+    }));
+    try {
+        await prisma.post.createMany({ data: [
+            { slug: poem.slug, title: poem.title, authorName: 'Visual fixture', status: 'PUBLISHED', type: 'POETRY', content: { text: poem.quote } },
+            { slug: thought.slug, title: thought.title, publishedAt: new Date('2026-01-05'), authorName: 'Visual fixture', status: 'PUBLISHED', type: 'THOUGHT', content: { html: '<blockquote><p>' + thought.quote + '</p></blockquote>' } },
+            ...extras,
+            { slug: draft.slug, title: draft.title, authorName: 'Visual fixture', status: 'DRAFT', type: 'THOUGHT', content: { html: '<p>Draft content.</p>' } },
+        ] });
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
+        await page.goto('/', { waitUntil: 'load' });
+        const shelf = page.locator('[data-journal-library]');
+        const poetryBook = shelf.getByRole('button', { name: /Journal shelf: poem/ });
+        const thoughtBook = shelf.getByRole('button', { name: /Journal shelf: thought/ });
+        const pages = shelf.locator('[data-journal-pages]');
+        await expect(pages).toHaveCount(0);
+        await expect(shelf.getByRole('button', { name: /private draft/ })).toHaveCount(0);
+
+        const track = shelf.locator('[data-book-track]');
+        await expect(track.locator('button')).toHaveCount(5);
+        const patterns = await track.locator('button').evaluateAll(books => books.map(book => book.getAttribute('data-pattern')));
+        expect(new Set(patterns).size).toBe(5);
+        await expect(shelf.getByRole('button', { name: 'Next books' })).toHaveCount(0);
+        await expect(shelf.getByRole('button', { name: 'Previous books' })).toHaveCount(0);
+        await expect(track.locator('button svg')).toHaveCount(0);
+        await track.scrollIntoViewIfNeeded();
+        await track.hover();
+        await page.mouse.wheel(340, 0);
+        await expect.poll(() => track.evaluate(node => node.scrollLeft)).toBeGreaterThan(20);
+
+        await poetryBook.click();
+        await expect(poetryBook).toHaveAttribute('aria-expanded', 'true');
+        await expect(pages.locator('blockquote')).toHaveText(poem.quote);
+        await expect(pages.getByRole('link')).toHaveAttribute('href', '/blog/' + poem.slug);
+        await thoughtBook.press('Enter');
+        await expect(poetryBook).toHaveAttribute('aria-expanded', 'false');
+        await expect(thoughtBook).toHaveAttribute('aria-expanded', 'true');
+        await expect(pages.locator('blockquote')).toHaveText(thought.quote);
+        await expect(pages.getByRole('link')).toHaveAttribute('href', '/blog/' + thought.slug);
+        await expect(pages).toHaveCSS('animation-name', 'none');
+        await thoughtBook.press('Space');
+        await expect(pages).toHaveCount(0);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    } finally {
+        await prisma.post.deleteMany({ where: { slug: { in: [poem.slug, thought.slug, draft.slug, ...extras.map(extra => extra.slug)] } } });
+        await prisma.$disconnect();
+    }
+});
