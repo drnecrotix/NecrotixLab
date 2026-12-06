@@ -10,7 +10,8 @@ import styles from '@/components/homepage/EditorialHome.module.css';
 import { HeroVisual } from '@/components/sections/HeroVisual';
 import { HomeStory } from '@/components/homepage/HomeStory';
 import { PracticeMap } from '@/components/homepage/PracticeMap';
-import { JournalShelf, type JournalBook } from '@/components/homepage/JournalShelf';
+import { JournalShelf } from '@/components/homepage/JournalShelf';
+import type { JournalPhoto } from '@/components/homepage/JournalPostcard';
 import { plainTextFromHtml } from '@/lib/reading-time';
 
 type ProjectKind = 'client' | 'product';
@@ -163,14 +164,10 @@ export default function HomeClient({
         title: post.title, href: postHref(post), label: isPoem(post) ? t.poetry : post.category || post.typeLabel,
         excerpt: journalExcerpt(post), verse: isPoem(post),
     }));
-    const albums: JournalBook[] = photos.filter(photo => photo.story.trim() && (imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl)))
+    const postcards: JournalPhoto[] = photos.filter(photo => photo.story.trim() && (imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl)))
         .slice(0, 4).map(photo => ({
-            title: photo.title, href: galleryItemHref(photo.slug), label: t.photography, excerpt: shortExcerpt(photo.story, 390),
-            photo: {
-                cover: imageUrl(photo.thumbnailUrl) || imageUrl(photo.mediaUrl),
-                src: imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl),
-                alt: photo.altText || photo.title,
-            },
+            title: photo.title, href: galleryItemHref(photo.slug), excerpt: shortExcerpt(photo.story, 133),
+            src: imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl),
         }));
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
@@ -204,7 +201,7 @@ export default function HomeClient({
                 {hasJournal && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
                     <SectionHeading id="home-journal-title" index={number('journal')} title={locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal}
                         action={<TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>} />
-                    <JournalShelf books={books} albums={albums} locale={locale} />
+                    <JournalShelf books={books} postcards={postcards} locale={locale} />
                 </section>}
 
                 {hasBio && !content.showHero && <section className={styles.section} aria-labelledby="home-about-title">

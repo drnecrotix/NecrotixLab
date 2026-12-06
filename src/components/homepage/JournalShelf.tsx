@@ -1,26 +1,25 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, Minus } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import styles from './JournalShelf.module.css';
+import { JournalPostcard, type JournalPhoto } from './JournalPostcard';
 
-export type JournalBook = { title: string; href: string; label: string; excerpt: string; verse?: boolean; photo?: { cover: string; src: string; alt: string } };
+export type JournalBook = { title: string; href: string; label: string; excerpt: string; verse?: boolean };
 
 const copy = {
-    bg: { collection: 'Подбрани откъси', read: 'Към публикацията', open: 'Отвори', close: 'Затвори', albums: 'Фотоалбуми', about: 'За творбата', viewPhoto: 'Виж снимката' },
-    en: { collection: 'Selected excerpts', read: 'Read the entry', open: 'Open', close: 'Close', albums: 'Photo albums', about: 'About this work', viewPhoto: 'View photograph' },
+    bg: { collection: 'Подбрани откъси', read: 'Към публикацията', open: 'Отвори', close: 'Затвори', photos: 'Фотокартички' },
+    en: { collection: 'Selected excerpts', read: 'Read the entry', open: 'Open', close: 'Close', photos: 'Photo postcards' },
 };
 const volume = (index: number) => String(index + 1).padStart(2, '0');
 
-export function JournalShelf({ books, albums, locale }: { books: JournalBook[]; albums: JournalBook[]; locale: string }) {
+export function JournalShelf({ books, postcards, locale }: { books: JournalBook[]; postcards: JournalPhoto[]; locale: string }) {
     const [activeHref, setActiveHref] = useState('');
     const uid = useId();
     const t = locale === 'bg' ? copy.bg : copy.en;
-    const selection = [...books, ...albums];
-    const active = selection.findIndex(book => book.href === activeHref);
-    const current = selection[active];
+    const active = books.findIndex(book => book.href === activeHref);
+    const current = books[active];
     const pages = useRef<HTMLDivElement>(null);
     const reveal = useRef(false);
     const trigger = useRef<HTMLButtonElement>(null);
@@ -38,13 +37,12 @@ export function JournalShelf({ books, albums, locale }: { books: JournalBook[]; 
     }, [activeHref]);
 
     if (!books.length) return null;
-    const shelf = (items: JournalBook[], offset: number, label: string) => <div className={styles.shelf}
-        data-row={offset ? 'albums' : 'books'} role="group" aria-label={label}>
-        {items.map((book, index) => {
+    const bookShelf = <div className={styles.shelf} data-row="books" role="group" aria-label={t.collection}>
+        {books.map((book, index) => {
             const open = activeHref === book.href;
             const Icon = open ? Minus : ArrowDown;
             return <button type="button" className={styles.book} key={book.href}
-                data-volume={index + 1} data-album={Boolean(book.photo)} aria-expanded={open} aria-controls={uid}
+                data-volume={index + 1} aria-expanded={open} aria-controls={uid}
                 onClick={event => {
                     trigger.current = event.currentTarget;
                     reveal.current = !open && event.detail > 0;
@@ -52,10 +50,8 @@ export function JournalShelf({ books, albums, locale }: { books: JournalBook[]; 
                 }}>
                 <span className={styles.binding} aria-hidden="true" />
                 <span className={styles.cover}>
-                    <span className={styles.imprint}><span>{volume(index + offset)}</span><span>{book.label}</span></span>
-                    {book.photo ? <span className={styles.mount}>
-                        <Image className={styles.coverPhoto} src={book.photo.cover} alt="" width={240} height={180} unoptimized loading="lazy" />
-                    </span> : <span className={styles.stamp} aria-hidden="true"><span>✦</span></span>}
+                    <span className={styles.imprint}><span>{volume(index)}</span><span>{book.label}</span></span>
+                    <span className={styles.stamp} aria-hidden="true"><span>✦</span></span>
                     <span className={styles.title}>{book.title}</span>
                     <span className={styles.cue}><span aria-hidden="true"><span className={styles.imprintShort}>NL</span><span className={styles.imprintName}>NECROTIXLAB</span></span>
                         <Icon size={15} aria-hidden="true" /><span className="sr-only">{open ? t.close : t.open}</span>
@@ -67,15 +63,14 @@ export function JournalShelf({ books, albums, locale }: { books: JournalBook[]; 
 
     return <div className={styles.library} data-journal-library>
         <div className={styles.catalog}>
-            {shelf(books, 0, t.collection)}
-            {albums.length > 0 && shelf(albums, books.length, t.albums)}
+            {bookShelf}
+            {postcards.length > 0 && <div className={styles.shelf} data-row="postcards" role="group" aria-label={t.photos}>
+                {postcards.map(photo => <JournalPostcard key={photo.href} photo={photo} locale={locale} />)}
+            </div>}
         </div>
         <div id={uid} ref={pages} className={styles.pages} hidden={!current}
             aria-labelledby={current ? uid + '-title' : undefined} role={current ? 'region' : undefined}>
-            {current && <article className={styles.spread} data-journal-pages data-album={Boolean(current.photo)} key={current.href}>
-                {current.photo && <figure className={styles.photoPage}>
-                    <Image src={current.photo.src} alt={current.photo.alt} width={1100} height={900} unoptimized />
-                </figure>}
+            {current && <article className={styles.spread} data-journal-pages key={current.href}>
                 <div className={styles.leaf}>
                     <header className={styles.pageHeader}>
                         <p className={styles.folio}>{volume(active)} / {current.label}</p>
@@ -88,10 +83,9 @@ export function JournalShelf({ books, albums, locale }: { books: JournalBook[]; 
                         }}><Minus size={16} aria-hidden="true" /></button>
                     </header>
                     <h3 id={uid + '-title'}>{current.title}</h3>
-                    <Link href={current.href}>{current.photo ? t.viewPhoto : t.read}<ArrowUpRight size={17} aria-hidden="true" /></Link>
+                    <Link href={current.href}>{t.read}<ArrowUpRight size={17} aria-hidden="true" /></Link>
                 </div>
                 {current.excerpt && <div className={styles.quotePage}>
-                    {current.photo && <p className={styles.folio}>{t.about}</p>}
                     <blockquote className={styles.quote} data-verse={current.verse === true} cite={current.href}>{current.excerpt}</blockquote>
                 </div>}
             </article>}
