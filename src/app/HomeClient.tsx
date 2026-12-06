@@ -11,6 +11,7 @@ import { HeroVisual } from '@/components/sections/HeroVisual';
 import { HomeStory } from '@/components/homepage/HomeStory';
 import { StudioHeading, type StudioHeadingTone } from '@/components/homepage/StudioHeading';
 import { PracticeMap } from '@/components/homepage/PracticeMap';
+import { GoogleReviews } from '@/components/homepage/GoogleReviews';
 import { JournalShelf } from '@/components/homepage/JournalShelf';
 import type { JournalPhoto } from '@/components/homepage/JournalPostcard';
 import { PhotographyShelf } from '@/components/homepage/PhotographyShelf';
@@ -224,6 +225,7 @@ export default function HomeClient({
                 {hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
                     <SectionHeading id="home-lab-title" tone="practice" title={t.technology} />
                     <PracticeMap entries={directory} locale={locale} />
+                    <GoogleReviews links={content.googleReviews} locale={locale} />
                 </section>}
             </div>
         </main>

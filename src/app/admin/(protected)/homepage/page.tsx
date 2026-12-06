@@ -42,6 +42,12 @@ export default async function HomepageAdminPage() {
 
                     <section className={section}><Heading eyebrow="06 / Gallery" title="Visual archive" description="Shows up to four visible, safe images from Gallery. Titles, order and media are managed in Gallery." /><label className="flex items-center gap-3 text-sm text-white/70"><input type="checkbox" name="showGallery" defaultChecked={content.showGallery} className="size-4" /> Show Gallery on homepage</label><Link href="/admin/gallery" className="mt-5 inline-flex rounded-xl border border-white/10 px-4 py-3 text-sm text-white/70 hover:text-white">Manage gallery</Link></section>
                     <section className={section}><Heading eyebrow="07 / Services & Lab" title="Services & Lab" description="Controls the closing service and lab section." /><label className="flex items-center gap-3 text-sm text-white/70"><input type="checkbox" name="showServicesAndLab" defaultChecked={content.showServicesAndLab} className="size-4" /> Show Services & Lab on homepage</label></section>
+                    <section className={`${section} grid gap-5 md:grid-cols-2`}>
+                        <div className="md:col-span-2"><Heading eyebrow="Technical Practice" title="Google Reviews" description="Add either link to show a compact Google Reviews section below Technical Practice. Leave both blank to hide it. Visitors open reviews on Google; no ratings are copied to the homepage." /></div>
+                        <label className="text-sm text-white/60">Google Business Profile or Maps reviews URL<input type="url" name="googleReviewsProfileUrl" maxLength={2048} defaultValue={content.googleReviews.profileUrl} className={input} /></label>
+                        <label className="text-sm text-white/60">Google review request URL<input type="url" name="googleReviewsWriteUrl" maxLength={2048} defaultValue={content.googleReviews.writeUrl} className={input} /></label>
+                    </section>
+
                 </HomepageAdminTabs>
                 <div className="sticky bottom-4 z-30 mt-6 flex justify-end rounded-2xl border border-white/10 bg-black/85 p-3 backdrop-blur"><button className="rounded-xl bg-white px-5 py-3 font-semibold text-black">Save homepage</button></div>
             </form>

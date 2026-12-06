@@ -1,3 +1,4 @@
+import { normalizeGoogleReviewLinks, type GoogleReviewLinks } from './google-review-links';
 import { normalizeProfileSocialLinks, type ProfileSocialLink } from './profile-social-links';
 
 export type HomepageContent = {
@@ -6,6 +7,7 @@ export type HomepageContent = {
     showEngineering: boolean;
     showGallery: boolean;
     showServicesAndLab: boolean;
+    googleReviews: GoogleReviewLinks;
     intro: string;
     lineOne: string;
     lineTwoPrefix: string;
@@ -72,6 +74,7 @@ export const defaultHomepageContent: HomepageContent = {
     showEngineering: true,
     showGallery: true,
     showServicesAndLab: true,
+    googleReviews: { profileUrl: '', writeUrl: 'https://g.page/r/CfTtOGj7YUJiECE/review' },
     intro: "Hi, I'm Dr Necrotix. I build digital systems, creative projects and communities.",
     lineOne: 'DIGITAL LAB',
     lineTwoPrefix: 'DR.',
@@ -143,6 +146,7 @@ export function normalizeHomepageContent(value: unknown): HomepageContent {
         showEngineering: source.showEngineering !== false,
         showGallery: source.showGallery !== false,
         showServicesAndLab: source.showServicesAndLab !== false,
+        googleReviews: normalizeGoogleReviewLinks(source.googleReviews ?? defaultHomepageContent.googleReviews),
         showBlogPosts: source.showBlogPosts !== false,
         homeBlogPostLimit: Number.isFinite(blogLimit) ? Math.max(1, Math.min(5, Math.round(blogLimit))) : defaultHomepageContent.homeBlogPostLimit,
         showProjects: source.showProjects !== false,

@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { defaultHomepageContent, normalizeHomepageContent, type HomepageContent } from '@/lib/homepage-content';
 import { safeCmsMediaUrl } from '@/lib/sanitize-cms-html';
 import { readProfileSocialLinks } from '@/lib/profile-social-links';
+import { readGoogleReviewLinks } from '@/lib/google-review-links';
 
 function getString(form: FormData, key: keyof HomepageContent, max: number) {
     const value = String(form.get(key) ?? '').trim();
@@ -40,6 +41,7 @@ export async function updateHomepage(form: FormData) {
         showEngineering: form.get('showEngineering') === 'on',
         showGallery: form.get('showGallery') === 'on',
         showServicesAndLab: form.get('showServicesAndLab') === 'on',
+        googleReviews: readGoogleReviewLinks(form) ?? existing.googleReviews,
         intro: getString(form, 'intro', 320) || defaultHomepageContent.intro,
         lineOne: getString(form, 'lineOne', 80) || defaultHomepageContent.lineOne,
         lineTwoPrefix: getString(form, 'lineTwoPrefix', 40) || defaultHomepageContent.lineTwoPrefix,
