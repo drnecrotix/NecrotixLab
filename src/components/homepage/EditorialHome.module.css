@@ -20,10 +20,14 @@
 }
 
 .wrap {
-    width: min(100% - clamp(2rem, 8vw, 8rem), 76rem);
-    margin-inline: auto;
+    --home-gutter: max(clamp(1rem, 4vw, 4rem), calc((100% - 76rem) / 2));
+    display: grid;
+    grid-template-columns: [full-start] var(--home-gutter) [content-start] minmax(0, 1fr) [content-end] var(--home-gutter) [full-end];
     padding-block: clamp(5.25rem, 7vw, 7rem) 4rem;
 }
+
+.wrap > * { grid-column: content; }
+.wrap > [id="home-projects"] { grid-column: full; }
 
 .page > header + .wrap { padding-block-start: 0; scroll-margin-block-start: 5rem; }
 

@@ -9,9 +9,9 @@ import styles from './JournalPostcard.module.css';
 export type JournalPhoto = { title: string; href: string; excerpt: string; src: string; cover: string; alt: string };
 
 const copy = {
-    bg: { open: 'Отвори', about: 'За творбата', back: 'Обърни обратно', close: 'Затвори', view: 'Галерия', series: 'Фотографски архив', empty: 'Няма добавено описание.',
+    bg: { open: 'Отвори', about: 'За творбата', back: 'Обърни обратно', close: 'Затвори', view: 'Галерия', empty: 'Няма добавено описание.',
         hint: 'Докосни за описание. Увеличи с два пръста или с клавишите плюс и минус.' },
-    en: { open: 'Open', about: 'About this work', back: 'Turn back', close: 'Close', view: 'Gallery', series: 'Photographic archive', empty: 'No description has been added.',
+    en: { open: 'Open', about: 'About this work', back: 'Turn back', close: 'Close', view: 'Gallery', empty: 'No description has been added.',
         hint: 'Tap for the description. Pinch or use the plus and minus keys to zoom.' },
 };
 const clampZoom = (value: number) => Math.min(3, Math.max(1, value));
@@ -112,13 +112,13 @@ export function JournalPostcard({ photo, locale, index, onPreviewSelect }: {
             </span></span>
             <span className={styles.caption}><span>{photo.title}</span><span className={styles.plate} aria-hidden="true">{plate}</span></span>
         </button>
-        {!onPreviewSelect && <HomeDialog dialogRef={dialog} id={uid} labelId={uid + '-title'} onClose={close}>
+        {!onPreviewSelect && <HomeDialog dialogRef={dialog} id={uid} labelId={uid + '-title'} onClose={close} variant="postcard">
             {opened && <div className={styles.viewer} data-photo-viewer>
-                <header className={styles.viewerHeader}><h3 id={uid + '-title'}>{photo.title}</h3></header>
+                <span id={uid + '-title'} className="sr-only">{photo.title}</span>
                 <span id={uid + '-hint'} className="sr-only">{t.hint}</span>
                 <div className={styles.scene} data-flipped={back} data-turned={turned}>
                     <div className={styles.inner}>
-                        <button type="button" ref={front} className={styles.viewerFace} inert={back} aria-label={t.about}
+                        <button type="button" ref={front} className={styles.viewerFace} inert={back} aria-hidden={back} aria-label={t.about}
                             aria-describedby={uid + '-hint'}
                             onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd}
                             onPointerCancel={pointerEnd} onLostPointerCapture={pointerEnd}
@@ -138,12 +138,10 @@ export function JournalPostcard({ photo, locale, index, onPreviewSelect }: {
                                         if (image.naturalWidth && image.naturalHeight) setRatio(image.naturalWidth / image.naturalHeight);
                                     }} />
                             </span>
-                            <span className={styles.impression} aria-hidden="true"><span>NecrotixLab</span><span className={styles.plate}>{plate}</span></span>
                         </button>
-                        <div className={styles.back} inert={!back}>
+                        <div className={styles.back} inert={!back} aria-hidden={!back}>
                             <header className={styles.printHeader}>
-                                <div><p className={styles.series}>{t.series}</p><p className={styles.head}>{t.about}</p></div>
-                                <span className={styles.reversePlate} aria-hidden="true">{plate}</span>
+                                <h3 className={styles.head}>{photo.title}</h3>
                             </header>
                             <blockquote id={uid + '-description'} cite={photo.href}>{photo.excerpt || t.empty}</blockquote>
                             <button ref={reverse} type="button" className={styles.turnBack}
