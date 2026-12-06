@@ -1,13 +1,15 @@
 .board {
     --practice-muted: #555b65;
-    --plaque-top: #e2d9ca;
-    --plaque-end: #c3beb4;
-    --plaque-edge: #8b8b8e;
-    --plaque-bevel: #f9f2df;
-    --plaque-base: #777983;
+    --plaque-top: #e7ded0;
+    --plaque-end: #c9c4bb;
+    --plaque-edge: #a39786;
+    --plaque-bevel: #f9f0df;
+    --plaque-base: #747681;
     --plaque-ink: #292a31;
-    --plaque-mark: #62503c;
-    --plaque-cut: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+    --plaque-muted: #494749;
+    --plaque-mark: #6a533b;
+    --plaque-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.61' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h128v128H0z' filter='url(%23g)' opacity='.115'/%3E%3C/svg%3E");
+    --plaque-cut: polygon(12px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 5px 100%, 0 calc(100% - 5px), 0 12px);
     --stage-ghost: #e8e7e57d;
     --stage-line: #8d929c;
     --deck-light: #dfd7c9;
@@ -24,12 +26,13 @@
 }
 :global(.dark) .board {
     --practice-muted: #b8b8c2;
-    --plaque-top: #4a4b51;
+    --plaque-top: #424247;
     --plaque-end: #323643;
     --plaque-edge: #74737a;
     --plaque-bevel: #77746f;
     --plaque-base: #171d29;
     --plaque-ink: #f8f3e8;
+    --plaque-muted: #dfd7cb;
     --plaque-mark: #ead1a8;
     --stage-ghost: #21262f80;
     --stage-line: #586574;
@@ -74,19 +77,19 @@
 .routes {
     list-style: none;
     display: grid;
-    gap: .55rem;
+    gap: .61rem;
     width: min(100%, 42rem);
     margin: 0 auto;
     padding: 0 0 .25rem;
 }
 .route {
     display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: clamp(.52rem, 2vw, .95rem);
     min-height: 48px;
     min-width: 0;
-    padding: .67rem clamp(.58rem, 2vw, 1rem) .82rem;
+    padding: .72rem clamp(.85rem, 2.5vw, 1.25rem) .88rem;
     position: relative;
     isolation: isolate;
     text-decoration: none;
@@ -101,26 +104,20 @@
 }
 .route::before {
     z-index: -2;
-    background: linear-gradient(160deg, var(--plaque-edge) 8%, var(--plaque-bevel) 32%, var(--plaque-base) 97%);
+    background:
+        linear-gradient(180deg, transparent 62%, var(--plaque-base)),
+        linear-gradient(135deg, var(--plaque-bevel), var(--plaque-edge) 46%, var(--plaque-base));
 }
 .route::after {
     z-index: -1;
     inset: 1px 1px 4px;
     background:
-        linear-gradient(110deg, transparent 56%, color-mix(in srgb, var(--plaque-ink) 5%, transparent) 57%, transparent 58%) 11px 5px / 127px 37px,
-        url('/noise.svg') 0 0 / 128px 128px,
-        linear-gradient(152deg, var(--plaque-top), var(--plaque-end));
-    border-top: 1px solid var(--plaque-bevel);
+        var(--plaque-grain) 0 0 / 128px 128px,
+        radial-gradient(ellipse at 92% 112%, color-mix(in srgb, var(--plaque-base) 18%, transparent), transparent 49%),
+        linear-gradient(161deg, var(--plaque-top), var(--plaque-end));
+    box-shadow: inset 0 1px var(--plaque-bevel), inset 0 -1px color-mix(in srgb, var(--plaque-base) 70%, transparent);
 }
 .route:focus-visible { outline: 2px solid var(--indicator); outline-offset: 2px; }
-.number {
-    color: var(--plaque-mark);
-    font: 680 .69rem/1 ui-monospace, monospace;
-    letter-spacing: .07em;
-    font-variant-numeric: tabular-nums;
-    border-inline-end: 1px solid color-mix(in srgb, var(--plaque-mark) 31%, transparent);
-    padding-block: .45rem;
-}
 .route:is(:hover, :focus-visible) .arrow { color: var(--indicator); }
 .route:is(:hover, :focus-visible) strong {
     text-decoration: underline;
@@ -130,7 +127,7 @@
 .arrow { align-self: center; color: var(--plaque-mark); }
 .copy { display: grid; align-items: baseline; min-width: 0; gap: .18rem; overflow-wrap: anywhere; }
 .copy strong { font-size: clamp(.93rem, 2.2vw, 1.17rem); font-weight: 720; line-height: 1.12; }
-.copy > span { color: var(--plaque-ink); font-size: .79rem; line-height: 1.35; }
+.copy > span { color: var(--plaque-muted); font-size: .79rem; line-height: 1.35; }
 .board:has(.route[data-route='services']:is(:hover, :focus-visible)) { --visor: #81dcff; }
 .board:has(.route[data-route='lab']:is(:hover, :focus-visible)) { --visor: #8df9d8; }
 .board:has(.route[data-route='engineering']:is(:hover, :focus-visible)) { --visor: #ffcd8e; }
