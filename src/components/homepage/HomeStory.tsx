@@ -74,7 +74,7 @@ export function HomeStory({ projects, photos, poem, locale, photographyHref }: {
             <p>{chapters.length === 3 ? t.reel : locale === 'bg' ? 'Избрано от студиото' : 'From the studio'}</p>
             <ol>
                 {chapters.map((chapter, i) => <li key={chapter.id}>
-                    <a href={`#${chapter.id}`} aria-current={current === chapter.id ? 'step' : undefined}>
+                    <a href={`#${chapter.id}`} onClick={() => setActive(chapter.id)} aria-current={current === chapter.id ? 'step' : undefined}>
                         <span>{number(i)}</span>{chapter.mark}
                     </a>
                 </li>)}
