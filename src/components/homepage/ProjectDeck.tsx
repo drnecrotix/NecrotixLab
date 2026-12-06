@@ -51,6 +51,7 @@ export function ProjectDeck({ projects, locale }: { projects: DeckProject[]; loc
         let raf = 0;
         let timer = 0;
         let width = rail.clientWidth;
+        let slideWidth = items[0].offsetWidth;
         let touching = false;
         const draw = () => {
             let closest = 0;
@@ -113,11 +114,15 @@ export function ProjectDeck({ projects, locale }: { projects: DeckProject[]; loc
         rail.addEventListener('touchend', touchEnd, { passive: true });
         rail.addEventListener('touchcancel', touchEnd, { passive: true });
         const observer = new ResizeObserver(() => {
-            if (width === rail.clientWidth) return;
-            width = rail.clientWidth;
-            if (width > 0) reposition();
+            const nextWidth = rail.clientWidth;
+            const nextSlideWidth = items[0].offsetWidth;
+            if (width === nextWidth && slideWidth === nextSlideWidth) return;
+            width = nextWidth;
+            slideWidth = nextSlideWidth;
+            if (width > 0 && slideWidth > 0) reposition();
         });
         observer.observe(rail);
+        observer.observe(items[0]);
         return () => {
             cancelAnimationFrame(raf);
             window.clearTimeout(timer);
