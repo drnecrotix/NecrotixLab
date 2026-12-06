@@ -5,10 +5,12 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, Github, Instagram, Linkedin, Loader2, Mail, MapPin, Send, Twitter } from 'lucide-react';
 import type { ContactSettings, SocialSettings } from '@/lib/site-settings';
+import { ContactMessengerBanners } from './ContactMessengerBanners';
 
 type Props = {
     contact: ContactSettings;
     socials: SocialSettings;
+    locale: string;
 };
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
@@ -61,7 +63,7 @@ const reasonOptions = [
     ['OTHER', 'Other'],
 ] as const;
 
-export function ContactV2({ contact, socials }: Props) {
+export function ContactV2({ contact, socials, locale }: Props) {
     const [form, setForm] = useState<FormState>(() => createInitialForm());
     const [status, setStatus] = useState<Status>('idle');
     const [error, setError] = useState('');
@@ -118,6 +120,8 @@ export function ContactV2({ contact, socials }: Props) {
                         {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-3 text-muted-foreground transition-colors hover:text-foreground"><Mail className="size-4" />{contact.email}</a>}
                         {contact.location && <div className="flex items-center gap-3 text-muted-foreground"><MapPin className="size-4" />{contact.location}</div>}
                     </div>
+
+                    <ContactMessengerBanners contact={contact} locale={locale} />
 
                     {visibleSocials.length > 0 && (
                         <div className="mt-10 flex flex-wrap gap-3">

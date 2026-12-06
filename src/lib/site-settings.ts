@@ -1,3 +1,5 @@
+import { defaultContactMessengers, normalizeContactMessengers, type ContactMessengers } from './contact-messengers';
+
 export type SocialSettings = {
     github: string;
     instagram: string;
@@ -7,7 +9,7 @@ export type SocialSettings = {
     spotify: string;
 };
 
-export type ContactSettings = {
+export type ContactSettings = ContactMessengers & {
     email: string;
     formRecipientEmail: string;
     phone: string;
@@ -46,6 +48,7 @@ export const defaultGeneralSiteSettings: GeneralSiteSettings = {
         spotify: '',
     },
     contactDetails: {
+        ...defaultContactMessengers,
         email: '',
         formRecipientEmail: '',
         phone: '',
@@ -95,6 +98,7 @@ export function normalizeGeneralSiteSettings(value?: {
             spotify: text(social.spotify),
         },
         contactDetails: {
+            ...normalizeContactMessengers(contact),
             email: text(contact.email),
             formRecipientEmail: text(contact.formRecipientEmail),
             phone: text(contact.phone),

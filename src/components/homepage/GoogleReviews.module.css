@@ -27,7 +27,7 @@
 .seal {
     display: grid;
     place-items: center;
-    inline-size: 2.85rem;
+    inline-size: 3.15rem;
     aspect-ratio: 1;
     color: var(--review-mark);
     background: linear-gradient(145deg, color-mix(in srgb, var(--review-metal) 80%, white), var(--review-metal) 43%);
@@ -35,7 +35,10 @@
     border-radius: .22rem .6rem .26rem .46rem;
     transform: rotate(-5deg);
 }
-.seal svg { transform: rotate(5deg); }
+.machine { transform: rotate(5deg); overflow: visible; }
+.joke { color: var(--review-ink); font-weight: 640; }
+.spark { opacity: .48; }
+.visor { transform-box: fill-box; transform-origin: center; }
 .copy { min-inline-size: 0; }
 .copy h3 { margin: 0 0 .22rem; font-size: clamp(1.15rem, 2.2vw, 1.48rem); font-weight: 720; line-height: 1.12; }
 .copy p { margin: 0; color: var(--secondary); font-size: .88rem; line-height: 1.45; }
@@ -66,4 +69,29 @@
 @media (min-width: 46rem) {
     .review { grid-template-columns: auto minmax(0, 1fr) auto; gap: 1rem; }
     .links { grid-column: auto; justify-content: flex-end; }
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+    .review[data-in-view] .seal { animation: review-salute .95s cubic-bezier(.22,.7,.26,1) both; }
+    .review[data-in-view] .visor { animation: review-blink 1s ease-out both; }
+    .review[data-in-view] .spark { animation: review-signal 1s ease-out both; }
+    @media (hover: hover) {
+        .review:hover .machine { transform: rotate(11deg) translateY(-1px); }
+        .machine { transition: transform .22s ease-out; }
+    }
+    @keyframes review-salute {
+        0%, 100% { transform: rotate(-5deg); }
+        27% { transform: translateY(-5px) rotate(9deg); }
+        50% { transform: translateY(-2px) rotate(-11deg); }
+        72% { transform: rotate(1deg); }
+    }
+    @keyframes review-blink {
+        0%, 37%, 54%, 100% { transform: scaleY(1); }
+        45% { transform: scaleY(.18); }
+    }
+    @keyframes review-signal {
+        0%, 20%, 100% { opacity: .48; }
+        55% { opacity: 1; }
+    }
 }

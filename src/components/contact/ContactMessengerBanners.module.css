@@ -1,0 +1,43 @@
+.group {
+    display: grid;
+    gap: .55rem;
+    margin-block-start: 1.65rem;
+    max-width: 29rem;
+}
+.banner {
+    --platform: #514072;
+    --platform-surface: #ede6f5;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .28rem .72rem;
+    min-inline-size: 0;
+    min-block-size: 3.75rem;
+    padding: .5rem .68rem;
+    color: var(--platform);
+    border-radius: .32rem .65rem .38rem .55rem;
+    background: linear-gradient(115deg, var(--platform-surface), color-mix(in srgb, var(--platform-surface) 73%, transparent));
+}
+.banner[data-platform=whatsapp] { --platform: #235d46; --platform-surface: #e1eee6; }
+:global(.dark) .banner { --platform: #d7bdf5; --platform-surface: #282131; }
+:global(.dark) .banner[data-platform=whatsapp] { --platform: #a4e1bc; --platform-surface: #182b25; }
+.mark {
+    display: grid;
+    place-items: center;
+    position: relative;
+    inline-size: 2.45rem;
+    block-size: 2.45rem;
+    background: color-mix(in srgb, var(--platform) 11%, transparent);
+    border-radius: .42rem;
+}
+.mark svg + svg { position: absolute; inset: .82rem auto auto .9rem; }
+.copy { display: grid; min-width: 0; gap: .12rem; overflow-wrap: anywhere; }
+.copy strong { font-size: .99rem; font-weight: 720; line-height: 1.1; }
+.copy span, .hint { font-size: .76rem; line-height: 1.4; }
+.hint { grid-column: 2 / -1; margin: 0 0 .11rem; }
+.copyButton {
+    display: grid; place-items: center; inline-size: 44px; block-size: 44px;
+    color: inherit; border-radius: .32rem;
+}
+.copyButton:hover, a.banner:hover { background-color: color-mix(in srgb, var(--platform) 12%, transparent); }
+.banner:focus-visible, .copyButton:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

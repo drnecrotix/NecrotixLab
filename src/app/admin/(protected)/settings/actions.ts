@@ -6,6 +6,8 @@ import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { PAGE_ACCESS_CONFIG_SLUG, normalizeManagedPageAccessSettings } from '@/lib/page-access';
 import { safeCmsMediaUrl } from '@/lib/sanitize-cms-html';
+import { readContactMessengers } from '@/lib/contact-messengers';
+import { normalizeGeneralSiteSettings } from '@/lib/site-settings';
 
 function field(form: FormData, key: string, max = 500) {
     const value = String(form.get(key) ?? '').trim();
@@ -63,7 +65,10 @@ export async function updateGeneralSettings(form: FormData) {
             linkedin: urlOrEmpty(field(form, 'linkedin', 2048)), twitter: urlOrEmpty(field(form, 'twitter', 2048)),
             discord: urlOrEmpty(field(form, 'discord', 2048)), spotify: urlOrEmpty(field(form, 'spotify', 2048)),
         };
+        const current = form.has('viberUrl') && form.has('whatsappUrl') && form.has('whatsappUsername')
+            ? null : await prisma.siteSettings.findUnique({ where: { id: 'default' }, select: { contactDetails: true } });
         const contactDetails = {
+            ...readContactMessengers(form, normalizeGeneralSiteSettings(current).contactDetails),
             email,
             formRecipientEmail,
             phone: field(form, 'phone', 64),

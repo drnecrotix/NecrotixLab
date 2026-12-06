@@ -1,3 +1,4 @@
+import { getLocale } from 'next-intl/server';
 import { prisma } from '@/lib/prisma';
 import { normalizeGeneralSiteSettings } from '@/lib/site-settings';
 import { ContactV2 } from '@/components/contact/ContactV2';
@@ -14,5 +15,5 @@ export default async function ContactPage() {
         // Keep the contact page available with safe defaults if CMS storage is temporarily unavailable.
     }
 
-    return <ContactV2 contact={settings.contactDetails} socials={settings.socialLinks} />;
+    return <ContactV2 contact={settings.contactDetails} socials={settings.socialLinks} locale={await getLocale()} />;
 }
