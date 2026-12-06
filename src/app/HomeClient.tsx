@@ -212,7 +212,7 @@ export default function HomeClient({
                         <div className={rail.shelf}>
                             <div data-photo-track className={rail.bookTrack + ' ' + styles.photoTrack}
                                 role="group" aria-label={t.photography} tabIndex={postcards.length > 1 ? 0 : undefined}>
-                                {postcards.map(item => <JournalPostcard key={item.href} photo={item} locale={locale} />)}
+                                {postcards.map((item, index) => <JournalPostcard key={item.href} photo={item} locale={locale} index={index} />)}
                             </div>
                         </div>
                     </div>}
