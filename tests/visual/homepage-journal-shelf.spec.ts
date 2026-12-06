@@ -27,6 +27,7 @@ test('Journal books reveal their own published excerpts and source links', async
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
         await page.goto('/', { waitUntil: 'load' });
+        await expect(page.locator('#home-journal')).toHaveCSS('border-top-width', '0px');
         const shelf = page.locator('[data-journal-library]');
         const poetryBook = shelf.getByRole('button', { name: /Journal shelf: poem/ });
         const thoughtBook = shelf.getByRole('button', { name: /Journal shelf: thought/ });
@@ -35,14 +36,16 @@ test('Journal books reveal their own published excerpts and source links', async
         await expect(shelf.getByRole('button', { name: /private draft/ })).toHaveCount(0);
 
         const track = shelf.locator('[data-book-track]');
-        await expect(track.locator('button')).toHaveCount(5);
+        const originals = track.locator('button:not([data-shelf-copy])');
+        await expect(originals).toHaveCount(5);
+        await expect(track).toHaveAttribute('data-shelf-loop', '');
         await track.scrollIntoViewIfNeeded();
         const size = await track.evaluate(node => {
-            const books = [...node.querySelectorAll('button')];
+            const books = [...node.querySelectorAll('button:not([data-shelf-copy])')];
             const edge = node.getBoundingClientRect().right;
             return {
                 ratio: books[0].getBoundingClientRect().width / node.clientWidth,
-                wholeCovers: books.filter(book => book.getBoundingClientRect().right <= edge + 1).length,
+                wholeCovers: books.filter(book => book.getBoundingClientRect().right <= edge + 1 && book.getBoundingClientRect().left >= node.getBoundingClientRect().left - 1).length,
             };
         });
         if ((page.viewportSize()?.width ?? 0) <= 600) {
@@ -52,14 +55,16 @@ test('Journal books reveal their own published excerpts and source links', async
         } else {
             expect(size.wholeCovers).toBe(4);
         }
-        const patterns = await track.locator('button').evaluateAll(books => books.map(book => book.getAttribute('data-pattern')));
+        const patterns = await originals.evaluateAll(books => books.map(book => book.getAttribute('data-pattern')));
         expect(new Set(patterns).size).toBe(5);
         await expect(shelf.getByRole('button', { name: 'Next books' })).toHaveCount(0);
         await expect(shelf.getByRole('button', { name: 'Previous books' })).toHaveCount(0);
         await expect(track.locator('button svg')).toHaveCount(0);
-        await track.hover();
-        await page.mouse.wheel(340, 0);
-        await expect.poll(() => track.evaluate(node => node.scrollLeft)).toBeGreaterThan(20);
+        const beginning = await track.evaluate(node => node.scrollLeft);
+        await track.press('ArrowLeft');
+        await expect.poll(() => track.evaluate(node => node.scrollLeft)).toBeGreaterThan(beginning + 20);
+        await track.press('ArrowRight');
+        await expect.poll(() => track.evaluate((node, at) => Math.abs(node.scrollLeft - at), beginning)).toBeLessThan(3);
 
         await poetryBook.click();
         const reader = page.getByRole('dialog', { name: poem.title });

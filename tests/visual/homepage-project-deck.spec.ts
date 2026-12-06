@@ -17,10 +17,16 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
         await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
         await page.goto('/', { waitUntil: 'domcontentloaded' });
 
+        const content = page.locator('#home-content');
+        await expect(content.getByText('From the studio', { exact: true })).toHaveCount(0);
+        await expect(content.locator('a[href="#home-projects"], a[href="#home-journal"]')).toHaveCount(0);
+        await expect(content.locator('#home-projects').getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+
         const rail = page.locator('[data-project-track]');
         const deck = page.locator('[data-project-deck]');
         const current = rail.locator('[data-current=true]');
-        const target = rail.locator(':scope > div').filter({ hasText: rows[1].title });
+        const originals = rail.locator(':scope > div:not([data-loop-copy])');
+        const target = originals.filter({ hasText: rows[1].title });
         await expect(target).toHaveCount(1);
 
         // SSR already shows the first title. Wait for ProjectDeck's first
@@ -30,9 +36,21 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
         await expect(current.getByRole('link', { name: 'View project: ' + rows[0].title })).toHaveAttribute('href', '/projects/' + rows[0].slug);
         await expect(deck.getByText(rows[0].description, { exact: true })).toHaveCount(0);
         await expect(deck.getByRole('button')).toHaveCount(0);
-        await expect(deck.locator('a')).toHaveCount(2);
-        await expect(rail.locator('a')).toHaveCount(2);
-        await expect(rail.locator('[data-project-console]')).toHaveCount(2);
+        await expect(originals.locator('a')).toHaveCount(2);
+        await expect(rail.getByRole('link')).toHaveCount(1);
+        await expect(rail.locator('[data-loop-copy] [data-project-console]')).toHaveCount(4);
+        const peeks = await rail.evaluate(node => {
+            const active = node.querySelector('[data-current=true]');
+            const bounds = node.getBoundingClientRect();
+            const visible = (sibling: Element | null | undefined) => {
+                if (!sibling) return 0;
+                const frame = sibling.getBoundingClientRect();
+                return Math.max(0, Math.min(bounds.right, frame.right) - Math.max(bounds.left, frame.left));
+            };
+            return [visible(active?.previousElementSibling), visible(active?.nextElementSibling)];
+        });
+        expect(peeks[0]).toBeGreaterThan(20);
+        expect(Math.abs(peeks[0] - peeks[1])).toBeLessThan(3);
         await target.evaluate(slide => {
             const rail = slide.parentElement;
             if (!(slide instanceof HTMLElement) || !rail) throw new Error('Project slide has no scroll track');
@@ -45,6 +63,15 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
         await expect(deck.getByText(rows[1].description, { exact: true })).toHaveCount(0);
         await rail.press('Home');
         await expect(current.getByRole('link', { name: 'View project: ' + rows[0].title })).toHaveAttribute('href', '/projects/' + rows[0].slug);
+
+        // Previous at the first wraps to the last, and next at the last
+        // wraps to the first, settling on the matching original each time.
+        await rail.press('ArrowLeft');
+        await expect(originals.filter({ hasText: rows[1].title })).toHaveAttribute('data-current', 'true');
+        await expect(current.getByRole('link', { name: 'View project: ' + rows[1].title })).toBeVisible();
+        await rail.press('ArrowRight');
+        await expect(originals.filter({ hasText: rows[0].title })).toHaveAttribute('data-current', 'true');
+        await expect(current.getByRole('link', { name: 'View project: ' + rows[0].title })).toBeVisible();
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     } finally {
         await prisma.project.deleteMany({ where: { slug: { in: rows.map(row => row.slug) } } });
