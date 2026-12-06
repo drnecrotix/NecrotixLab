@@ -8,8 +8,8 @@ import styles from './JournalPostcard.module.css';
 export type JournalPhoto = { title: string; href: string; excerpt: string; src: string };
 
 const copy = {
-    bg: { flip: 'Обърни', return: 'Лице', about: 'За творбата', view: 'Галерия' },
-    en: { flip: 'Turn over', return: 'Front', about: 'About this work', view: 'Gallery' },
+    bg: { flip: 'Обърни', return: 'Обърни обратно', about: 'За творбата', view: 'Галерия' },
+    en: { flip: 'Turn over', return: 'Turn back', about: 'About this work', view: 'Gallery' },
 };
 
 export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale: string }) {
@@ -44,12 +44,11 @@ export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale
                 if (event.key === 'Escape') { event.preventDefault(); flip(false, true); }
             }}>
                 <p className={styles.head}>{t.about}</p>
-                <blockquote cite={photo.href}>{photo.excerpt}</blockquote>
-                <div className={styles.postscript}>
-                    <button ref={returnButton} type="button" aria-label={t.return + ': ' + photo.title}
-                        onClick={event => flip(false, event.detail === 0)}>{t.return}</button>
-                    <Link href={photo.href}>{t.view}</Link>
-                </div>
+                <blockquote id={backId + '-text'} cite={photo.href}>{photo.excerpt}</blockquote>
+                <button ref={returnButton} type="button" className={styles.turnBack}
+                    aria-label={t.return + ': ' + photo.title} aria-describedby={backId + '-text'}
+                    onClick={event => flip(false, event.detail === 0)} />
+                <div className={styles.postscript}><Link href={photo.href}>{t.view}</Link></div>
             </div>
         </div>
     </article>;

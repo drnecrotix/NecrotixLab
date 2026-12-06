@@ -61,6 +61,7 @@
     padding: .08rem .1rem .27rem;
 }
 .back {
+    position: relative;
     grid-template-rows: auto 1fr auto;
     gap: .34rem;
     transform: rotateY(180deg);
@@ -75,17 +76,18 @@
     text-transform: uppercase; letter-spacing: .045em;
 }
 .postscript {
-    display: flex; justify-content: space-between; align-items: center; gap: .25rem;
+    display: flex; justify-content: flex-end; align-items: center;
     border-block-start: 1px solid var(--rule);
 }
-.postscript :is(a,button) {
+.postscript a {
+    position: relative; z-index: 1;
     display: inline-flex; align-items: center; min-height: 44px;
     color: inherit; text-decoration: underline; text-underline-offset: .16em;
     font-weight: 690; font-size: .73rem;
 }
-.postscript button { min-width: 44px; }
+.turnBack { position: absolute; inset: 0; cursor: pointer; }
 .back blockquote { margin: 0; align-self: center; font: 400 clamp(.79rem, 1.5vw, .99rem)/1.38 Georgia, serif; }
-.front:focus-visible, .postscript :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.front:focus-visible, .turnBack:focus-visible, .postscript a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .card[data-flipped=true] .inner { transform: rotateY(180deg); }
 
 @keyframes lift-and-turn {
