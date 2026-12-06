@@ -10,6 +10,8 @@ import styles from '@/components/homepage/EditorialHome.module.css';
 import { HeroVisual } from '@/components/sections/HeroVisual';
 import { HomeStory } from '@/components/homepage/HomeStory';
 import { PracticeMap } from '@/components/homepage/PracticeMap';
+import { JournalShelf, type JournalBook } from '@/components/homepage/JournalShelf';
+import { plainTextFromHtml } from '@/lib/reading-time';
 
 type ProjectKind = 'client' | 'product';
 
@@ -90,6 +92,26 @@ function isPoem(post: PublicPost) {
     return post.type === 'POETRY' || post.categorySlug === 'poetry' || post.typeSlug === 'poetry';
 }
 
+function shortExcerpt(raw: string, limit: number) {
+    const source = raw.trim();
+    if (source.length <= limit) return source;
+    const clipped = source.slice(0, limit + 1).replace(/\s+\S*$/u, '').trimEnd();
+    return (clipped || source.slice(0, limit)) + '…';
+}
+
+function journalExcerpt(post: PublicPost) {
+    const html = post.content.html || '';
+    const lines = post.content.text
+        ? post.content.text.split(/\r?\n/)
+        : isPoem(post) ? html.split(/<br\s*\/?>|<\/p>/i).map(plainTextFromHtml) : [];
+    const verse = lines.map(line => line.trim()).filter(Boolean);
+    const quote = html.match(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/i)?.[1];
+    const raw = verse.length
+        ? verse.slice(0, 4).join('\n')
+        : (quote && plainTextFromHtml(quote)) || post.excerpt.trim() || plainTextFromHtml(html);
+    return shortExcerpt(raw, 320);
+}
+
 function selectWorks(projects: Project[], kinds?: Props['projectKinds']) {
     const completed = projects.filter(project => project.status === 'completed' && project.slug && project.title);
     const client = completed.find(project => kindFor(project, kinds) === 'client');
@@ -136,12 +158,24 @@ export default function HomeClient({
     }));
     const journal = access.blog && content.showBlogPosts ? posts.filter(post => post.slug && post.title) : [];
     const poem = journal.find(isPoem);
-    const verse = poem ? (poem.content.text?.trim().split(/\r?\n/).filter(line => line.trim()).slice(0, 4).join('\n') || poem.excerpt || '').slice(0, 360) : '';
-    const otherPosts = journal.filter(post => post !== poem).slice(0, 2);
+    const journalSelection = poem ? [poem, ...journal.filter(post => post !== poem)] : journal;
+    const books = journalSelection.slice(0, 3).map(post => ({
+        title: post.title, href: postHref(post), label: isPoem(post) ? t.poetry : post.category || post.typeLabel,
+        excerpt: journalExcerpt(post), verse: isPoem(post),
+    }));
+    const albums: JournalBook[] = photos.filter(photo => photo.story.trim() && (imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl)))
+        .slice(0, 2).map(photo => ({
+            title: photo.title, href: galleryItemHref(photo.slug), label: t.photography, excerpt: shortExcerpt(photo.story, 390),
+            photo: {
+                cover: imageUrl(photo.thumbnailUrl) || imageUrl(photo.mediaUrl),
+                src: imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl),
+                alt: photo.altText || photo.title,
+            },
+        }));
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
     const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
-    const hasJournal = Boolean(poem || otherPosts.length);
+    const hasJournal = books.length > 0;
     const hasLab = content.showServicesAndLab || content.showEngineering;
     const sections = [
         works.length > 0 && 'projects', contactPhotos.length > 0 && 'photo', hasJournal && 'journal', hasLab && 'lab',
@@ -170,18 +204,7 @@ export default function HomeClient({
                 {hasJournal && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
                     <SectionHeading id="home-journal-title" index={number('journal')} title={locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal}
                         action={<TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>} />
-                    {poem && <article className={styles.journalPoem} aria-labelledby="journal-poem-title">
-                        <div className={styles.poemHeading}>
-                            <p>{t.poetry}</p>
-                            <h3 id="journal-poem-title"><Link href={postHref(poem)}>{poem.title}<ArrowUpRight size={22} aria-hidden="true" /></Link></h3>
-                        </div>
-                        {verse && <p className={styles.poemVerse}>{verse}</p>}
-                    </article>}
-                    {otherPosts.length > 0 && <ul className={styles.journal} role="list">
-                        {otherPosts.map(post => <li key={post.id}><Link href={postHref(post)}>
-                            <strong>{post.title}</strong><span>{post.category || post.typeLabel}</span><ArrowUpRight size={18} aria-hidden="true" />
-                        </Link></li>)}
-                    </ul>}
+                    <JournalShelf books={books} albums={albums} locale={locale} />
                 </section>}
 
                 {hasBio && !content.showHero && <section className={styles.section} aria-labelledby="home-about-title">
