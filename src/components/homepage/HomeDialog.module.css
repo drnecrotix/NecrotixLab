@@ -1,0 +1,21 @@
+.dialog {
+    margin: auto;
+    max-width: min(94vw, 48rem);
+    width: calc(100% - 1.65rem);
+    max-height: 88dvh;
+    padding: 0;
+    border: 1px solid var(--home-dialog-line, #988676);
+    background-color: var(--home-dialog-bg, #f8f2e7);
+    color: var(--home-dialog-text, #271d19);
+    overflow: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 1.1rem 3.2rem #0005;
+}
+:global(.dark) .dialog {
+    --home-dialog-line: #5e4d48;
+    --home-dialog-bg: #211b1e;
+    --home-dialog-text: #f5e8d7;
+}
+.dialog::backdrop { background: rgb(9 7 11 / .72); }
+:global(body):has(.dialog[open]) { overflow: hidden; }
+.dialog :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }

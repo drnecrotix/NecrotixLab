@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { ArrowUpRight, Minus } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import styles from './JournalShelf.module.css';
-import { JournalPostcard, type JournalPhoto } from './JournalPostcard';
+import { HomeDialog } from './HomeDialog';
 
 export type JournalBook = { title: string; href: string; label: string; excerpt: string; verse?: boolean };
 
 const copy = {
-    bg: { collection: 'Подбрани откъси', read: 'Към публикацията', open: 'Отвори', close: 'Затвори', photos: 'Фотокартички' },
-    en: { collection: 'Selected excerpts', read: 'Read the entry', open: 'Open', close: 'Close', photos: 'Photo postcards' },
+    bg: { collection: 'Подбрани откъси', read: 'Към публикацията', open: 'Отвори', close: 'Затвори' },
+    en: { collection: 'Selected excerpts', read: 'Read the entry', open: 'Open', close: 'Close' },
 };
 const volume = (index: number) => String(index + 1).padStart(2, '0');
 
@@ -28,27 +28,18 @@ function coverPatterns(books: JournalBook[]) {
     });
 }
 
-export function JournalShelf({ books, postcards, locale }: { books: JournalBook[]; postcards: JournalPhoto[]; locale: string }) {
+export function JournalShelf({ books, locale }: { books: JournalBook[]; locale: string }) {
     const [activeHref, setActiveHref] = useState('');
     const uid = useId();
     const t = locale === 'bg' ? copy.bg : copy.en;
     const active = books.findIndex(book => book.href === activeHref);
     const current = books[active];
-    const pages = useRef<HTMLDivElement>(null);
-    const reveal = useRef(false);
+    const dialog = useRef<HTMLDialogElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
-        if (!activeHref || !reveal.current || !pages.current) return;
-        reveal.current = false;
-        const rect = pages.current.getBoundingClientRect();
-        if (rect.top < 65 || rect.top > window.innerHeight - 190) {
-            pages.current.scrollIntoView({
-                block: 'start',
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-            });
-        }
-    }, [activeHref]);
+        if (current && !dialog.current?.open) dialog.current?.showModal();
+    }, [current]);
 
     if (!books.length) return null;
     const patterns = coverPatterns(books);
@@ -58,11 +49,10 @@ export function JournalShelf({ books, postcards, locale }: { books: JournalBook[
             {books.map((book, index) => {
                 const open = activeHref === book.href;
                 return <button type="button" className={styles.book} key={book.href}
-                    data-volume={index + 1} data-pattern={patterns[index]} title={book.title} aria-expanded={open} aria-controls={uid}
+                    data-volume={index + 1} data-pattern={patterns[index]} title={book.title} aria-haspopup="dialog" aria-controls={uid}
                     onClick={event => {
                         trigger.current = event.currentTarget;
-                        reveal.current = !open && event.detail > 0;
-                        setActiveHref(open ? '' : book.href);
+                        setActiveHref(book.href);
                     }}>
                     <span className={styles.binding} aria-hidden="true" />
                     <span className={styles.cover}>
@@ -79,25 +69,16 @@ export function JournalShelf({ books, postcards, locale }: { books: JournalBook[
     </div>;
 
     return <div className={styles.library} data-journal-library>
-        <div className={styles.catalog}>
-            {bookShelf}
-            {postcards.length > 0 && <div className={styles.shelf} data-row="postcards" role="group" aria-label={t.photos}>
-                {postcards.map(photo => <JournalPostcard key={photo.href} photo={photo} locale={locale} />)}
-            </div>}
-        </div>
-        <div id={uid} ref={pages} className={styles.pages} hidden={!current}
-            aria-labelledby={current ? uid + '-title' : undefined} role={current ? 'region' : undefined}>
+        <div className={styles.catalog}>{bookShelf}</div>
+        <HomeDialog id={uid} dialogRef={dialog} labelId={uid + '-title'} onClose={() => {
+            setActiveHref('');
+            trigger.current?.focus({ preventScroll: true });
+        }}>
             {current && <article className={styles.spread} data-journal-pages key={current.href}>
                 <div className={styles.leaf}>
                     <header className={styles.pageHeader}>
                         <p className={styles.folio}>{volume(active)} / {current.label}</p>
-                        <button type="button" aria-label={t.close} onClick={() => {
-                            setActiveHref('');
-                            const previous = trigger.current;
-                            const visible = previous?.getClientRects().length ? previous
-                                : Array.from(previous?.parentElement?.querySelectorAll('button') ?? []).find(button => button.getClientRects().length);
-                            visible?.focus();
-                        }}><Minus size={16} aria-hidden="true" /></button>
+                        <button type="button" aria-label={t.close} onClick={() => dialog.current?.close()}><Minus size={16} aria-hidden="true" /></button>
                     </header>
                     <h3 id={uid + '-title'}>{current.title}</h3>
                     <Link href={current.href}>{t.read}<ArrowUpRight size={17} aria-hidden="true" /></Link>
@@ -106,6 +87,6 @@ export function JournalShelf({ books, postcards, locale }: { books: JournalBook[
                     <blockquote className={styles.quote} data-verse={current.verse === true} cite={current.href}>{current.excerpt}</blockquote>
                 </div>}
             </article>}
-        </div>
+        </HomeDialog>
     </div>;
 }

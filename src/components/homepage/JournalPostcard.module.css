@@ -2,20 +2,21 @@
     --stock: #f7f0e2;
     --ink: #362d28;
     --rule: #a49480;
-    flex: 0 1 var(--max-cover, 16.3rem);
+    flex: 0 0 var(--book-width);
+    scroll-snap-align: start;
     min-width: 0;
     width: 100%;
     perspective: 700px;
     position: relative;
 }
-.card[data-flipped=true] { z-index: 1; }
+.scene { perspective: 700px; min-width: 0; }
 .inner {
     display: grid;
     min-width: 0;
     transform-style: preserve-3d;
     transform-origin: 50% 54%;
 }
-.front, .back {
+.viewerFace, .back {
     grid-area: 1 / 1;
     min-width: 0;
     display: grid;
@@ -29,6 +30,9 @@
 }
 .front {
     cursor: pointer;
+    width: 100%; display: grid;
+    padding: clamp(.36rem, 1.1vw, .75rem);
+    color: var(--ink); background: var(--stock); border: 1px solid #b5a58f;
     grid-template-rows: minmax(0, 1fr) auto;
     text-align: left;
     gap: clamp(.38rem, .9vw, .64rem);
@@ -36,7 +40,7 @@
 .print {
     position: relative;
     min-width: 0;
-    min-height: clamp(5.4rem, 10.5vw, 11rem);
+    aspect-ratio: 1.35;
     background: #e7ded0;
     box-shadow: inset 0 0 0 1px #cabca544;
     border: 1px solid #fff9ee;
@@ -88,7 +92,7 @@
 .turnBack { position: absolute; inset: 0; cursor: pointer; }
 .back blockquote { margin: 0; align-self: center; font: 400 clamp(.79rem, 1.5vw, .99rem)/1.38 Georgia, serif; }
 .front:focus-visible, .turnBack:focus-visible, .postscript a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-.card[data-flipped=true] .inner { transform: rotateY(180deg); }
+.scene[data-flipped=true] .inner { transform: rotateY(180deg); }
 
 @keyframes lift-and-turn {
     0% { transform: rotateY(0); }
@@ -105,10 +109,36 @@
     100% { transform: rotateY(0); }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .card[data-flipped=true] .inner { animation: lift-and-turn 680ms ease-in-out both; }
-    .card[data-turned=true][data-flipped=false] .inner { animation: turn-and-settle 610ms ease-in-out both; }
+    .scene[data-flipped=true] .inner { animation: lift-and-turn 680ms ease-in-out both; }
+    .scene[data-turned=true][data-flipped=false] .inner { animation: turn-and-settle 610ms ease-in-out both; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .card[data-flipped=true] .inner, .back { transform: none; }
-    .card[data-flipped=true] .front, .card[data-flipped=false] .back { visibility: hidden; }
+    .scene[data-flipped=true] .inner, .back { transform: none; }
+    .scene[data-flipped=true] .viewerFace, .scene[data-flipped=false] .back { visibility: hidden; }
 }
+
+.viewer { padding: clamp(.65rem, 2.4vw, 1.5rem); }
+.viewerHeader { display: flex; justify-content: space-between; align-items: center; gap: .55rem; }
+.viewerHeader h3 { font: 650 clamp(1.2rem, 4vw, 2rem)/1.13 Georgia, serif; overflow-wrap: anywhere; }
+.viewerHeader button, .toolbar button, .aboutButton {
+    min-height: 44px; min-width: 44px; padding: .25rem .4rem; border: 1px solid currentColor;
+    font: 650 .77rem/1.2 system-ui, sans-serif;
+}
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-block: .6rem; }
+.toolbar button:disabled { opacity: .43; }
+.toolbar output { min-width: 3.25rem; text-align: center; font: .78rem ui-monospace, monospace; }
+.viewerFace, .viewer .back { padding: .5rem; }
+.viewerFace { cursor: pointer; }
+.zoomFrame {
+    display: block; position: relative; overflow: hidden; min-width: 0;
+    height: clamp(13rem, 48dvh, 29rem); container-type: size; background: #1b1817;
+}
+.zoomFrame img {
+    display: block; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
+    max-width: none; width: 100%; height: 100%; object-fit: contain;
+    transform: rotate(var(--rotate)) scale(var(--zoom));
+}
+.zoomFrame[data-sideways=true] img { width: 100cqh; height: 100cqw; }
+.aboutButton { margin-block-start: .55rem; }
+.viewer .back { min-height: 13rem; }
+.viewer .back blockquote { max-width: 57ch; padding-block: .85rem; }

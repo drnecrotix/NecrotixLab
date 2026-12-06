@@ -53,13 +53,6 @@
     padding: 0 clamp(.55rem, 4vw, 3.2rem) var(--plank);
     min-width: 0;
 }
-.shelf[data-row="postcards"] { --max-cover: 16.3rem; }
-@container (max-width: 61rem) {
-    .shelf[data-row="postcards"] > :nth-child(n + 4) { display: none; }
-}
-@container (max-width: 43rem) {
-    .shelf[data-row="postcards"] > :nth-child(n + 3) { display: none; }
-}
 .bookTrack {
     --visible: 4;
     --book-gap: clamp(.52rem, 1.7vw, 1.7rem);
@@ -75,7 +68,6 @@
 @container (max-width: 24rem) { .bookTrack { --visible: 3; } }
 @container (max-width: 19rem) {
     .bookTrack { --visible: 2; }
-    .shelf[data-row="postcards"] > :nth-child(n + 2) { display: none; }
 }
 .shelf::before, .shelf::after { content: ''; pointer-events: none; position: absolute; z-index: -1; }
 .shelf::before {
@@ -183,10 +175,9 @@
     .imprintName { display: inline; }
     .imprintShort { display: none; }
 }
-.pages { scroll-margin-block-start: 5.2rem; }
 .spread {
     display: grid; gap: clamp(.8rem, 4vw, 3rem);
-    padding: var(--pad); margin-block-start: clamp(.65rem, 1.8vw, 1.35rem);
+    padding: var(--pad);
     background: var(--paper); color: var(--paper-ink);
     border: 1px solid var(--crease); border-inline: 5px double var(--crease);
     overflow-wrap: anywhere;

@@ -1,11 +1,12 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
-import { ProjectDeck, type ContactPhoto, type DeckProject } from './ProjectDeck';
+import { ProjectDeck, type DeckProject } from './ProjectDeck';
 import styles from './HomeStory.module.css';
+import { JournalPostcard, type JournalPhoto } from './JournalPostcard';
+import rail from './JournalShelf.module.css';
 
 type Chapter = { id: string; mark: string };
 const number = (index: number) => String(index + 1).padStart(2, '0');
@@ -14,29 +15,27 @@ const copy = {
     bg: {
         reel: 'От студиото', work: 'Проекти', photo: 'Фотография', journal: 'Дневник',
         workTitle: 'От идея до екран.', photoTitle: 'Фотография', photoSeries: 'Кадри от фотоархива',
-        archive: 'Фотоархив', frames: 'Избери кадър',
+        archive: 'Фотоархив',
     },
     en: {
         reel: 'From the studio', work: 'Projects', photo: 'Photography', journal: 'Journal',
         workTitle: 'From idea to screen.', photoTitle: 'Photography', photoSeries: 'Frames from the archive',
-        archive: 'Photography archive', frames: 'Choose a frame',
+        archive: 'Photography archive',
     },
 };
 
 export function HomeStory({ projects, photos, showJournal, locale, photographyHref }: {
     projects: DeckProject[];
-    photos: ContactPhoto[];
+    photos: JournalPhoto[];
     showJournal: boolean;
     locale: string;
     photographyHref: string;
 }) {
     const t = locale === 'bg' ? copy.bg : copy.en;
     const [active, setActive] = useState('');
-    const [frame, setFrame] = useState(0);
     const project = projects[0];
-    const photo = photos[frame] ?? photos[0];
     const hasWork = Boolean(project);
-    const hasPhoto = Boolean(photo);
+    const hasPhoto = photos.length > 0;
     const chapters: Chapter[] = [
         ...(hasWork ? [{ id: 'home-projects', mark: t.work }] : []),
         ...(hasPhoto ? [{ id: 'home-photography', mark: t.photo }] : []),
@@ -79,27 +78,18 @@ export function HomeStory({ projects, photos, showJournal, locale, photographyHr
             <ProjectDeck projects={projects} locale={locale} />
         </section>}
 
-        {photo && <section tabIndex={-1} id="home-photography" aria-labelledby="home-photography-title" data-story-scene="photo" data-current={current === 'home-photography'} className={styles.photo}>
+        {hasPhoto && <section tabIndex={-1} id="home-photography" aria-labelledby="home-photography-title" data-story-scene="photo" data-current={current === 'home-photography'} className={styles.photo}>
             <div className={styles.photoCopy}>
                 {mark('home-photography', t.photoSeries)}
                 <h2 id="home-photography-title">{t.photoTitle}</h2>
                 <div className={styles.routes}><Link href={photographyHref}>{t.archive}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>
             </div>
-            <figure className={styles.photoFrame}>
-                <Link className={styles.photoImage} href={photo.href}>
-                    <Image key={photo.id} src={photo.src} alt={photo.alt} width={1200} height={900} unoptimized loading="lazy" />
-                </Link>
-                <figcaption aria-live="polite">
-                    <span>{photo.title}</span><span>{number(frame)} / {String(photos.length).padStart(2, '0')}</span>
-                </figcaption>
-            </figure>
-            {photos.length > 1 && <div role="group" aria-label={t.frames} className={styles.thumbs}>
-                {photos.map((item, index) => <button key={item.id} type="button" onClick={() => setFrame(index)}
-                    aria-label={item.title} aria-pressed={photo.id === item.id}>
-                    <Image src={item.src} alt="" width={148} height={92} unoptimized loading="lazy" />
-                    <span aria-hidden="true">{number(index)}</span>
-                </button>)}
-            </div>}
+            <div className={styles.photoCards}>
+                <div data-photo-track className={rail.bookTrack + ' ' + styles.photoTrack}
+                    role="group" aria-label={t.photo} tabIndex={photos.length > 1 ? 0 : undefined}>
+                    {photos.map(item => <JournalPostcard key={item.href} photo={item} locale={locale} />)}
+                </div>
+            </div>
         </section>}
     </div>;
 }
