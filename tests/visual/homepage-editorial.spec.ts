@@ -105,3 +105,14 @@ test('the studio index stays below the opening slide', async ({ page }) => {
     await expect(directory.locator('[data-practice-stage] + ul [data-route]')).toHaveCount(4);
     await expect(hero.locator('a[href="/wiki"]')).toHaveCount(0);
 });
+
+test('the workshop rover wakes on request without moving in reduced-motion mode', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
+    await page.goto('/', { waitUntil: 'load' });
+    const stage = page.locator('[data-practice-stage]');
+    await expect(stage).toHaveAttribute('data-awake', 'false');
+    await stage.getByRole('button', { name: /Wake NL/ }).press('Enter');
+    await expect(stage).toHaveAttribute('data-awake', 'true');
+    await expect(stage.locator('[data-robot-arm]')).toHaveCSS('animation-name', 'none');
+});

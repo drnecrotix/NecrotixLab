@@ -57,10 +57,20 @@
     z-index: -1; inset: 20% 5% 7%;
     background: radial-gradient(ellipse at 50% 63%, var(--stage-ghost), transparent 68%);
 }
-.robotSvg { width: min(100%, 34rem); height: auto; overflow: visible; display: block; }
+.robotControl {
+    display: block;
+    width: min(100%, 34rem);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.robotControl:focus-visible { outline: 2px solid var(--indicator); outline-offset: -2px; }
+.robotSvg { width: 100%; height: auto; overflow: visible; display: block; }
 .sprite { transform-origin: 50% 78%; transform-box: view-box; }
 .robotHead { transform-origin: 50% 46%; transform-box: view-box; }
-.eyes { fill: var(--visor); stroke: var(--visor); filter: drop-shadow(0 0 3px var(--visor)); }
+.robotArm { transform-origin: 152px 170px; transform-box: view-box; }
+.eyes { transform-origin: center; transform-box: fill-box; fill: var(--visor); stroke: var(--visor); filter: drop-shadow(0 0 3px var(--visor)); }
 .telemetry { stroke: var(--visor); opacity: .8; }
 .fx { opacity: .45; }
 .unit {
@@ -147,4 +157,48 @@
     .route:is(:hover, :focus-visible) { transform: translateY(-2px); }
     .arrow { transition: transform 180ms ease; }
     .route:is(:hover, :focus-visible) .arrow { transform: translate(.15rem, -.15rem); }
+}
+
+.stage[data-awake=true] .telemetry { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .stage[data-awake=true] .sprite { animation: rover-shift 3.2s ease-out both; }
+    .stage[data-awake=true] .robotHead { animation: rover-look 3.2s cubic-bezier(.39,.07,.29,1) both; }
+    .stage[data-awake=true] .robotArm { animation: rover-wave 3.2s cubic-bezier(.42,0,.26,1) both; }
+    .stage[data-awake=true] .eyes { animation: rover-optics 3.2s ease-in-out both; }
+    .stage[data-awake=true] .fx { animation: rover-signal 3.2s ease-out both; }
+}
+@keyframes rover-shift {
+    0%, 100% { transform: none; }
+    15% { transform: translateY(3px) rotate(1deg); }
+    31% { transform: translateY(-2px) rotate(-1.3deg); }
+    54% { transform: rotate(-1deg); }
+    85% { transform: translateY(1px) rotate(.55deg); }
+}
+@keyframes rover-look {
+    0%, 100% { transform: none; }
+    13% { transform: translateY(3px) rotate(3deg); }
+    34% { transform: translateY(-2px) rotate(-9deg); }
+    54% { transform: rotate(-4deg); }
+    80% { transform: translateY(2px) rotate(3deg); }
+}
+@keyframes rover-wave {
+    0%, 23%, 100% { transform: none; }
+    43% { transform: rotate(52deg); }
+    52% { transform: rotate(35deg); }
+    62% { transform: rotate(55deg); }
+    72% { transform: rotate(42deg); }
+    93% { transform: rotate(-3deg); }
+}
+@keyframes rover-optics {
+    0%, 100% { transform: scaleY(1); opacity: 1; }
+    10% { transform: scaleY(.18); opacity: .43; }
+    19%, 63% { transform: scaleY(1); opacity: 1; }
+    68% { transform: scaleY(.17); opacity: .82; }
+    73% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes rover-signal {
+    0%, 100% { opacity: .45; }
+    23%, 48% { opacity: .9; }
+    75% { opacity: .64; }
 }

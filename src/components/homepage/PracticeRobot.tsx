@@ -1,8 +1,52 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './PracticeMap.module.css';
 
+const wakeDuration = 3260;
+
+export function PracticeRobotStage({ unit, wakeLabel }: { unit: string; wakeLabel: string }) {
+    const stage = useRef<HTMLDivElement>(null);
+    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const [awake, setAwake] = useState(false);
+
+    const wake = useCallback(() => {
+        if (timer.current !== null) return;
+        setAwake(true);
+        timer.current = setTimeout(() => {
+            timer.current = null;
+            setAwake(false);
+        }, wakeDuration);
+    }, []);
+
+    useEffect(() => {
+        const element = stage.current;
+        if (!element || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry?.isIntersecting || entry.intersectionRatio < .45) return;
+            observer.disconnect();
+            wake();
+        }, { threshold: .45 });
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [wake]);
+
+    useEffect(() => () => {
+        if (timer.current !== null) clearTimeout(timer.current);
+        timer.current = null;
+    }, []);
+
+    return <div ref={stage} className={styles.stage} data-practice-stage data-awake={awake}>
+        <button type="button" className={styles.robotControl} data-wake-robot aria-label={wakeLabel} onClick={wake}>
+            <PracticeRobot />
+        </button>
+        <span className={styles.unit}>NL<span>–</span>04 <small>{unit}</small></span>
+    </div>;
+}
+
 /** Layered vector sprite: deck, shadow and hard-surface robot render independently. */
-export function PracticeRobot() {
-    return <svg className={styles.robotSvg} data-practice-robot viewBox="0 0 416 326" fill="none" focusable="false">
+function PracticeRobot() {
+    return <svg className={styles.robotSvg} data-practice-robot aria-hidden="true" viewBox="0 0 416 326" fill="none" focusable="false">
         <defs>
             <linearGradient id="nl-chassis" x1="140" y1="81" x2="263" y2="242" gradientUnits="userSpaceOnUse">
                 <stop stopColor="#f4e3ba" /><stop offset=".52" stopColor="#b6a281" /><stop offset="1" stopColor="#6d665c" />
@@ -55,11 +99,13 @@ export function PracticeRobot() {
             <path d="m185 183 31 10v10l-31-8z" fill="#18303c" />
             <path className={styles.telemetry} d="m186 193 8 2 3-4 5 8 4-4 9 3" strokeWidth="1.6" />
             <path d="M244 183v23m5-27v21m6-25v20m-78 13 27 8" stroke="#645b54" />
-            <path d="m160 159-17 2-23 23 1 28 20 17 20-8 6-37z" fill="url(#nl-facet)" />
-            <path d="m121 184 21-23 18-2 5 17-30 16z" fill="#d0ae7c" />
-            <path d="m120 184 16 8v17l24 12-19 8-20-17z" fill="url(#nl-chassis)" />
-            <path d="m130 198 7 3v9m12 6 5 3" stroke="#53483d" />
-            <circle cx="153" cy="170" r="3" fill="#52515b" />
+            <g className={styles.robotArm} data-robot-arm>
+                <path d="m160 159-17 2-23 23 1 28 20 17 20-8 6-37z" fill="url(#nl-facet)" />
+                <path d="m121 184 21-23 18-2 5 17-30 16z" fill="#d0ae7c" />
+                <path d="m120 184 16 8v17l24 12-19 8-20-17z" fill="url(#nl-chassis)" />
+                <path d="m130 198 7 3v9m12 6 5 3" stroke="#53483d" />
+                <circle cx="153" cy="170" r="3" fill="#52515b" />
+            </g>
             <path d="M189 140v18l22 10 17-7v-18" fill="#424957" />
             <path d="m195 145 14 6 14-4m-27 6 13 6 13-4" stroke="#9e8e75" />
             {/* Head: distinct planes, deep optical visor, antenna and right connector. */}
