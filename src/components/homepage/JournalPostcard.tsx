@@ -14,6 +14,7 @@ const copy = {
 
 export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale: string }) {
     const [back, setBack] = useState(false);
+    const [turned, setTurned] = useState(false);
     const backId = useId();
     const front = useRef<HTMLButtonElement>(null);
     const returnButton = useRef<HTMLButtonElement>(null);
@@ -27,15 +28,16 @@ export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale
     const flip = (showBack: boolean, keepKeyboardFocus: boolean) => {
         moved.current = keepKeyboardFocus;
         setBack(showBack);
+        setTurned(true);
     };
 
-    return <article className={styles.card} data-journal-postcard data-flipped={back}>
+    return <article className={styles.card} data-journal-postcard data-flipped={back} data-turned={turned}>
         <div className={styles.inner}>
             <button type="button" ref={front} className={styles.front} inert={back}
                 aria-label={t.flip + ': ' + photo.title} aria-controls={backId} aria-expanded={back} onClick={event => flip(true, event.detail === 0)}>
-                <span className={styles.print}>
+                <span className={styles.print}><span className={styles.mount}>
                     <Image src={photo.src} alt="" width={560} height={420} unoptimized loading="lazy" />
-                </span>
+                </span></span>
                 <span className={styles.caption}>{photo.title}</span>
             </button>
             <div className={styles.back} id={backId} inert={!back} onKeyDown={event => {

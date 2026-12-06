@@ -1,17 +1,19 @@
 .card {
-    --stock: #f5efe4;
+    --stock: #f7f0e2;
     --ink: #362d28;
     --rule: #a49480;
     flex: 0 1 var(--max-cover, 16.3rem);
     min-width: 0;
     width: 100%;
-    perspective: 850px;
+    perspective: 700px;
+    position: relative;
 }
+.card[data-flipped=true] { z-index: 1; }
 .inner {
     display: grid;
     min-width: 0;
     transform-style: preserve-3d;
-    transform-origin: center;
+    transform-origin: 50% 54%;
 }
 .front, .back {
     grid-area: 1 / 1;
@@ -21,7 +23,7 @@
     background-color: var(--stock);
     border: 1px solid #b5a58f;
     box-shadow: .14rem .18rem .3rem var(--journal-card-shadow, #0004);
-    padding: clamp(.37rem, 1.15vw, .77rem);
+    padding: clamp(.36rem, 1.1vw, .75rem);
     backface-visibility: hidden;
     overflow-wrap: anywhere;
 }
@@ -32,15 +34,24 @@
     gap: clamp(.38rem, .9vw, .64rem);
 }
 .print {
-    position: relative; display: block; min-width: 0;
-    min-height: clamp(5.45rem, 10.5vw, 11rem);
-    background: #282623;
-    box-shadow: inset 0 0 0 1px #1a1917;
+    position: relative;
+    min-width: 0;
+    min-height: clamp(5.4rem, 10.5vw, 11rem);
+    background: #e7ded0;
+    box-shadow: inset 0 0 0 1px #cabca544;
     border: 1px solid #fff9ee;
 }
+.mount {
+    position: absolute; inset: .13rem;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 0; min-width: 0; overflow: hidden;
+}
 .print img {
-    display: block; position: absolute; width: 100%; height: 100%; inset: 0;
+    display: block;
+    width: 100%; height: 100%; min-width: 0; min-height: 0;
     object-fit: contain;
+    outline: 1px solid #f9f4e8;
+    box-shadow: 0 .11rem .25rem #211a172f;
 }
 .front:hover .print { border-color: #9c7d68; }
 .caption {
@@ -51,10 +62,11 @@
 }
 .back {
     grid-template-rows: auto 1fr auto;
-    gap: .33rem;
-    visibility: hidden;
+    gap: .34rem;
     transform: rotateY(180deg);
-    background-image: repeating-linear-gradient(0deg, transparent 0 23px, #ac9c8122 23px 24px);
+    background-image:
+        linear-gradient(90deg, transparent .23rem, #ad75682c .23rem calc(.23rem + 1px), transparent calc(.23rem + 1px)),
+        repeating-linear-gradient(0deg, transparent 0 23px, #ac9c8122 23px 24px);
 }
 .head {
     border-block-end: 1px solid var(--rule);
@@ -67,7 +79,7 @@
     border-block-start: 1px solid var(--rule);
 }
 .postscript :is(a,button) {
-    display: inline-flex; align-items: center; gap: .2rem; min-height: 44px;
+    display: inline-flex; align-items: center; min-height: 44px;
     color: inherit; text-decoration: underline; text-underline-offset: .16em;
     font-weight: 690; font-size: .73rem;
 }
@@ -75,13 +87,26 @@
 .back blockquote { margin: 0; align-self: center; font: 400 clamp(.79rem, 1.5vw, .99rem)/1.38 Georgia, serif; }
 .front:focus-visible, .postscript :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .card[data-flipped=true] .inner { transform: rotateY(180deg); }
-.card[data-flipped=true] .front { visibility: hidden; }
-.card[data-flipped=true] .back { visibility: visible; }
+
+@keyframes lift-and-turn {
+    0% { transform: rotateY(0); }
+    23% { transform: translate3d(0, -.54rem, 12px) rotateZ(-2.2deg) rotateY(14deg); }
+    51% { transform: translate3d(0, -.79rem, 25px) rotateZ(-1.5deg) rotateY(90deg); }
+    78% { transform: translate3d(0, -.38rem, 10px) rotateZ(.5deg) rotateY(168deg); }
+    100% { transform: rotateY(180deg); }
+}
+@keyframes turn-and-settle {
+    0% { transform: rotateY(180deg); }
+    22% { transform: translate3d(0, -.38rem, 10px) rotateZ(.5deg) rotateY(168deg); }
+    52% { transform: translate3d(0, -.72rem, 23px) rotateZ(-1.3deg) rotateY(90deg); }
+    77% { transform: translate3d(0, -.45rem, 10px) rotateZ(-1.8deg) rotateY(12deg); }
+    100% { transform: rotateY(0); }
+}
 @media (prefers-reduced-motion: no-preference) {
-    .inner { transition: transform 390ms cubic-bezier(.36,.6,.28,1); }
-    .front, .back { transition: visibility 0s 195ms; }
-    .card[data-flipped=true] .back, .card[data-flipped=false] .front { transition-delay: 0s; }
+    .card[data-flipped=true] .inner { animation: lift-and-turn 680ms ease-in-out both; }
+    .card[data-turned=true][data-flipped=false] .inner { animation: turn-and-settle 610ms ease-in-out both; }
 }
 @media (prefers-reduced-motion: reduce) {
     .card[data-flipped=true] .inner, .back { transform: none; }
+    .card[data-flipped=true] .front, .card[data-flipped=false] .back { visibility: hidden; }
 }
