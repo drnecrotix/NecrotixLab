@@ -18,6 +18,7 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
         await page.goto('/', { waitUntil: 'domcontentloaded' });
 
         const content = page.locator('#home-content');
+        await expect(content.locator(':scope > section').first()).toHaveAttribute('aria-labelledby', 'home-lab-title');
         await expect(content.getByText('From the studio', { exact: true })).toHaveCount(0);
         await expect(content.locator('a[href="#home-projects"], a[href="#home-journal"]')).toHaveCount(0);
         await expect(content.locator('#home-projects').getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();

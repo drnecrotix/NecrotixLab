@@ -177,7 +177,7 @@ export default function HomeClient({
         : hasPhotography ? t.photography : '';
     const hasLab = content.showServicesAndLab || content.showEngineering;
     const sections = [
-        works.length > 0 && 'projects', collectionTitle && 'journal', hasLab && 'lab',
+        hasLab && 'lab', works.length > 0 && 'projects', collectionTitle && 'journal',
     ].filter(Boolean);
     const hasBelowHero = sections.length > 0;
     const directory = [
@@ -197,6 +197,12 @@ export default function HomeClient({
                 canShowWorkspace={access.projects}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
+                {hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
+                    <SectionHeading id="home-lab-title" tone="practice" title={t.technology} />
+                    <PracticeMap entries={directory} locale={locale} />
+                    <GoogleReviews links={content.googleReviews} locale={locale} />
+                </section>}
+
                 <HomeStory projects={works} locale={locale} />
 
                 {collectionTitle && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
@@ -220,12 +226,6 @@ export default function HomeClient({
                             {access.wiki && <TextLink href="/wiki">{t.wiki}</TextLink>}
                         </div>
                     </div>
-                </section>}
-
-                {hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
-                    <SectionHeading id="home-lab-title" tone="practice" title={t.technology} />
-                    <PracticeMap entries={directory} locale={locale} />
-                    <GoogleReviews links={content.googleReviews} locale={locale} />
                 </section>}
             </div>
         </main>
