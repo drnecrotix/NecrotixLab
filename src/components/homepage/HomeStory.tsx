@@ -1,61 +1,12 @@
-'use client';
-
-import { useState, type MouseEvent } from 'react';
 import { ProjectDeck, type DeckProject } from './ProjectDeck';
 import { StudioHeading } from './StudioHeading';
 import styles from './HomeStory.module.css';
 
-type Chapter = { id: string; mark: string };
+export function HomeStory({ projects, locale }: { projects: DeckProject[]; locale: string }) {
+    if (!projects.length) return null;
 
-const copy = {
-    bg: { reel: 'От студиото', work: 'Проекти' },
-    en: { reel: 'From the studio', work: 'Projects' },
-};
-
-export function HomeStory({ projects, collectionLabel, locale }: {
-    projects: DeckProject[];
-    collectionLabel: string;
-    locale: string;
-}) {
-    const t = locale === 'bg' ? copy.bg : copy.en;
-    const [active, setActive] = useState('');
-    const project = projects[0];
-    const hasWork = Boolean(project);
-    const chapters: Chapter[] = [
-        ...(hasWork ? [{ id: 'home-projects', mark: t.work }] : []),
-        ...(collectionLabel ? [{ id: 'home-journal', mark: collectionLabel }] : []),
-    ];
-
-    const jump = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        const scene = document.getElementById(id);
-        if (!scene) return;
-        event.preventDefault();
-        if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`);
-        scene.focus({ preventScroll: true });
-        scene.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-        setActive(id);
-    };
-
-    if (!chapters.length) return null;
-    const current = chapters.some(ch => ch.id === active) ? active : chapters[0].id;
-
-    return <div data-home-story className={styles.story}>
-        <div className={styles.reel}>
-            <p>{t.reel}</p>
-            <ul>
-                {chapters.map(chapter => <li key={chapter.id}>
-                    <a href={`#${chapter.id}`} onClick={(event) => jump(event, chapter.id)} aria-current={current === chapter.id ? 'step' : undefined}>
-                        {chapter.mark}
-                    </a>
-                </li>)}
-            </ul>
-        </div>
-
-        {project && <section tabIndex={-1} id="home-projects" aria-labelledby="projects-title" data-story-scene="work" data-current={current === 'home-projects'} className={styles.work}>
-            <StudioHeading id="projects-title" title={t.work} tone="projects" />
-            <ProjectDeck projects={projects} locale={locale} />
-        </section>}
-
-    </div>;
+    return <section tabIndex={-1} id="home-projects" aria-labelledby="projects-title" className={styles.work}>
+        <StudioHeading id="projects-title" title={locale === 'bg' ? 'Проекти' : 'Projects'} tone="projects" />
+        <ProjectDeck projects={projects} locale={locale} />
+    </section>;
 }

@@ -11,10 +11,11 @@ import { HeroVisual } from '@/components/sections/HeroVisual';
 import { HomeStory } from '@/components/homepage/HomeStory';
 import { StudioHeading, type StudioHeadingTone } from '@/components/homepage/StudioHeading';
 import { PracticeMap } from '@/components/homepage/PracticeMap';
+import { GoogleReviews } from '@/components/homepage/GoogleReviews';
 import { JournalShelf } from '@/components/homepage/JournalShelf';
-import { JournalPostcard, type JournalPhoto } from '@/components/homepage/JournalPostcard';
+import type { JournalPhoto } from '@/components/homepage/JournalPostcard';
+import { PhotographyShelf } from '@/components/homepage/PhotographyShelf';
 import { plainTextFromHtml } from '@/lib/reading-time';
-import rail from '@/components/homepage/JournalShelf.module.css';
 
 type ProjectKind = 'client' | 'product';
 
@@ -196,7 +197,7 @@ export default function HomeClient({
                 canShowWorkspace={access.projects}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
-                <HomeStory projects={works} collectionLabel={collectionTitle} locale={locale} />
+                <HomeStory projects={works} locale={locale} />
 
                 {collectionTitle && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
                     <SectionHeading id="home-journal-title" tone="journal" title={collectionTitle} action={
@@ -206,14 +207,7 @@ export default function HomeClient({
                         </div>
                     } />
                     {hasJournal && <JournalShelf books={books} locale={locale} />}
-                    {hasPhotography && <div id="home-photography" tabIndex={-1} className={styles.postcardGroup}>
-                        <div className={rail.shelf}>
-                            <div data-photo-track className={rail.bookTrack + ' ' + styles.photoTrack}
-                                role="group" aria-label={t.photography} tabIndex={postcards.length > 1 ? 0 : undefined}>
-                                {postcards.map((item, index) => <JournalPostcard key={item.href} photo={item} locale={locale} index={index} />)}
-                            </div>
-                        </div>
-                    </div>}
+                    {hasPhotography && <PhotographyShelf photos={postcards} locale={locale} label={t.photography} />}
                 </section>}
 
                 {hasBio && !content.showHero && <section className={styles.section} aria-labelledby="home-about-title">
@@ -231,6 +225,7 @@ export default function HomeClient({
                 {hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
                     <SectionHeading id="home-lab-title" tone="practice" title={t.technology} />
                     <PracticeMap entries={directory} locale={locale} />
+                    <GoogleReviews links={content.googleReviews} locale={locale} />
                 </section>}
             </div>
         </main>

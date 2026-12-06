@@ -89,7 +89,6 @@
 
 .section {
     padding-block: clamp(1.9rem, 4.5vw, 4rem);
-    border-top: 1px solid var(--line);
     scroll-margin-top: 6rem;
 }
 
@@ -214,7 +213,6 @@
 .wrap .section {
     padding-block: clamp(2.6rem, 6vw, 6.2rem);
 }
-.wrap .section + .section { border-top-color: var(--line); }
 .sectionTitle { display: flex; flex-wrap: wrap; align-items: baseline; gap: .55rem 1rem; min-width: 0; }
 .wrap .sectionHeader { margin-block-end: clamp(1.05rem, 3.2vw, 2.45rem); gap: .2rem 1.15rem; }
 .wrap .section h2:not([data-studio-title]) { font-size: clamp(1.95rem, 5vw, 4.05rem); font-weight: 740; text-wrap: balance; }
@@ -297,4 +295,9 @@
 .postcardGroup .photoTrack { --visible: 4; z-index: 0; }
 @container (max-width: 48rem) { .postcardGroup .photoTrack { --visible: 3; } }
 @container (max-width: 37rem) { .postcardGroup .photoTrack { --visible: 2; } }
-@container (max-width: 17rem) { .postcardGroup .photoTrack { --visible: 1; } }
+@container (max-width: 36rem) {
+    .postcardGroup .photoTrack {
+        --visible: 1;
+        --rail-peek: 14%;
+    }
+}

@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import styles from './JournalShelf.module.css';
 import { HomeDialog } from './HomeDialog';
+import { shelfCopies, useShelfLoop } from './useShelfLoop';
 
 export type JournalBook = { title: string; href: string; label: string; excerpt: string; verse?: boolean };
 
@@ -29,6 +30,7 @@ function coverPatterns(books: JournalBook[]) {
 }
 
 export function JournalShelf({ books, locale }: { books: JournalBook[]; locale: string }) {
+    const loop = useShelfLoop(books.length);
     const [activeHref, setActiveHref] = useState('');
     const uid = useId();
     const t = locale === 'bg' ? copy.bg : copy.en;
@@ -45,13 +47,18 @@ export function JournalShelf({ books, locale }: { books: JournalBook[]; locale: 
     if (!books.length) return null;
     const patterns = coverPatterns(books);
     const bookShelf = <div className={styles.shelf} data-row="books">
-        <div className={styles.bookTrack} data-book-track role="group" aria-label={t.collection}
-            tabIndex={books.length > 1 ? 0 : undefined}>
-            {books.map((book, index) => {
+        <div ref={loop.ref} className={styles.bookTrack} data-book-track role="group" aria-label={t.collection}
+            tabIndex={books.length > 1 ? 0 : undefined} onKeyDown={loop.onKeyDown}>
+            {shelfCopies(books).map(({ item: book, index, band }) => {
                 const open = activeHref === book.href;
-                return <button type="button" className={styles.book} key={book.href}
+                return <button type="button" className={styles.book} key={book.href + ':' + band}
+                    data-shelf-copy={band !== 0 || undefined} aria-hidden={band !== 0 || undefined} tabIndex={band !== 0 ? -1 : undefined}
                     data-volume={index + 1} data-pattern={patterns[index]} title={book.title} aria-haspopup="dialog" aria-controls={uid}
                     onClick={event => {
+                        if (band !== 0) {
+                            loop.openOriginal(index);
+                            return;
+                        }
                         trigger.current = event.currentTarget;
                         setActiveHref(book.href);
                     }}>

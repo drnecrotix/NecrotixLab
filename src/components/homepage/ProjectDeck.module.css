@@ -14,16 +14,18 @@
     --rig-edge: #e0c799;
 }
 .track {
-    --frame-width: 94%;
+    --frame-width: 64%;
     --tilt-angle: -21deg;
-    --frame-shrink: .048;
+    --frame-shrink: .28;
+    --preview-shift: -14%;
     position: relative; display: flex; align-items: stretch; gap: var(--deck-gap);
     min-width: 0; max-width: 100%; margin-block: .25rem .4rem; padding-block: .65rem 1rem;
     overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
-    scrollbar-width: thin; scrollbar-color: var(--deck-accent) transparent;
+    scrollbar-width: none;
     direction: ltr;
 }
 .track::before, .track::after { content: ''; flex: 0 0 max(0px, calc((100% - var(--frame-width)) / 2 - var(--deck-gap))); }
+.track::-webkit-scrollbar { display: none; }
 .track[data-single=true] { --frame-width: 100%; overflow: hidden; }
 .track[data-single=true]::before, .track[data-single=true]::after { display: none; }
 .slide { flex: 0 0 var(--frame-width); min-width: 0; scroll-snap-align: center; perspective: 760px; }
@@ -33,7 +35,9 @@
     --rig-signal: #60d4b8;
     margin: 0;
     color: var(--work-ink);
-    transform: rotateY(calc(var(--tilt, 0) * var(--tilt-angle))) scale(calc(1 - max(var(--tilt, 0), -1 * var(--tilt, 0)) * var(--frame-shrink)));
+    transform: translateX(calc(var(--tilt, 0) * var(--preview-shift)))
+        rotateY(calc(var(--tilt, 0) * var(--tilt-angle)))
+        scale(calc(1 - max(var(--tilt, 0), -1 * var(--tilt, 0)) * var(--frame-shrink)));
     transform-origin: center;
 }
 .frame[data-rig-tone='1'] { --rig-face: #a8b5a3; --rig-ochre: #667666; --rig-signal: #e1b06d; }
@@ -68,6 +72,7 @@
     color: var(--work-ink);
     text-align: center;
 }
+.slide[data-current=false] .projectLabel { visibility: hidden; }
 .projectTitle {
     min-width: 0;
     font-size: clamp(1.02rem, 2.45vw, 1.65rem);
@@ -111,8 +116,11 @@
 .projectLink { display: block; color: inherit; text-decoration: none; }
 @media (hover: hover) { .projectLink:hover .frame { filter: brightness(1.05); } }
 .track:focus-visible, .projectLink:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (max-width: 35rem) {
+    .track:not([data-single=true]) { --frame-width: 78%; }
+}
 @media (min-width: 48rem) {
-    .track { --frame-width: 72%; --tilt-angle: -29deg; --frame-shrink: .085; }
+    .track { --frame-width: 58%; --tilt-angle: -29deg; --frame-shrink: .22; --preview-shift: -12%; }
     .track[data-single=true] { --frame-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .frame { transform: none; } }

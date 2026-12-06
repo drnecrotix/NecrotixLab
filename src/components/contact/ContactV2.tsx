@@ -5,10 +5,12 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, CheckCircle2, Github, Instagram, Linkedin, Loader2, Mail, MapPin, Send, Twitter } from 'lucide-react';
 import type { ContactSettings, SocialSettings } from '@/lib/site-settings';
+import { ContactMessengerBanners } from './ContactMessengerBanners';
 
 type Props = {
     contact: ContactSettings;
     socials: SocialSettings;
+    locale: string;
 };
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
@@ -61,7 +63,7 @@ const reasonOptions = [
     ['OTHER', 'Other'],
 ] as const;
 
-export function ContactV2({ contact, socials }: Props) {
+export function ContactV2({ contact, socials, locale }: Props) {
     const [form, setForm] = useState<FormState>(() => createInitialForm());
     const [status, setStatus] = useState<Status>('idle');
     const [error, setError] = useState('');
@@ -108,16 +110,18 @@ export function ContactV2({ contact, socials }: Props) {
 
     return (
         <main className="min-h-screen bg-background text-foreground px-6 pb-24 pt-32 md:px-12 md:pt-40">
-            <div className="mx-auto grid w-full max-w-7xl gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
-                <aside className="lg:sticky lg:top-36 lg:self-start">
+            <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-24">
+                <aside className="min-w-0 lg:sticky lg:top-36 lg:self-start">
                     <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Contact / 01</p>
-                    <h1 className="mt-5 text-5xl font-black tracking-[-0.05em] md:text-7xl">Start a<br />conversation.</h1>
+                    <h1 className="mt-5 text-[clamp(2.35rem,11vw,3rem)] font-black tracking-[-0.05em] md:text-7xl">Start a<br />conversation.</h1>
                     <p className="mt-7 max-w-md text-base leading-7 text-muted-foreground md:text-lg">Projects, collaborations, technical work or a thoughtful idea. Send the essentials and I will have enough context to reply properly.</p>
 
                     <div className="mt-12 space-y-5 border-t border-foreground/10 pt-8 text-sm">
                         {contact.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-3 text-muted-foreground transition-colors hover:text-foreground"><Mail className="size-4" />{contact.email}</a>}
                         {contact.location && <div className="flex items-center gap-3 text-muted-foreground"><MapPin className="size-4" />{contact.location}</div>}
                     </div>
+
+                    <ContactMessengerBanners contact={contact} locale={locale} />
 
                     {visibleSocials.length > 0 && (
                         <div className="mt-10 flex flex-wrap gap-3">
@@ -130,7 +134,7 @@ export function ContactV2({ contact, socials }: Props) {
                     )}
                 </aside>
 
-                <section className="relative">
+                <section className="relative min-w-0">
                     {status === 'success' ? (
                         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="flex min-h-[520px] flex-col justify-center border-y border-foreground/10 py-16">
                             <CheckCircle2 className="size-10" />

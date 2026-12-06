@@ -18,7 +18,9 @@ const clampZoom = (value: number) => Math.min(3, Math.max(1, value));
 type Point = { x: number; y: number };
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 
-export function JournalPostcard({ photo, locale, index }: { photo: JournalPhoto; locale: string; index: number }) {
+export function JournalPostcard({ photo, locale, index, onPreviewSelect }: {
+    photo: JournalPhoto; locale: string; index: number; onPreviewSelect?: () => void;
+}) {
     const [opened, setOpened] = useState(false);
     const [back, setBack] = useState(false);
     const [turned, setTurned] = useState(false);
@@ -100,15 +102,17 @@ export function JournalPostcard({ photo, locale, index }: { photo: JournalPhoto;
     };
     const transform = { '--zoom': zoom } as CSSProperties;
 
-    return <article className={styles.card} data-journal-postcard data-plate-ink={ink}>
+    return <article className={styles.card} data-journal-postcard data-plate-ink={ink}
+        data-shelf-copy={Boolean(onPreviewSelect) || undefined} aria-hidden={Boolean(onPreviewSelect) || undefined}>
         <button type="button" ref={trigger} className={styles.front} aria-label={t.open + ': ' + photo.title}
-            aria-haspopup="dialog" aria-controls={uid} onClick={() => setOpened(true)}>
+            aria-haspopup="dialog" aria-controls={onPreviewSelect ? undefined : uid} tabIndex={onPreviewSelect ? -1 : undefined}
+            onClick={onPreviewSelect || (() => setOpened(true))}>
             <span className={styles.print}><span className={styles.mount}>
                 <Image src={photo.cover} alt="" width={560} height={420} unoptimized loading="lazy" />
             </span></span>
             <span className={styles.caption}><span>{photo.title}</span><span className={styles.plate} aria-hidden="true">{plate}</span></span>
         </button>
-        <HomeDialog dialogRef={dialog} id={uid} labelId={uid + '-title'} onClose={close}>
+        {!onPreviewSelect && <HomeDialog dialogRef={dialog} id={uid} labelId={uid + '-title'} onClose={close}>
             {opened && <div className={styles.viewer} data-photo-viewer>
                 <header className={styles.viewerHeader}><h3 id={uid + '-title'}>{photo.title}</h3></header>
                 <span id={uid + '-hint'} className="sr-only">{t.hint}</span>
@@ -151,6 +155,6 @@ export function JournalPostcard({ photo, locale, index }: { photo: JournalPhoto;
                 </div>
                 <button className={styles.quietClose} type="button" onClick={() => dialog.current?.close()}>{t.close}</button>
             </div>}
-        </HomeDialog>
+        </HomeDialog>}
     </article>;
 }
