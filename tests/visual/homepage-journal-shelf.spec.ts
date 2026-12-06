@@ -36,6 +36,21 @@ test('Journal books reveal their own published excerpts and source links', async
 
         const track = shelf.locator('[data-book-track]');
         await expect(track.locator('button')).toHaveCount(5);
+        const size = await track.evaluate(node => {
+            const books = [...node.querySelectorAll('button')];
+            const edge = node.getBoundingClientRect().right;
+            return {
+                ratio: books[0].getBoundingClientRect().width / node.clientWidth,
+                wholeCovers: books.filter(book => book.getBoundingClientRect().right <= edge + 1).length,
+            };
+        });
+        if ((page.viewportSize()?.width ?? 0) <= 600) {
+            expect(size.ratio).toBeGreaterThan(.42);
+            expect(size.wholeCovers).toBe(2);
+            await expect(poetryBook.getByText(poem.title, { exact: true })).toHaveCSS('font-size', /^(1[6-9]|2[0-9])(?:\.\d+)?px$/);
+        } else {
+            expect(size.wholeCovers).toBe(4);
+        }
         const patterns = await track.locator('button').evaluateAll(books => books.map(book => book.getAttribute('data-pattern')));
         expect(new Set(patterns).size).toBe(5);
         await expect(shelf.getByRole('button', { name: 'Next books' })).toHaveCount(0);

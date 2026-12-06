@@ -56,7 +56,7 @@
 .bookTrack {
     --visible: 4;
     --book-gap: clamp(.52rem, 1.7vw, 1.7rem);
-    --book-width: calc((100% - (var(--visible) - 1) * var(--book-gap)) / var(--visible));
+    --book-width: calc((100% - (var(--visible) - 1) * var(--book-gap) - var(--rail-peek, 0px)) / var(--visible));
     position: relative; display: flex; justify-content: safe center; align-items: end;
     width: 100%; max-width: 60rem; min-width: 0;
     gap: var(--book-gap); padding-block: .2rem .25rem;
@@ -65,10 +65,6 @@
 }
 .bookTrack::-webkit-scrollbar { display: none; }
 .bookTrack:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-@container (max-width: 24rem) { .bookTrack { --visible: 3; } }
-@container (max-width: 19rem) {
-    .bookTrack { --visible: 2; }
-}
 .shelf::before, .shelf::after { content: ''; pointer-events: none; position: absolute; z-index: -1; }
 .shelf::before {
     height: calc(var(--plank) * .54); inset: auto .08rem calc(var(--plank) * .55);
@@ -179,6 +175,17 @@
 .imprintName { display: none; }
 .book:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; z-index: 1; }
 .book[aria-expanded=true] .cover { box-shadow: inset 0 1px 0 rgb(255 231 182 / .23), .22rem 0 .32rem var(--book-open); }
+/* Phone shelves prioritize two legible covers. A sliver of the next book
+   hints at swiping without adding controls. Scope to the books row. */
+@container (max-width: 36rem) {
+    [data-row="books"] > .bookTrack { --visible: 2; }
+    [data-row="books"] > .bookTrack:has(.book:nth-child(3)) {
+        --rail-peek: calc(var(--book-gap) + .75rem);
+    }
+    .bookTrack .book .cover { min-height: clamp(8.65rem, 39vw, 11rem); }
+    .bookTrack .book .title { font-size: clamp(1.02rem, 4.65vw, 1.35rem); }
+    .bookTrack .book .imprint, .bookTrack .book .cue { font-size: .64rem; }
+}
 @media (min-width: 52rem) {
     .imprintName { display: inline; }
     .imprintShort { display: none; }

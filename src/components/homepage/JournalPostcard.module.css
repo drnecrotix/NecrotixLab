@@ -263,3 +263,8 @@
     text-decoration-thickness: 1px;
 }
 .viewerFace:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+
+@container (max-width: 36rem) {
+    .front .caption { font-size: clamp(1.03rem, 4.6vw, 1.32rem); }
+}
