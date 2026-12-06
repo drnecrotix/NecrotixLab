@@ -25,28 +25,37 @@
 .catalog {
     display: grid;
     gap: clamp(1.05rem, 3vw, 2.65rem);
-    max-width: 53rem;
+    max-width: 72rem;
+    container-type: inline-size;
     margin-inline: auto;
     margin-block-end: 1.15rem;
     padding: .2rem .15rem 0;
 }
 .shelf {
-    --row-count: 3;
-    --max-cover: 12.35rem;
+    --max-cover: 13.4rem;
     --plank: clamp(.8rem, 1.65vw, 1.4rem);
     position: relative;
     isolation: isolate;
-    display: grid;
-    grid-template-columns: repeat(var(--row-count), minmax(0, var(--max-cover)));
+    display: flex;
     align-items: end;
     justify-content: center;
     gap: clamp(.45rem, 2.4vw, 2.05rem);
     padding: 0 clamp(.55rem, 4vw, 3.2rem) var(--plank);
     min-width: 0;
 }
-.shelf[data-row="albums"] { --row-count: 2; --max-cover: 14.2rem; }
-.shelf[data-count="2"] { --row-count: 2; }
-.shelf[data-count="1"] { --row-count: 1; }
+.shelf[data-row="albums"] { --max-cover: 16.3rem; }
+@container (max-width: 61rem) {
+    .shelf[data-row="books"] > :nth-child(n + 5), .shelf[data-row="albums"] > :nth-child(n + 4) { display: none; }
+}
+@container (max-width: 43rem) {
+    .shelf[data-row="books"] > :nth-child(n + 4), .shelf[data-row="albums"] > :nth-child(n + 3) { display: none; }
+}
+@container (max-width: 28rem) {
+    .shelf[data-row="books"] > :nth-child(n + 3) { display: none; }
+}
+@container (max-width: 18rem) {
+    .shelf[data-row="albums"] > :nth-child(n + 2) { display: none; }
+}
 .shelf::before, .shelf::after { content: ''; pointer-events: none; position: absolute; z-index: -1; }
 .shelf::before {
     height: calc(var(--plank) * .54); inset: auto .08rem calc(var(--plank) * .55);
@@ -72,7 +81,7 @@
     --paper-edge: clamp(.32rem, .83vw, .7rem);
     --book-height: clamp(11.6rem, 22.5vw, 16.7rem);
     position: relative; isolation: isolate; display: block; min-width: 0;
-    width: 100%; padding: 0 var(--paper-edge) .17rem 0; text-align: left; perspective: 700px;
+    flex: 0 1 var(--max-cover); width: 100%; padding: 0 var(--paper-edge) .17rem 0; text-align: left; perspective: 700px;
     color: var(--foil); background: var(--cloth-dark);
     border-radius: .26rem .14rem .14rem .26rem;
     box-shadow: .13rem .17rem .22rem rgb(0 0 0 / .55), .25rem .25rem .48rem rgb(0 0 0 / .27);
@@ -85,6 +94,8 @@
     --cloth: #675136; --cloth-dark: #332419; --foil: #f5dfb6;
     --book-height: clamp(11.2rem, 21.9vw, 16.3rem);
 }
+.book[data-volume="4"] { --cloth: #394d3d; --cloth-dark: #233227; --foil: #e4e6bc; --book-height: clamp(11rem, 21.6vw, 16.05rem); }
+.book[data-volume="5"] { --cloth: #463c55; --cloth-dark: #2a2334; --foil: #eee0be; --book-height: clamp(11.25rem, 22.1vw, 16.45rem); }
 .book[data-album=true] {
     --cloth: #343c4e; --cloth-dark: #161d2a; --foil: #ede6cd;
     --book-height: clamp(9.4rem, 18vw, 14.15rem);

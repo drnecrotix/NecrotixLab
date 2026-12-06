@@ -39,7 +39,7 @@ export function JournalShelf({ books, albums, locale }: { books: JournalBook[]; 
 
     if (!books.length) return null;
     const shelf = (items: JournalBook[], offset: number, label: string) => <div className={styles.shelf}
-        data-count={items.length} data-row={offset ? 'albums' : 'books'} role="group" aria-label={label}>
+        data-row={offset ? 'albums' : 'books'} role="group" aria-label={label}>
         {items.map((book, index) => {
             const open = activeHref === book.href;
             const Icon = open ? Minus : ArrowDown;
@@ -81,7 +81,10 @@ export function JournalShelf({ books, albums, locale }: { books: JournalBook[]; 
                         <p className={styles.folio}>{volume(active)} / {current.label}</p>
                         <button type="button" aria-label={t.close} onClick={() => {
                             setActiveHref('');
-                            trigger.current?.focus();
+                            const previous = trigger.current;
+                            const visible = previous?.getClientRects().length ? previous
+                                : Array.from(previous?.parentElement?.querySelectorAll('button') ?? []).find(button => button.getClientRects().length);
+                            visible?.focus();
                         }}><Minus size={16} aria-hidden="true" /></button>
                     </header>
                     <h3 id={uid + '-title'}>{current.title}</h3>

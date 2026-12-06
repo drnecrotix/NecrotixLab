@@ -159,12 +159,12 @@ export default function HomeClient({
     const journal = access.blog && content.showBlogPosts ? posts.filter(post => post.slug && post.title) : [];
     const poem = journal.find(isPoem);
     const journalSelection = poem ? [poem, ...journal.filter(post => post !== poem)] : journal;
-    const books = journalSelection.slice(0, 3).map(post => ({
+    const books = journalSelection.map(post => ({
         title: post.title, href: postHref(post), label: isPoem(post) ? t.poetry : post.category || post.typeLabel,
         excerpt: journalExcerpt(post), verse: isPoem(post),
     }));
     const albums: JournalBook[] = photos.filter(photo => photo.story.trim() && (imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl)))
-        .slice(0, 2).map(photo => ({
+        .slice(0, 4).map(photo => ({
             title: photo.title, href: galleryItemHref(photo.slug), label: t.photography, excerpt: shortExcerpt(photo.story, 390),
             photo: {
                 cover: imageUrl(photo.thumbnailUrl) || imageUrl(photo.mediaUrl),
