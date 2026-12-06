@@ -133,12 +133,8 @@ export default function HomeClient({
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
     const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
-    const shortcuts = [
-        content.showServicesAndLab && { href: '/services', label: t.services },
-        access.blog && content.showBlogPosts && { href: poetryHref, label: t.poetry },
-        access.gallery && content.showGallery && { href: photographyHref, label: t.photography },
-        access.wiki && { href: '/wiki', label: t.aboutSection },
-    ].filter(item => item !== false);
+    const hasBelowHero = works.length > 0 || contactPhotos.length > 0 || Boolean(poem)
+        || otherPosts.length > 0 || content.showServicesAndLab || content.showEngineering;
 
     return (
         <main className={styles.page} id="main-content">
@@ -146,12 +142,11 @@ export default function HomeClient({
                 content={content}
                 identity={identity}
                 locale={locale}
-                projectsHref={access.projects ? works.length ? '#home-projects' : '/projects' : undefined}
+                scrollHref={hasBelowHero ? '#home-content' : undefined}
                 canShowWorkspace={access.projects}
                 wikiHref={access.wiki ? '/wiki' : undefined}
-                shortcuts={shortcuts}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
-            <div className={styles.wrap}>
+            <div className={styles.wrap} id="home-content" tabIndex={-1}>
                 {works.length > 0 && <section className={styles.section} id="home-projects" aria-labelledby="projects-title">
                     <div className={styles.sectionHeader}>
                         <h2 id="projects-title">{locale === 'bg' ? t.work : content.homeProjectsTitle || t.work}</h2>
