@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const theme of ['light', 'dark']) {
-    test(`signature homepage keeps its shortcuts and expandable profile in ${theme}`, async ({ page }) => {
+    test(`signature homepage is a full-screen slide with the original profile in ${theme}`, async ({ page }) => {
         await page.addInitScript((value) => localStorage.setItem('portfolio-theme', value), theme);
         await page.goto('/', { waitUntil: 'domcontentloaded' });
 
@@ -9,17 +9,32 @@ for (const theme of ['light', 'dark']) {
         const hero = page.locator('#home-hero');
         await expect(hero.getByRole('heading', { level: 1 })).toHaveCount(1);
         await expect(hero.locator('[data-hero-line]')).toHaveCount(3);
-        await expect(hero.locator('a[href="/contact"]')).toBeInViewport();
-        await expect(hero.locator('a[href="/projects"], a[href="#home-projects"]').last()).toBeInViewport();
-        await expect(hero.locator('nav a[href^="/blog?category="]')).toBeVisible();
-        await expect(hero.locator('nav a[href="/gallery?kind=photography"]')).toBeVisible();
-        await expect(hero.locator('nav a[href="/wiki"]')).toBeVisible();
+        await expect(hero.locator('a[href="/contact"], a[href="#home-projects"], nav')).toHaveCount(0);
+        const scroll = hero.locator('[data-hero-scroll]');
+        await expect(scroll).toHaveAttribute('href', '#home-content');
+        await expect(scroll).toBeInViewport();
+        const slideBounds = await hero.boundingBox();
+        const cueBounds = await scroll.boundingBox();
+        const viewport = page.viewportSize();
+        if (!slideBounds || !cueBounds || !viewport) throw new Error('Hero or scroll cue is not visible');
+        expect(slideBounds.height).toBeGreaterThanOrEqual(viewport.height - 1);
+        expect(Math.abs(cueBounds.x + cueBounds.width / 2 - viewport.width / 2)).toBeLessThan(2);
+        expect(cueBounds.y + cueBounds.height / 2).toBeGreaterThan(viewport.height * .8);
+        await expect(page.locator('#home-content')).not.toBeInViewport();
+        await scroll.press('Enter');
+        await expect(page).toHaveURL(/#home-content$/);
+        await expect(page.locator('#home-content')).toBeInViewport();
+        await page.goto('/', { waitUntil: 'domcontentloaded' });
         await expect(page.getByText('Loading', { exact: true })).toHaveCount(0);
 
         if ((page.viewportSize()?.width || 0) < 1024) {
             const profile = hero.locator('[data-home-bio]');
             const panel = hero.locator('#hero-profile-drawer');
             await expect(panel).toBeHidden();
+            await expect(profile.locator('span')).toHaveCSS('writing-mode', 'vertical-rl');
+            const tabBounds = await profile.boundingBox();
+            expect(tabBounds?.x).toBeLessThan(1);
+            expect(tabBounds?.width).toBeGreaterThanOrEqual(44);
             await profile.tap();
             await expect(panel.locator('a[href="/wiki"]')).toBeVisible();
             await expect.poll(async () => panel.evaluate(element => {

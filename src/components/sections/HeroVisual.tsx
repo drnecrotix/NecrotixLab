@@ -4,7 +4,7 @@ import React, { type PointerEvent, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion, useMotionTemplate, useSpring } from "framer-motion";
 import Link from "next/link";
 import styles from "./HeroVisual.module.css";
-import { Github, Linkedin, Instagram, Bot, Zap, ExternalLink, MessageSquare, X } from 'lucide-react';
+import { Github, Linkedin, Instagram, Bot, Zap, ExternalLink, MessageSquare, X, ChevronDown } from 'lucide-react';
 import gsap from "gsap";
 import { ProfileCard } from "@/components/ui/profile-card";
 import { Spotlight } from "@/components/ui/spotlight-new";
@@ -16,19 +16,17 @@ export function HeroVisual({
   content = defaultHomepageContent,
   identity = defaultPublicIdentity,
   locale = "en",
-  projectsHref,
+  scrollHref,
   canShowWorkspace = true,
   wikiHref,
-  shortcuts = [],
 }: {
   isExiting?: boolean;
   content?: HomepageContent;
   identity?: PublicIdentity;
   locale?: string;
-  projectsHref?: string;
+  scrollHref?: string;
   canShowWorkspace?: boolean;
   wikiHref?: string;
-  shortcuts?: { href: string; label: string }[];
 }) {
   const reducedMotion = useReducedMotion();
   const lightX = useSpring(0, { stiffness: 170, damping: 27 });
@@ -61,9 +59,12 @@ export function HeroVisual({
   const drawerClose = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!drawerOpen) return;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onDesktop = () => { if (desktop.matches) drawer.current?.close(); };
+    desktop.addEventListener('change', onDesktop);
     const original = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = original; };
+    return () => { desktop.removeEventListener('change', onDesktop); document.body.style.overflow = original; };
   }, [drawerOpen]);
   const openDrawer = () => {
     const panel = drawer.current;
@@ -112,7 +113,7 @@ export function HeroVisual({
 
   return (
     <header id="home-hero" onPointerMove={event => lightAt(event)} onPointerDown={event => lightAt(event, true)}
-      onPointerLeave={event => { if (event.pointerType === 'mouse') lightAmount.set(0); }} className={`${styles.restoredHero} relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background text-foreground selection:bg-primary/20`}>
+      onPointerLeave={event => { if (event.pointerType === 'mouse') lightAmount.set(0); }} className={`${styles.restoredHero} relative flex w-full flex-col overflow-hidden bg-background text-foreground selection:bg-primary/20`}>
       <div className="absolute h-full w-full z-0 bg-[radial-gradient(circle,_#888_0.5px,_transparent_0.5px)] opacity-20 [background-size:24px_24px] dark:bg-[radial-gradient(circle,_#444_0.5px,_transparent_0.5px)]" />
 
       <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
@@ -125,7 +126,7 @@ export function HeroVisual({
       {!reducedMotion && <motion.div data-interactive-light aria-hidden="true" className={styles.interactiveLight}
         style={{ backgroundImage: lightBackground, opacity: lightAmount }} />}
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[105rem] flex-1 flex-col justify-center pb-8 pt-5 sm:pb-10 sm:pt-12 md:pb-16 md:pt-24">
+      <div className={`${styles.slideBody} relative z-10 mx-auto flex w-full max-w-[105rem] flex-1 flex-col justify-center`} data-has-profile={content.showCapabilities || undefined}>
         <h1 className="sr-only">{content.lineOne} {content.lineTwoPrefix} {content.lineTwoSuffix} {content.lineThreePrefix}</h1>
         <div className="relative flex w-full flex-col justify-center gap-3 px-5 sm:px-6 md:gap-4 md:items-center">
           <AnimatePresence>
@@ -148,7 +149,7 @@ export function HeroVisual({
                   <a href={identity.githubUrl} target="_blank" rel="noopener noreferrer" className="block" aria-label="GitHub"><Github size={32} /></a>
                 </div>
               )}
-              <motion.div data-hero-line initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} className="break-words px-0 text-[clamp(2.2rem,11.8vw,5.1rem)] font-black leading-[0.85] tracking-tighter will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
+              <motion.div data-hero-line initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} className="break-words px-0 text-[clamp(1.95rem,10.6vw,5.1rem)] font-black leading-[0.85] tracking-tighter will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
                 <span className="text-shiny">{content.lineOne}</span>
               </motion.div>
             </div>
@@ -168,7 +169,7 @@ export function HeroVisual({
                   <a href={identity.instagramUrl} target="_blank" rel="noopener noreferrer" className="block" aria-label="Instagram"><Instagram size={32} /></a>
                 </div>
               )}
-              <motion.div data-hero-line initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, delay: 0.1, ease: [0.16, 1, 0.3, 1] }} className="flex min-w-0 flex-wrap items-center px-0 text-[clamp(2.2rem,11.8vw,5.1rem)] font-black leading-[0.85] tracking-tighter will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
+              <motion.div data-hero-line initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, delay: 0.1, ease: [0.16, 1, 0.3, 1] }} className="flex min-w-0 flex-wrap items-center px-0 text-[clamp(1.95rem,10.6vw,5.1rem)] font-black leading-[0.85] tracking-tighter will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
                 <span className="text-shiny">{content.lineTwoPrefix}</span>
                 {workspace && <>
                   <a ref={zapRef} href={workspace} data-hero-workspace aria-label={content.workspaceTooltip} className="group relative mx-[0.05em] hidden min-h-11 min-w-11 items-center justify-center lg:inline-flex" onMouseEnter={(e) => setTooltip({ show: true, text: content.workspaceTooltip, icon: 'zap', x: e.clientX, y: e.clientY })} onMouseMove={(e) => setTooltip(prev => ({ ...prev, x: e.clientX, y: e.clientY }))} onMouseLeave={() => setTooltip(prev => ({ ...prev, show: false }))}>
@@ -184,7 +185,7 @@ export function HeroVisual({
           </div>
 
           <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:gap-8">
-            <motion.div data-hero-line initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }} className="flex min-w-0 flex-wrap items-center px-0 text-[clamp(2.2rem,11.8vw,5.1rem)] font-black leading-[0.85] tracking-tighter will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
+            <motion.div data-hero-line initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }} className="flex min-w-0 flex-wrap items-center px-0 text-[clamp(1.95rem,10.6vw,5.1rem)] font-black leading-[0.85] tracking-tighter will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
               <span className="text-shiny">{content.lineThreePrefix}</span>
               <button type="button" ref={botRef} data-hero-assistant aria-label={content.assistantTooltip} className="group relative mx-[0.05em] inline-flex min-h-11 min-w-11 items-center justify-center" onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
@@ -199,36 +200,34 @@ export function HeroVisual({
               {content.collaboration}
             </motion.p>
           </div>
-
-          <div className={styles.actions}>
-            <Link href="/contact">{bg ? "Изпрати запитване" : "Send an inquiry"}</Link>
-            {projectsHref && <Link href={projectsHref}>{bg ? "Виж проектите" : "View my work"}</Link>}
-          </div>
-          {shortcuts.length > 0 && <nav className={styles.shortcuts} aria-label={bg ? "Разгледай NecrotixLab" : "Explore NecrotixLab"}>
-            {shortcuts.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
-          </nav>}
-          {content.showCapabilities && <div className="relative z-20 lg:hidden">
-            <button type="button" ref={drawerTrigger} data-home-bio aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls="hero-profile-drawer"
-              className="flex min-h-11 cursor-pointer items-center text-xs font-bold tracking-widest" onClick={openDrawer}>{content.availabilityLabel}</button>
-            <dialog ref={drawer} id="hero-profile-drawer" className={styles.profileDrawer} aria-labelledby="hero-profile-title"
-              onClose={() => { setDrawerOpen(false); drawerTrigger.current?.focus(); }}
-              onClick={event => {
-                if (event.target !== event.currentTarget) return;
-                const bounds = event.currentTarget.getBoundingClientRect();
-                if (event.clientX > bounds.right || event.clientY > bounds.bottom || event.clientY < bounds.top) event.currentTarget.close();
-              }}>
-              <div className={styles.profileDrawerInner}>
-                <div className={styles.profileDrawerHeader}>
-                  <p id="hero-profile-title">{content.availabilityLabel}</p>
-                  <button type="button" ref={drawerClose} aria-label={bg ? "Затвори профила" : "Close profile"} onClick={() => drawer.current?.close()}><X size={20} aria-hidden="true" /></button>
-                </div>
-                {drawerOpen && profileCard(true)}
-                {wikiHref && <Link href={wikiHref} onClick={() => drawer.current?.close()} className="mt-4 inline-flex min-h-11 items-center underline">{bg ? "Пълен профил" : "Full profile"}</Link>}
-              </div>
-            </dialog>
-          </div>}
         </div>
       </div>
+
+      {scrollHref && <a href={scrollHref} className={styles.scrollCue} data-hero-scroll
+        aria-label={bg ? "Превърти до съдържанието" : "Scroll to content"}>
+        <ChevronDown aria-hidden="true" size={29} strokeWidth={1.6} />
+      </a>}
+
+      {content.showCapabilities && <div className="lg:hidden">
+        <button type="button" ref={drawerTrigger} data-home-bio aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls="hero-profile-drawer"
+          className={styles.profileTab} onClick={openDrawer}><span>{content.availabilityLabel}</span></button>
+        <dialog ref={drawer} id="hero-profile-drawer" className={styles.profileDrawer} aria-labelledby="hero-profile-title"
+          onClose={() => { setDrawerOpen(false); drawerTrigger.current?.focus(); }}
+          onClick={event => {
+            if (event.target !== event.currentTarget) return;
+            const bounds = event.currentTarget.getBoundingClientRect();
+            if (event.clientX > bounds.right || event.clientY > bounds.bottom || event.clientY < bounds.top) event.currentTarget.close();
+          }}>
+          <div className={styles.profileDrawerInner}>
+            <div className={styles.profileDrawerHeader}>
+              <p id="hero-profile-title">{content.availabilityLabel}</p>
+              <button type="button" ref={drawerClose} aria-label={bg ? "Затвори профила" : "Close profile"} onClick={() => drawer.current?.close()}><X size={20} aria-hidden="true" /></button>
+            </div>
+            {drawerOpen && profileCard(true)}
+            {wikiHref && <Link href={wikiHref} onClick={() => drawer.current?.close()} className="mt-4 inline-flex min-h-11 items-center underline">{bg ? "Пълен профил" : "Full profile"}</Link>}
+          </div>
+        </dialog>
+      </div>}
 
       {content.showCapabilities && <div className="group/container absolute left-0 top-1/2 z-50 hidden -translate-y-1/2 transform items-center lg:flex" onMouseLeave={(event) => {
         if (!event.currentTarget.contains(document.activeElement)) setShowProfile(false);

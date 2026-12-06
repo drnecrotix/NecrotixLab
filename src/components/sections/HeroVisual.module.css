@@ -1,32 +1,70 @@
 .restoredHero {
     --interactive-spotlight: rgb(0 104 167 / .15);
     isolation: isolate;
+    min-height: 100vh;
+    min-height: 100svh;
     padding-top: clamp(4.5rem, 7vw, 6.7rem);
 }
 
 :global(.dark) .restoredHero { --interactive-spotlight: rgb(159 207 245 / .23); }
 .interactiveLight { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 
-.actions, .shortcuts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .3rem .85rem;
-    align-items: center;
+.slideBody {
+    padding-block: clamp(1.25rem, 3vw, 2.5rem);
 }
 
-.actions a, .shortcuts a {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    font-size: .89rem;
-    font-weight: 650;
+.scrollCue {
+    position: relative;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    margin-block-end: calc(.6rem + max(var(--pwa-tabbar-offset, 0px), env(safe-area-inset-bottom, 0px)));
+    border-radius: 50%;
+    color: hsl(var(--foreground));
+    transition: background-color 180ms ease;
 }
+.scrollCue:hover { background: hsl(var(--foreground) / .09); }
+.scrollCue svg { animation: nudge-down 2.4s ease-in-out infinite; }
+@keyframes nudge-down { 0%, 62%, 100% { transform: translateY(0); } 80% { transform: translateY(.32rem); } }
 
-.actions a { border: 1px solid currentColor; padding-inline: .85rem; border-radius: .2rem; }
-.actions a:first-child { background: hsl(var(--foreground)); color: hsl(var(--background)); border-color: hsl(var(--foreground)); }
-.shortcuts a { text-decoration: underline; text-underline-offset: .2em; }
+.profileTab {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-height: 6rem;
+    max-height: 45%;
+    padding-block: .75rem;
+    border: 1px solid #e4e4e7;
+    border-left: 0;
+    border-radius: 0 1.25rem 1.25rem 0;
+    background: white;
+    color: #18181b;
+    box-shadow: .2rem .35rem 1.3rem #0003;
+    font-size: .625rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+}
+.profileTab span { writing-mode: vertical-rl; overflow-wrap: anywhere; max-height: 100%; }
+.profileTab:focus-visible, .scrollCue:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+
+@media (max-width: 1023px) {
+    .slideBody[data-has-profile] { padding-left: 1.85rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
+    :global(html):has(.restoredHero) { scroll-behavior: auto; }
+    .scrollCue { transition: none; }
+    .scrollCue svg { animation: none; }
     .restoredHero :global(.text-shiny) {
         animation: none;
         background-image: none;
