@@ -1,0 +1,36 @@
+.restoredHero {
+    --interactive-spotlight: rgb(0 104 167 / .15);
+    isolation: isolate;
+    padding-top: clamp(4.5rem, 7vw, 6.7rem);
+}
+
+:global(.dark) .restoredHero { --interactive-spotlight: rgb(159 207 245 / .23); }
+.interactiveLight { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+
+.actions, .shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem .85rem;
+    align-items: center;
+}
+
+.actions a, .shortcuts a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-size: .89rem;
+    font-weight: 650;
+}
+
+.actions a { border: 1px solid currentColor; padding-inline: .85rem; border-radius: .2rem; }
+.actions a:first-child { background: hsl(var(--foreground)); color: hsl(var(--background)); border-color: hsl(var(--foreground)); }
+.shortcuts a { text-decoration: underline; text-underline-offset: .2em; }
+
+@media (prefers-reduced-motion: reduce) {
+    .restoredHero :global(.text-shiny) {
+        animation: none;
+        background-image: none;
+        color: hsl(var(--foreground));
+        -webkit-text-fill-color: currentColor;
+    }
+}

@@ -1,5 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+'use client';
+
+import React, { type PointerEvent, useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion, useMotionTemplate, useSpring } from "framer-motion";
+import Link from "next/link";
+import styles from "./HeroVisual.module.css";
 import { Github, Linkedin, Instagram, Bot, Zap, ExternalLink, MessageSquare } from 'lucide-react';
 import gsap from "gsap";
 import { ProfileCard } from "@/components/ui/profile-card";
@@ -8,21 +12,57 @@ import { defaultHomepageContent, type HomepageContent } from '@/lib/homepage-con
 import { defaultPublicIdentity, type PublicIdentity } from '@/lib/public-identity';
 
 export function HeroVisual({
-  isExiting = false,
+  isExiting = true,
   content = defaultHomepageContent,
   identity = defaultPublicIdentity,
-  showMicroCta = false,
-  onProjectsCta,
-  onGalleryCta,
+  locale = "en",
+  projectsHref,
+  canShowWorkspace = true,
+  wikiHref,
+  shortcuts = [],
 }: {
   isExiting?: boolean;
   content?: HomepageContent;
   identity?: PublicIdentity;
-  showMicroCta?: boolean;
-  onProjectsCta?: () => void;
-  onGalleryCta?: () => void;
+  locale?: string;
+  projectsHref?: string;
+  canShowWorkspace?: boolean;
+  wikiHref?: string;
+  shortcuts?: { href: string; label: string }[];
 }) {
+  const reducedMotion = useReducedMotion();
+  const lightX = useSpring(0, { stiffness: 170, damping: 27 });
+  const lightY = useSpring(0, { stiffness: 170, damping: 27 });
+  const lightAmount = useSpring(0, { stiffness: 150, damping: 24 });
+  const lightBackground = useMotionTemplate`radial-gradient(ellipse 290px 220px at ${lightX}px ${lightY}px, var(--interactive-spotlight), transparent 100%)`;
+  const lightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (lightTimer.current) clearTimeout(lightTimer.current); }, []);
+  const lightAt = (event: PointerEvent<HTMLElement>, tap = false) => {
+    if (reducedMotion || (!tap && event.pointerType !== 'mouse')) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (tap && event.pointerType !== 'mouse') {
+      lightX.jump(x);
+      lightY.jump(y);
+      lightAmount.set(1);
+      if (lightTimer.current) clearTimeout(lightTimer.current);
+      lightTimer.current = setTimeout(() => lightAmount.set(0), 440);
+    } else {
+      lightX.set(x);
+      lightY.set(y);
+      lightAmount.set(1);
+    }
+  };
   const [showProfile, setShowProfile] = useState(false);
+  const bg = locale === "bg";
+  const workspace = canShowWorkspace && /^(?:\/(?![\/\\])|https:\/\/)/i.test(content.workspaceUrl) && !content.workspaceUrl.includes("\\") ? content.workspaceUrl : undefined;
+  const profileCard = () => <ProfileCard
+      name={identity.name} title={content.profileTitle} description={content.profileDescription}
+      imageUrl={content.profileImage || identity.avatar || '/dr-necrotix-mark.svg'}
+      githubUrl={identity.githubUrl || '#'} linkedinUrl={identity.linkedinUrl || '#'} instagramUrl={identity.instagramUrl || '#'}
+      className="!max-w-4xl origin-left md:scale-[0.8]"
+  />;
   const [tooltip, setTooltip] = useState<{ show: boolean; text: string; x: number; y: number; icon: 'zap' | 'bot' | null }>({ show: false, text: '', x: 0, y: 0, icon: null });
 
   const githubRef = useRef(null);
@@ -33,37 +73,43 @@ export function HeroVisual({
   const botRef = useRef(null);
 
   useEffect(() => {
-    if (!isExiting) return;
+    if (!isExiting || reducedMotion) return;
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(githubRef.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out", onComplete: () => {
+      if (githubRef.current) gsap.fromTo(githubRef.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out", onComplete: () => {
         gsap.to(githubRef.current, { y: -10, duration: 2, repeat: -1, yoyo: true, ease: "sine.inOut", force3D: true });
       }});
-      gsap.fromTo(linkedinRef.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, delay: 0.1, ease: "power3.out", onComplete: () => {
+      if (linkedinRef.current) gsap.fromTo(linkedinRef.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, delay: 0.1, ease: "power3.out", onComplete: () => {
         gsap.to(linkedinRef.current, { y: 10, duration: 2.5, repeat: -1, yoyo: true, ease: "sine.inOut", force3D: true });
       }});
-      gsap.fromTo(instagramRef.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, delay: 0.2, ease: "power3.out", onComplete: () => {
+      if (instagramRef.current) gsap.fromTo(instagramRef.current, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1, delay: 0.2, ease: "power3.out", onComplete: () => {
         gsap.to(instagramRef.current, { x: 10, duration: 3, repeat: -1, yoyo: true, ease: "sine.inOut", force3D: true });
       }});
-      gsap.to([zapRef.current, zapSmallRef.current], { scale: 1.2, duration: 0.6, repeat: -1, yoyo: true, ease: "power2.inOut", force3D: true });
-      gsap.to(botRef.current, { rotation: 8, y: -10, duration: 1.8, repeat: -1, yoyo: true, ease: "sine.inOut", force3D: true });
+      const zaps = [zapRef.current, zapSmallRef.current].filter(Boolean);
+      if (zaps.length) gsap.to(zaps, { scale: 1.2, duration: 0.6, repeat: -1, yoyo: true, ease: "power2.inOut", force3D: true });
+      if (botRef.current) gsap.to(botRef.current, { rotation: 8, y: -10, duration: 1.8, repeat: -1, yoyo: true, ease: "sine.inOut", force3D: true });
     });
 
     return () => ctx.revert();
-  }, [isExiting]);
+  }, [isExiting, reducedMotion]);
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background text-foreground selection:bg-primary/20 md:min-h-screen">
+    <header id="home-hero" onPointerMove={event => lightAt(event)} onPointerDown={event => lightAt(event, true)}
+      onPointerLeave={event => { if (event.pointerType === 'mouse') lightAmount.set(0); }} className={`${styles.restoredHero} relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background text-foreground selection:bg-primary/20`}>
       <div className="absolute h-full w-full z-0 bg-[radial-gradient(circle,_#888_0.5px,_transparent_0.5px)] opacity-20 [background-size:24px_24px] dark:bg-[radial-gradient(circle,_#444_0.5px,_transparent_0.5px)]" />
 
       <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
-        <Spotlight duration={10} xOffset={120} translateY={-300}
+        {!reducedMotion && <Spotlight duration={10} xOffset={120} translateY={-300}
           gradientFirst="radial-gradient(68.54% 68.72% at 55.02% 31.46%, hsla(0, 0%, 100%, .15) 0, hsla(0, 0%, 100%, .05) 50%, transparent 80%)"
           gradientSecond="radial-gradient(50% 50% at 50% 50%, hsla(0, 0%, 100%, .1) 0, hsla(0, 0%, 100%, .02) 80%, transparent 100%)"
-          gradientThird="radial-gradient(50% 50% at 50% 50%, hsla(0, 0%, 100%, .08) 0, hsla(0, 0%, 100%, 0) 80%, transparent 100%)" />
+          gradientThird="radial-gradient(50% 50% at 50% 50%, hsla(0, 0%, 100%, .08) 0, hsla(0, 0%, 100%, 0) 80%, transparent 100%)" />}
       </div>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-[105rem] flex-1 flex-col justify-center pb-8 pt-24 sm:pb-10 sm:pt-28 md:pb-20 md:pt-40">
+      {!reducedMotion && <motion.div data-interactive-light aria-hidden="true" className={styles.interactiveLight}
+        style={{ backgroundImage: lightBackground, opacity: lightAmount }} />}
+
+      <div className="relative z-10 mx-auto flex w-full max-w-[105rem] flex-1 flex-col justify-center pb-8 pt-5 sm:pb-10 sm:pt-12 md:pb-16 md:pt-24">
+        <h1 className="sr-only">{content.lineOne} {content.lineTwoPrefix} {content.lineTwoSuffix} {content.lineThreePrefix}</h1>
         <div className="relative flex w-full flex-col justify-center gap-3 px-5 sm:px-6 md:gap-4 md:items-center">
           <AnimatePresence>
             {tooltip.show && (
@@ -76,108 +122,97 @@ export function HeroVisual({
           </AnimatePresence>
 
           <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:gap-8">
-            <motion.p initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.2 }} className="max-w-[20rem] text-start text-[10px] font-medium uppercase leading-relaxed tracking-[0.2em] text-muted-foreground md:max-w-[220px] md:text-right md:text-xs">
+            <motion.p initial={reducedMotion ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.2 }} className="max-w-[20rem] text-start text-[10px] font-medium uppercase leading-relaxed tracking-[0.2em] text-muted-foreground md:max-w-[220px] md:text-right md:text-xs">
               {content.intro}
             </motion.p>
             <div className="relative min-w-0">
               {identity.githubUrl && (
-                <div ref={githubRef} className="absolute -top-3 right-0 z-20 text-primary/60 opacity-0 hover:text-primary md:-top-4 md:right-2">
+                <div ref={githubRef} className="absolute -top-3 right-0 z-20 text-primary/60 hover:text-primary md:-top-4 md:right-2">
                   <a href={identity.githubUrl} target="_blank" rel="noopener noreferrer" className="block" aria-label="GitHub"><Github size={32} /></a>
                 </div>
               )}
-              <motion.h1 initial={{ opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} className="whitespace-nowrap px-0 text-[clamp(2.7rem,13vw,5.1rem)] font-black leading-[0.85] tracking-tighter text-shiny will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
-                {content.lineOne}
-              </motion.h1>
+              <motion.div data-hero-line initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }} className="break-words px-0 text-[clamp(2.2rem,11.8vw,5.1rem)] font-black leading-[0.85] tracking-tighter will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
+                <span className="text-shiny">{content.lineOne}</span>
+              </motion.div>
             </div>
           </div>
 
           <div className="relative flex items-center gap-8">
             <div className="relative min-w-0">
               {identity.linkedinUrl && (
-                <div ref={linkedinRef} className="absolute -top-7 left-3 z-20 text-primary/60 opacity-0 hover:text-primary md:-top-8 md:left-4">
+                <div ref={linkedinRef} className="absolute -top-7 left-3 z-20 text-primary/60 hover:text-primary md:-top-8 md:left-4">
                   <a href={identity.linkedinUrl} target="_blank" rel="noopener noreferrer" className="block" aria-label="LinkedIn">
                     <Linkedin className="h-6 w-6 md:h-8 md:w-8" />
                   </a>
                 </div>
               )}
               {identity.instagramUrl && (
-                <div ref={instagramRef} className="absolute -bottom-9 right-3 z-20 text-primary/60 opacity-0 hover:text-primary md:-bottom-12 md:right-36">
+                <div ref={instagramRef} className="absolute -bottom-9 right-3 z-20 text-primary/60 hover:text-primary md:-bottom-12 md:right-36">
                   <a href={identity.instagramUrl} target="_blank" rel="noopener noreferrer" className="block" aria-label="Instagram"><Instagram size={32} /></a>
                 </div>
               )}
-              <motion.h1 initial={{ opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, delay: 0.1, ease: [0.16, 1, 0.3, 1] }} className="flex min-w-0 flex-wrap items-center px-0 text-[clamp(2.7rem,13vw,5.1rem)] font-black leading-[0.85] tracking-tighter text-shiny will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
-                <span>{content.lineTwoPrefix}</span>
-                <div ref={zapRef} className="group relative mx-[0.05em] hidden cursor-pointer lg:block" onClick={() => window.open(content.workspaceUrl, '_blank')} onMouseEnter={(e) => setTooltip({ show: true, text: content.workspaceTooltip, icon: 'zap', x: e.clientX, y: e.clientY })} onMouseMove={(e) => setTooltip(prev => ({ ...prev, x: e.clientX, y: e.clientY }))} onMouseLeave={() => setTooltip(prev => ({ ...prev, show: false }))}>
-                  <Zap className="h-[0.8em] w-[0.8em] text-sky-400 transition-colors group-hover:text-sky-300" strokeWidth={1.5} />
-                </div>
-                <div ref={zapSmallRef} className="group relative mx-[0.02em] block cursor-pointer lg:hidden" onClick={() => window.open(content.workspaceUrl, '_blank')} onMouseEnter={(e) => setTooltip({ show: true, text: content.workspaceTooltip, icon: 'zap', x: e.clientX, y: e.clientY })} onMouseMove={(e) => setTooltip(prev => ({ ...prev, x: e.clientX, y: e.clientY }))} onMouseLeave={() => setTooltip(prev => ({ ...prev, show: false }))}>
-                  <Zap className="h-[0.8em] w-[0.8em] text-sky-400 transition-colors group-hover:text-sky-300" strokeWidth={2} />
-                </div>
-                <span className="min-w-0">{content.lineTwoSuffix}</span>
-              </motion.h1>
+              <motion.div data-hero-line initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, delay: 0.1, ease: [0.16, 1, 0.3, 1] }} className="flex min-w-0 flex-wrap items-center px-0 text-[clamp(2.2rem,11.8vw,5.1rem)] font-black leading-[0.85] tracking-tighter will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
+                <span className="text-shiny">{content.lineTwoPrefix}</span>
+                {workspace && <>
+                  <a ref={zapRef} href={workspace} data-hero-workspace aria-label={content.workspaceTooltip} className="group relative mx-[0.05em] hidden min-h-11 min-w-11 items-center justify-center lg:inline-flex" onMouseEnter={(e) => setTooltip({ show: true, text: content.workspaceTooltip, icon: 'zap', x: e.clientX, y: e.clientY })} onMouseMove={(e) => setTooltip(prev => ({ ...prev, x: e.clientX, y: e.clientY }))} onMouseLeave={() => setTooltip(prev => ({ ...prev, show: false }))}>
+                    <Zap className="h-[0.8em] w-[0.8em] text-sky-400 transition-colors group-hover:text-sky-300" strokeWidth={1.5} />
+                  </a>
+                  <a ref={zapSmallRef} href={workspace} data-hero-workspace aria-label={content.workspaceTooltip} className="group relative mx-[0.02em] inline-flex min-h-11 min-w-11 items-center justify-center lg:hidden">
+                    <Zap className="h-[0.8em] w-[0.8em] text-sky-400 transition-colors group-hover:text-sky-300" strokeWidth={2} />
+                  </a>
+                </>}
+                <span className="min-w-0 text-shiny">{content.lineTwoSuffix}</span>
+              </motion.div>
             </div>
           </div>
 
           <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:gap-8">
-            <motion.h1 initial={{ opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }} className="flex min-w-0 flex-wrap items-center px-0 text-[clamp(2.7rem,13vw,5.1rem)] font-black leading-[0.85] tracking-tighter text-shiny will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
-              <span>{content.lineThreePrefix}</span>
-              <div ref={botRef} className="group relative mx-[0.05em] cursor-pointer" onClick={(e) => {
+            <motion.div data-hero-line initial={reducedMotion ? false : { opacity: 0, y: 30 }} animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }} transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }} className="flex min-w-0 flex-wrap items-center px-0 text-[clamp(2.2rem,11.8vw,5.1rem)] font-black leading-[0.85] tracking-tighter will-change-transform md:px-4 md:text-[clamp(3rem,11vw,13rem)]">
+              <span className="text-shiny">{content.lineThreePrefix}</span>
+              <button type="button" ref={botRef} data-hero-assistant aria-label={content.assistantTooltip} className="group relative mx-[0.05em] inline-flex min-h-11 min-w-11 items-center justify-center" onClick={(e) => {
                 const rect = e.currentTarget.getBoundingClientRect();
                 window.dispatchEvent(new CustomEvent('portfolio:toggle-chatbot', { detail: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } }));
               }} onMouseEnter={(e) => setTooltip({ show: true, text: content.assistantTooltip, icon: 'bot', x: e.clientX, y: e.clientY })} onMouseMove={(e) => setTooltip(prev => ({ ...prev, x: e.clientX, y: e.clientY }))} onMouseLeave={() => setTooltip(prev => ({ ...prev, show: false }))}>
                 <Bot className="h-[0.85em] w-[0.85em] fill-yellow-500/10 text-yellow-500 transition-colors group-hover:fill-yellow-400/20 group-hover:text-yellow-400" />
-              </div>
-              <span className="min-w-0">{content.lineThreeSuffix}</span>
-            </motion.h1>
+              </button>
+              <span className="min-w-0 text-shiny">{content.lineThreeSuffix}</span>
+            </motion.div>
 
-            <motion.p initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.4 }} className="max-w-[20rem] pt-2 text-[10px] font-medium uppercase leading-relaxed tracking-widest text-muted-foreground md:max-w-[200px] md:pt-8 md:text-xs">
+            <motion.p initial={reducedMotion ? false : { opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.4 }} className="max-w-[20rem] pt-2 text-[10px] font-medium uppercase leading-relaxed tracking-widest text-muted-foreground md:max-w-[200px] md:pt-8 md:text-xs">
               {content.collaboration}
             </motion.p>
           </div>
 
-          {showMicroCta ? (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={isExiting ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-              transition={{ duration: 0.65, delay: 0.55 }}
-              className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground md:mt-5 md:text-xs"
-              aria-label="Quick navigation"
-            >
-              <button type="button" onClick={onProjectsCta} className="border-b border-foreground/25 pb-1 transition hover:border-foreground hover:text-foreground">
-                View projects
-              </button>
-              <button type="button" onClick={onGalleryCta} className="border-b border-foreground/25 pb-1 transition hover:border-foreground hover:text-foreground">
-                Explore gallery
-              </button>
-            </motion.div>
-          ) : null}
+          <div className={styles.actions}>
+            <Link href="/contact">{bg ? "Изпрати запитване" : "Send an inquiry"}</Link>
+            {projectsHref && <Link href={projectsHref}>{bg ? "Виж проектите" : "View my work"}</Link>}
+          </div>
+          {shortcuts.length > 0 && <nav className={styles.shortcuts} aria-label={bg ? "Разгледай NecrotixLab" : "Explore NecrotixLab"}>
+            {shortcuts.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
+          </nav>}
+          {content.showCapabilities && <details data-home-bio className="relative z-20 lg:hidden">
+            <summary className="flex min-h-11 cursor-pointer items-center text-xs font-bold tracking-widest">{content.availabilityLabel}</summary>
+            {profileCard()}
+            {wikiHref && <Link href={wikiHref} className="inline-flex min-h-11 items-center underline">{bg ? "Пълен профил" : "Full profile"}</Link>}
+          </details>}
         </div>
-      </main>
-
-      <div className="group/container absolute left-0 top-1/2 z-50 hidden -translate-y-1/2 transform items-center md:flex" onMouseEnter={() => setShowProfile(true)} onMouseLeave={() => setShowProfile(false)}>
-        <div className="relative z-50">
-          <motion.div whileHover={{ x: 10 }} className="cursor-pointer rounded-r-3xl border-r border-y border-zinc-200 bg-white px-4 py-10 text-[10px] font-black uppercase tracking-[0.5em] text-black shadow-2xl">
-            <span className="rotate-0 [writing-mode:vertical-rl]">{content.availabilityLabel}</span>
-          </motion.div>
-        </div>
-
-        <AnimatePresence>
-          {showProfile && (
-            <motion.div initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -20, opacity: 0 }} transition={{ type: "spring", damping: 30, stiffness: 300 }} className="pointer-events-auto pl-4" style={{ width: 'max-content' }}>
-              <ProfileCard
-                name={identity.name}
-                title={content.profileTitle}
-                description={content.profileDescription}
-                imageUrl={content.profileImage || identity.avatar || '/dr-necrotix-mark.svg'}
-                githubUrl={identity.githubUrl || '#'}
-                linkedinUrl={identity.linkedinUrl || '#'}
-                instagramUrl={identity.instagramUrl || '#'}
-                className="!max-w-4xl origin-left scale-[0.8]"
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
-    </motion.div>
+
+      {content.showCapabilities && <div className="group/container absolute left-0 top-1/2 z-50 hidden -translate-y-1/2 transform items-center lg:flex" onMouseLeave={(event) => {
+        if (!event.currentTarget.contains(document.activeElement)) setShowProfile(false);
+      }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setShowProfile(false); }}
+        onKeyDown={(event) => { if (event.key === "Escape") { setShowProfile(false); event.currentTarget.querySelector('button')?.focus(); } }}>
+        <button type="button" data-desktop-profile aria-expanded={showProfile} onMouseEnter={() => setShowProfile(true)} onClick={(event) => setShowProfile(event.detail === 0 ? !showProfile : true)}
+          className="relative z-50 min-w-11 cursor-pointer rounded-r-3xl border-y border-r border-zinc-200 bg-white px-4 py-10 text-[10px] font-black uppercase tracking-[0.5em] text-black shadow-2xl">
+          <span className="[writing-mode:vertical-rl]">{content.availabilityLabel}</span>
+        </button>
+        <AnimatePresence>
+          {showProfile && <motion.div initial={reducedMotion ? false : { x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={reducedMotion ? undefined : { x: -20, opacity: 0 }} transition={{ type: "spring", damping: 30, stiffness: 300 }} className="pointer-events-auto pl-4" style={{ width: 'max-content' }}>
+            {profileCard()}
+            {wikiHref && <Link href={wikiHref} className="mx-5 inline-flex min-h-11 items-center rounded-md bg-background px-3 text-foreground underline">{bg ? "Пълен профил" : "Full profile"}</Link>}
+          </motion.div>}
+        </AnimatePresence>
+      </div>}
+    </header>
   );
 }

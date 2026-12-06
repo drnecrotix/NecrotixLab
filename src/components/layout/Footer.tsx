@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
@@ -10,22 +10,27 @@ import { Bot, Check, ChevronUp, Copy, Github, Instagram, Linkedin, X } from 'luc
 import { Spotlight } from '@/components/ui/spotlight-new';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import styles from './FooterMotion.module.css';
 import { defaultFooterSettings, type FooterLinkSetting, type FooterSettings } from '@/lib/footer-settings';
 
 function Marquee({ phrases }: { phrases: string[] }) {
     const values = phrases.length ? phrases : defaultFooterSettings.marquee;
     return (
         <div className="relative flex overflow-hidden border-y border-zinc-200 bg-zinc-50 py-2.5 backdrop-blur-sm dark:border-white/10 dark:bg-black sm:py-4">
-            <motion.div className="flex gap-8 whitespace-nowrap sm:gap-12" animate={{ x: [0, -1000] }} transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}>
-                {[...values, ...values, ...values].map((phrase, index) => (
-                    <div key={`${phrase}-${index}`} className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/80 sm:gap-4 sm:text-sm">
-                        <span>{phrase}</span>
-                        <span className="size-1.5 rounded-full bg-primary/50" />
+            <div className={styles.marqueeTrack} data-footer-marquee>
+                {[0, 1].map((copy) => (
+                    <div className={styles.marqueeGroup} key={copy} aria-hidden={copy === 1 || undefined}>
+                        {values.map((phrase, index) => (
+                            <span key={`${phrase}-${index}`} className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/80 sm:gap-4 sm:text-sm">
+                                <span>{phrase}</span>
+                                <span aria-hidden="true" className="size-1.5 rounded-full bg-primary/50" />
+                            </span>
+                        ))}
                     </div>
                 ))}
-            </motion.div>
-            <div className="absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent dark:from-black sm:w-20" />
-            <div className="absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent dark:from-black sm:w-20" />
+            </div>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-white to-transparent dark:from-black sm:w-20" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-white to-transparent dark:from-black sm:w-20" />
         </div>
     );
 }
@@ -42,7 +47,8 @@ function offsetLabel(timezone: string, date: Date) {
 }
 
 export function Footer() {
-    const { theme } = useTheme();
+    const { resolvedTheme } = useTheme();
+    const reducedMotion = useReducedMotion();
     const pathname = usePathname();
     const [settings, setSettings] = useState<FooterSettings>(defaultFooterSettings);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -60,9 +66,10 @@ export function Footer() {
     }, []);
 
     useEffect(() => {
+        if (reducedMotion) return;
         const interval = setInterval(() => setCopyrightIndex((value) => (value + 1) % 2), 2500);
         return () => clearInterval(interval);
-    }, []);
+    }, [reducedMotion]);
 
     useEffect(() => {
         const update = () => {
@@ -130,13 +137,14 @@ export function Footer() {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    role="dialog" aria-modal="true" aria-label="Footer menu"
                     className="fixed inset-0 z-[10000] flex min-h-0 flex-col overflow-y-auto bg-white dark:bg-black"
                 >
-                    <Spotlight
-                        gradientFirst={theme === 'dark' ? 'radial-gradient(68.54% 68.72% at 55.02% 31.46%, hsla(210, 100%, 85%, .08) 0, hsla(210, 100%, 55%, .02) 50%, hsla(210, 100%, 45%, 0) 80%)' : 'radial-gradient(68.54% 68.72% at 55.02% 31.46%, hsla(0, 0%, 20%, .03) 0, hsla(0, 0%, 15%, .01) 50%, hsla(0, 0%, 10%, 0) 80%)'}
-                        gradientSecond={theme === 'dark' ? 'radial-gradient(50% 50% at 50% 50%, hsla(210, 100%, 85%, .06) 0, hsla(210, 100%, 55%, .02) 80%, transparent 100%)' : 'radial-gradient(50% 50% at 50% 50%, hsla(0, 0%, 20%, .02) 0, hsla(0, 0%, 15%, .01) 80%, transparent 100%)'}
-                        gradientThird={theme === 'dark' ? 'radial-gradient(50% 50% at 50% 50%, hsla(210, 100%, 85%, .04) 0, hsla(210, 100%, 45%, .02) 80%, transparent 100%)' : 'radial-gradient(50% 50% at 50% 50%, hsla(0, 0%, 20%, .01) 0, hsla(0, 0%, 15%, .01) 80%, transparent 100%)'}
-                    />
+                    {!reducedMotion && <Spotlight
+                        gradientFirst={resolvedTheme === 'dark' ? 'radial-gradient(68.54% 68.72% at 55.02% 31.46%, hsla(210, 100%, 85%, .08) 0, hsla(210, 100%, 55%, .02) 50%, hsla(210, 100%, 45%, 0) 80%)' : 'radial-gradient(68.54% 68.72% at 55.02% 31.46%, hsla(0, 0%, 20%, .03) 0, hsla(0, 0%, 15%, .01) 50%, hsla(0, 0%, 10%, 0) 80%)'}
+                        gradientSecond={resolvedTheme === 'dark' ? 'radial-gradient(50% 50% at 50% 50%, hsla(210, 100%, 85%, .06) 0, hsla(210, 100%, 55%, .02) 80%, transparent 100%)' : 'radial-gradient(50% 50% at 50% 50%, hsla(0, 0%, 20%, .02) 0, hsla(0, 0%, 15%, .01) 80%, transparent 100%)'}
+                        gradientThird={resolvedTheme === 'dark' ? 'radial-gradient(50% 50% at 50% 50%, hsla(210, 100%, 85%, .04) 0, hsla(210, 100%, 45%, .02) 80%, transparent 100%)' : 'radial-gradient(50% 50% at 50% 50%, hsla(0, 0%, 20%, .01) 0, hsla(0, 0%, 15%, .01) 80%, transparent 100%)'}
+                    />}
                     <div className="shrink-0 pt-3 sm:pt-[5vh]"><Marquee phrases={settings.marquee} /></div>
                     <div className="relative z-10 mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-5 pb-8 pt-6 sm:px-8 sm:pt-8 lg:px-[8vw] lg:pb-0 lg:pt-[4vh]">
                         <div className="mb-6 flex justify-end lg:absolute lg:right-[6vw] lg:top-[3vh] lg:mb-0">
@@ -183,8 +191,11 @@ export function Footer() {
                             </FooterColumn>
                         </div>
 
-                        <div className="mt-auto hidden overflow-hidden pt-8 lg:block">
-                            <motion.h2 initial={{ opacity: 0, y: '100%' }} animate={isAboutExpanded ? { opacity: 0, y: '120%' } : { opacity: 1, y: '38%' }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }} className="select-none whitespace-nowrap text-center text-[18vw] font-black leading-none tracking-tighter text-zinc-900 dark:text-white">{settings.brandText}</motion.h2>
+                        <div className={styles.brandFrame}>
+                            <motion.h2 data-footer-brand initial={reducedMotion ? false : { opacity: 0, y: '100%' }}
+                                animate={isAboutExpanded ? { opacity: 0, y: '100%' } : { opacity: 1, y: 0 }}
+                                transition={{ duration: reducedMotion ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] }}
+                                className={`${styles.brandText} select-none text-center font-black leading-none tracking-tighter text-zinc-900 dark:text-white`}>{settings.brandText}</motion.h2>
                         </div>
                     </div>
                 </motion.div>
@@ -206,9 +217,10 @@ export function Footer() {
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                             <div className="flex min-w-0 items-center gap-1.5 overflow-hidden pl-1 sm:h-6 sm:gap-2 sm:pl-2 md:pl-4">
                                 <span className={`shrink-0 text-[10px] font-bold uppercase tracking-widest sm:text-xs md:text-sm ${isBlog ? 'text-muted-foreground' : 'text-gradient'}`}>© {currentYear}</span>
-                                <div className="relative h-5 min-w-0 flex-1 overflow-hidden sm:h-full sm:w-[260px] sm:flex-none md:w-[320px]">
-                                    <AnimatePresence mode="popLayout">
-                                        <motion.span key={copyrightIndex} initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -18, opacity: 0 }} transition={{ duration: 0.45, ease: 'easeInOut' }} className={`absolute left-0 max-w-full truncate whitespace-nowrap text-[10px] font-bold uppercase tracking-widest sm:text-xs md:text-sm ${isBlog ? 'text-muted-foreground' : 'text-gradient'}`}>
+                                <span className="sr-only">{settings.compactName}. {settings.compactSecondary}</span>
+                                <div aria-hidden="true" data-footer-rotating-text className={`relative min-w-0 flex-1 overflow-hidden sm:w-[260px] sm:flex-none md:w-[320px] ${styles.rotatingFrame}`}>
+                                    <AnimatePresence initial={false}>
+                                        <motion.span key={copyrightIndex} initial={reducedMotion ? false : { y: '100%', opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={reducedMotion ? undefined : { y: '-100%', opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.45, ease: 'easeInOut' }} className={`${styles.rotatingPhrase} max-w-full truncate whitespace-nowrap text-[10px] font-bold uppercase tracking-widest sm:text-xs md:text-sm ${isBlog ? 'text-muted-foreground' : 'text-gradient'}`}>
                                             {copyrightIndex === 0 ? settings.compactName : settings.compactSecondary}
                                         </motion.span>
                                     </AnimatePresence>

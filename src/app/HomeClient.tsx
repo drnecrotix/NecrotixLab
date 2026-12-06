@@ -6,6 +6,7 @@ import type { PublicIdentity } from '@/lib/public-identity';
 import type { PublicPost } from '@/lib/cms-posts';
 import type { Project } from '@/types';
 import styles from '@/components/homepage/EditorialHome.module.css';
+import { HeroVisual } from '@/components/sections/HeroVisual';
 
 type ProjectKind = 'client' | 'product';
 
@@ -130,7 +131,6 @@ export default function HomeClient({
     const t = locale === 'bg' ? copy.bg : copy.en;
     const projectList = access.projects && content.showProjects ? projects : [];
     const works = selectWorks(projectList, projectKinds);
-    const heroProject = projectList.find(project => project.status === 'completed' && Boolean(project.slug && project.title) && projectImage(project));
     const photos = access.gallery && content.showGallery
         ? galleryItems.filter(item => item.creativeType === 'photography' && item.type === 'image' && item.isVisible && !item.isNsfw && item.slug && imageUrl(item.thumbnailUrl || item.mediaUrl))
         : [];
@@ -144,42 +144,25 @@ export default function HomeClient({
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
     const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
-    const visibleQuickLinks = (access.blog && content.showBlogPosts) || (access.gallery && content.showGallery) || access.wiki || content.showServicesAndLab;
-    const configuredIntro = content.intro?.trim();
-    const heroBody = configuredIntro && !/^hi,?\s+i[’']m dr\.?\s+necrotix\b/i.test(configuredIntro) ? configuredIntro : t.intro;
+    const shortcuts = [
+        content.showServicesAndLab && { href: '/services', label: t.services },
+        access.blog && content.showBlogPosts && { href: poetryHref, label: t.poetry },
+        access.gallery && content.showGallery && { href: photographyHref, label: t.photography },
+        access.wiki && { href: '/wiki', label: t.aboutSection },
+    ].filter(item => item !== false);
 
     return (
         <main className={styles.page} id="main-content">
+            {content.showHero ? <HeroVisual
+                content={content}
+                identity={identity}
+                locale={locale}
+                projectsHref={access.projects ? works.length ? '#home-projects' : '/projects' : undefined}
+                canShowWorkspace={access.projects}
+                wikiHref={access.wiki ? '/wiki' : undefined}
+                shortcuts={shortcuts}
+            /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap}>
-                {content.showHero ? <header className={styles.hero} id="home-hero">
-                    <div className={styles.heroCopy}>
-                        <p className={styles.kicker}><strong>NecrotixLab</strong> <span aria-hidden="true">/</span> {t.studio}</p>
-                        <h1>{t.headline}</h1>
-                        <p className={styles.heroIntro}>{heroBody}</p>
-                        <div className={styles.actions}>
-                            {access.projects && <Link href={works.length ? '#home-projects' : '/projects'} className={styles.primary}>{t.seeWork}</Link>}
-                            <Link href="/contact" className={access.projects ? styles.secondary : styles.primary}>{t.contact}</Link>
-                        </div>
-                        {visibleQuickLinks ? <nav className={styles.quickLinks} aria-label={locale === 'bg' ? 'Бързи връзки' : 'Explore NecrotixLab'}>
-                            {content.showServicesAndLab && <TextLink href="/services">{t.services}</TextLink>}
-                            {access.blog && content.showBlogPosts && <TextLink href={poetryHref}>{t.poetry}</TextLink>}
-                            {access.gallery && content.showGallery && <TextLink href={photographyHref}>{t.photography}</TextLink>}
-                            {access.wiki && <TextLink href="/wiki">{t.aboutSection}</TextLink>}
-                        </nav> : null}
-                    </div>
-                    {heroProject ? <figure className={styles.heroFigure}>
-                        <Link className={styles.heroImage} href={projectHref(heroProject)} aria-label={t.viewProject + ': ' + heroProject.title}>
-                            <Image src={projectImage(heroProject)} alt="" width={1080} height={720} unoptimized priority />
-                        </Link>
-                        <figcaption className={styles.imageCaption}><span>{t.projectCaption}</span><Link href={projectHref(heroProject)}>{heroProject.title}</Link></figcaption>
-                    </figure> : photo ? <figure className={styles.heroFigure}>
-                        <Link className={styles.heroImage} href={galleryItemHref(photo.slug)}>
-                            <Image src={imageUrl(photo.thumbnailUrl || photo.mediaUrl)} alt={photo.altText || photo.title} width={1080} height={720} unoptimized priority />
-                        </Link>
-                        <figcaption className={styles.imageCaption}><span>{t.photoCaption}</span><Link href={galleryItemHref(photo.slug)}>{photo.title}</Link></figcaption>
-                    </figure> : null}
-                </header> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
-
                 {works.length > 0 && <section className={styles.section} id="home-projects" aria-labelledby="projects-title">
                     <div className={styles.sectionHeader}>
                         <h2 id="projects-title">{locale === 'bg' ? t.work : content.homeProjectsTitle || t.work}</h2>
@@ -213,7 +196,7 @@ export default function HomeClient({
                     </ul>
                 </section>}
 
-                {hasBio && <section className={styles.section} aria-labelledby="home-about-title">
+                {hasBio && !content.showHero && <section className={styles.section} aria-labelledby="home-about-title">
                     <div className={styles.bio}>
                         {profileImage && <Image src={profileImage} alt="" width={280} height={280} className={styles.portrait} unoptimized loading="lazy" />}
                         <div>
