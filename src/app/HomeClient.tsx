@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { galleryItemHref, type GalleryItemSetting } from '@/lib/gallery-settings';
 import type { HomepageContent } from '@/lib/homepage-content';
 import type { PublicIdentity } from '@/lib/public-identity';
@@ -103,6 +104,16 @@ function TextLink({ href, children }: { href: string; children: React.ReactNode 
     return <Link className={styles.textLink} href={href}>{children}</Link>;
 }
 
+function SectionHeading({ id, index, title, action }: { id: string; index: number; title: string; action?: React.ReactNode }) {
+    return <div className={styles.sectionHeader}>
+        <div className={styles.sectionTitle}>
+            <span className={styles.sectionMark} aria-hidden="true">{String(index).padStart(2, '0')}<ArrowDownRight size={14} /></span>
+            <h2 id={id}>{title}</h2>
+        </div>
+        {action}
+    </div>;
+}
+
 export default function HomeClient({
     content, identity, posts, projects, galleryItems, locale = 'en', access = defaultAccess, projectKinds, links,
 }: Props) {
@@ -133,8 +144,19 @@ export default function HomeClient({
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
     const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
-    const hasBelowHero = works.length > 0 || contactPhotos.length > 0 || Boolean(poem)
-        || otherPosts.length > 0 || content.showServicesAndLab || content.showEngineering;
+    const hasPersonal = contactPhotos.length > 0 || Boolean(poem);
+    const hasLab = content.showServicesAndLab || content.showEngineering;
+    const sections = [
+        works.length > 0 && 'projects', hasPersonal && 'personal', otherPosts.length > 0 && 'journal', hasLab && 'lab',
+    ].filter(Boolean);
+    const number = (section: string) => sections.indexOf(section) + 1;
+    const hasBelowHero = sections.length > 0;
+    const directory = [
+        content.showServicesAndLab && { href: '/services', label: t.services },
+        content.showServicesAndLab && { href: '/lab', label: t.exploreLab },
+        content.showEngineering && { href: internalLink(content.engineeringButtonUrl, '/services#engineering'), label: content.engineeringButtonLabel || 'CAD & CNC' },
+        access.wiki && { href: '/wiki', label: t.wiki },
+    ].filter(entry => entry !== false);
 
     return (
         <main className={styles.page} id="main-content">
@@ -147,15 +169,13 @@ export default function HomeClient({
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
                 {works.length > 0 && <section className={styles.section} id="home-projects" aria-labelledby="projects-title">
-                    <div className={styles.sectionHeader}>
-                        <h2 id="projects-title">{locale === 'bg' ? t.work : content.homeProjectsTitle || t.work}</h2>
-                        <TextLink href="/projects">{t.allWork}</TextLink>
-                    </div>
+                    <SectionHeading id="projects-title" index={number('projects')} title={locale === 'bg' ? t.work : content.homeProjectsTitle || t.work}
+                        action={<TextLink href="/projects">{t.allWork}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>} />
                     <ProjectDeck projects={works} locale={locale} />
                 </section>}
 
-                {(contactPhotos.length > 0 || poem) && <section className={styles.section} aria-labelledby="home-personal-title">
-                    <div className={styles.sectionHeader}><h2 id="home-personal-title">{t.personal}</h2></div>
+                {hasPersonal && <section className={styles.section} aria-labelledby="home-personal-title">
+                    <SectionHeading id="home-personal-title" index={number('personal')} title={t.personal} />
                     <div className={styles.personal}>
                         {contactPhotos.length > 0 && <PhotoContactSheet photos={contactPhotos} locale={locale} archiveHref={photographyHref} />}
                         {poem && <article className={styles.poem}>
@@ -168,9 +188,12 @@ export default function HomeClient({
                 </section>}
 
                 {otherPosts.length > 0 && <section className={styles.section} aria-labelledby="home-journal-title">
-                    <div className={styles.sectionHeader}><h2 id="home-journal-title">{locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal}</h2><TextLink href="/blog">{t.allPosts}</TextLink></div>
+                    <SectionHeading id="home-journal-title" index={number('journal')} title={locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal}
+                        action={<TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>} />
                     <ul className={styles.journal} role="list">
-                        {otherPosts.map(post => <li key={post.id}><Link href={postHref(post)}>{post.title}</Link><span>{post.category || post.typeLabel}</span></li>)}
+                        {otherPosts.map(post => <li key={post.id}><Link href={postHref(post)}>
+                            <strong>{post.title}</strong><span>{post.category || post.typeLabel}</span><ArrowUpRight size={18} aria-hidden="true" />
+                        </Link></li>)}
                     </ul>
                 </section>}
 
@@ -186,13 +209,13 @@ export default function HomeClient({
                     </div>
                 </section>}
 
-                {(content.showServicesAndLab || content.showEngineering) && <section className={styles.section} aria-labelledby="home-lab-title">
-                    <div className={styles.sectionHeader}><h2 id="home-lab-title">{t.technology}</h2></div>
-                    <div className={styles.serviceLinks}>
-                        {content.showServicesAndLab && <TextLink href="/services">{t.services}</TextLink>}
-                        {content.showServicesAndLab && <TextLink href="/lab">{t.exploreLab}</TextLink>}
-                        {content.showEngineering && <TextLink href={internalLink(content.engineeringButtonUrl, '/services#engineering')}>{content.engineeringButtonLabel || 'CAD & CNC'}</TextLink>}
-                    </div>
+                {hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
+                    <SectionHeading id="home-lab-title" index={number('lab')} title={t.technology} />
+                    <ul className={styles.directory} role="list">
+                        {directory.map(({ href, label }) => <li key={label}><Link href={href}>
+                            <span>{label}</span><ArrowUpRight size={22} aria-hidden="true" />
+                        </Link></li>)}
+                    </ul>
                 </section>}
             </div>
         </main>

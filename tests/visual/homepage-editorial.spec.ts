@@ -89,3 +89,16 @@ for (const theme of ['light', 'dark']) {
         expect(dimensions.width).toBeLessThanOrEqual(dimensions.viewport + 1);
     });
 }
+
+test('the studio index stays below the opening slide', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const hero = page.locator('#home-hero');
+    const studio = page.locator('#home-content');
+    await expect(studio).not.toBeInViewport();
+    const directory = studio.locator('section[aria-labelledby="home-lab-title"]');
+    await directory.scrollIntoViewIfNeeded();
+    await expect(directory.locator('a[href="/services"]')).toBeVisible();
+    await expect(directory.locator('a[href="/wiki"]')).toBeVisible();
+    await expect(directory.locator('a[href="/services"]')).toBeEnabled();
+    await expect(hero.locator('a[href="/wiki"]')).toHaveCount(0);
+});
