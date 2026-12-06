@@ -110,10 +110,10 @@ export function ContactV2({ contact, socials, locale }: Props) {
 
     return (
         <main className="min-h-screen bg-background text-foreground px-6 pb-24 pt-32 md:px-12 md:pt-40">
-            <div className="mx-auto grid w-full max-w-7xl gap-16 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
-                <aside className="lg:sticky lg:top-36 lg:self-start">
+            <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-24">
+                <aside className="min-w-0 lg:sticky lg:top-36 lg:self-start">
                     <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Contact / 01</p>
-                    <h1 className="mt-5 text-5xl font-black tracking-[-0.05em] md:text-7xl">Start a<br />conversation.</h1>
+                    <h1 className="mt-5 text-[clamp(2.35rem,11vw,3rem)] font-black tracking-[-0.05em] md:text-7xl">Start a<br />conversation.</h1>
                     <p className="mt-7 max-w-md text-base leading-7 text-muted-foreground md:text-lg">Projects, collaborations, technical work or a thoughtful idea. Send the essentials and I will have enough context to reply properly.</p>
 
                     <div className="mt-12 space-y-5 border-t border-foreground/10 pt-8 text-sm">
@@ -134,7 +134,7 @@ export function ContactV2({ contact, socials, locale }: Props) {
                     )}
                 </aside>
 
-                <section className="relative">
+                <section className="relative min-w-0">
                     {status === 'success' ? (
                         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="flex min-h-[520px] flex-col justify-center border-y border-foreground/10 py-16">
                             <CheckCircle2 className="size-10" />
