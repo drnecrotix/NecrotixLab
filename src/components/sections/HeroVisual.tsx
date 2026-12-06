@@ -5,7 +5,6 @@ import { motion, AnimatePresence, useReducedMotion, useMotionTemplate, useSpring
 import styles from "./HeroVisual.module.css";
 import { Github, Linkedin, Instagram, Bot, Zap, ExternalLink, MessageSquare, X, ChevronDown } from 'lucide-react';
 import gsap from "gsap";
-import { ProfileCard } from "@/components/ui/profile-card";
 import { Spotlight } from "@/components/ui/spotlight-new";
 import { defaultHomepageContent, type HomepageContent } from '@/lib/homepage-content';
 import { defaultPublicIdentity, type PublicIdentity } from '@/lib/public-identity';
@@ -54,11 +53,26 @@ export function HeroVisual({
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerTrigger = useRef<HTMLButtonElement>(null);
   const drawerClose = useRef<HTMLButtonElement>(null);
+  const desktopProfile = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showProfile) return;
+    const dismiss = (event: globalThis.PointerEvent) => {
+      if (event.target instanceof Node && !desktopProfile.current?.contains(event.target)) setShowProfile(false);
+    };
+    const onEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setShowProfile(false); };
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('keydown', onEscape);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('keydown', onEscape);
+    };
+  }, [showProfile]);
   useEffect(() => {
     if (!drawerOpen) return;
     const desktop = window.matchMedia('(min-width: 1024px)');
     const onDesktop = () => { if (desktop.matches) drawer.current?.close(); };
     desktop.addEventListener('change', onDesktop);
+    drawerClose.current?.focus({ preventScroll: true });
     const original = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { desktop.removeEventListener('change', onDesktop); document.body.style.overflow = original; };
@@ -68,16 +82,37 @@ export function HeroVisual({
     if (!panel || panel.open) return;
     panel.showModal();
     setDrawerOpen(true);
-    drawerClose.current?.focus();
+
   };
   const bg = locale === "bg";
   const workspace = canShowWorkspace && /^(?:\/(?![\/\\])|https:\/\/)/i.test(content.workspaceUrl) && !content.workspaceUrl.includes("\\") ? content.workspaceUrl : undefined;
-  const profileCard = (compact = false) => <ProfileCard compact={compact}
-      name={identity.name} title={content.profileTitle} description={content.profileDescription}
-      imageUrl={content.profileImage || identity.avatar || '/dr-necrotix-mark.svg'}
-      githubUrl={identity.githubUrl || '#'} linkedinUrl={identity.linkedinUrl || '#'} instagramUrl={identity.instagramUrl || '#'}
-      className={compact ? "!px-0" : "!max-w-4xl origin-left md:scale-[0.8]"}
-  />;
+  const socials = [
+    { icon: Github, url: identity.githubUrl, label: 'GitHub' },
+    { icon: Instagram, url: identity.instagramUrl, label: 'Instagram' },
+    { icon: Linkedin, url: identity.linkedinUrl, label: 'LinkedIn' },
+  ].filter(({ url }) => url && url !== '#');
+  const profileCard = (mobile = false) => <div className={styles.profileCard} data-compact-profile>
+    <div className={styles.profileHeading}>
+      {/* The CMS permits images on any HTTPS CDN, not just Next Image's configured domains. */}
+      <img src={content.profileImage || identity.avatar || '/dr-necrotix-mark.svg'} alt="" width={64} height={64}
+        className={styles.profileAvatar} draggable={false}
+        onError={event => {
+          if (!event.currentTarget.src.endsWith('/dr-necrotix-mark.svg')) event.currentTarget.src = '/dr-necrotix-mark.svg';
+        }} />
+      <div>
+        <h2 id={mobile ? 'hero-profile-title' : undefined}>{identity.name}</h2>
+        {content.profileTitle && <p>{content.profileTitle}</p>}
+      </div>
+      {mobile && <button type="button" ref={drawerClose} className={styles.profileClose}
+        aria-label={bg ? 'Затвори профила' : 'Close profile'} onClick={() => drawer.current?.close()}><X size={18} aria-hidden="true" /></button>}
+    </div>
+    {content.profileDescription && <p className={styles.profileBio}>{content.profileDescription}</p>}
+    {socials.length > 0 && <div className={styles.profileSocials}>
+      {socials.map(({ icon: Icon, url, label }) => <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={label}>
+        <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
+      </a>)}
+    </div>}
+  </div>;
   const [tooltip, setTooltip] = useState<{ show: boolean; text: string; x: number; y: number; icon: 'zap' | 'bot' | null }>({ show: false, text: '', x: 0, y: 0, icon: null });
 
   const githubRef = useRef(null);
@@ -209,23 +244,17 @@ export function HeroVisual({
         <button type="button" ref={drawerTrigger} data-home-bio aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls="hero-profile-drawer"
           className={`${styles.profileTab} ${styles.mobileProfileTab}`} onClick={openDrawer}><span>{content.availabilityLabel}</span></button>
         <dialog ref={drawer} id="hero-profile-drawer" className={styles.profileDrawer} aria-labelledby="hero-profile-title"
-          onClose={() => { setDrawerOpen(false); drawerTrigger.current?.focus(); }}
+          onClose={() => { setDrawerOpen(false); if (drawerTrigger.current?.getClientRects().length) drawerTrigger.current.focus({ preventScroll: true }); }}
           onClick={event => {
             if (event.target !== event.currentTarget) return;
             const bounds = event.currentTarget.getBoundingClientRect();
-            if (event.clientX > bounds.right || event.clientY > bounds.bottom || event.clientY < bounds.top) event.currentTarget.close();
+            if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY > bounds.bottom || event.clientY < bounds.top) event.currentTarget.close();
           }}>
-          <div className={styles.profileDrawerInner}>
-            <div className={styles.profileDrawerHeader}>
-              <p id="hero-profile-title">{content.availabilityLabel}</p>
-              <button type="button" ref={drawerClose} aria-label={bg ? "Затвори профила" : "Close profile"} onClick={() => drawer.current?.close()}><X size={20} aria-hidden="true" /></button>
-            </div>
-            {drawerOpen && profileCard(true)}
-          </div>
+          {drawerOpen && profileCard(true)}
         </dialog>
       </div>}
 
-      {content.showCapabilities && <div className="group/container absolute left-0 top-1/2 z-50 hidden -translate-y-1/2 transform items-center lg:flex" onMouseLeave={(event) => {
+      {content.showCapabilities && <div ref={desktopProfile} className="group/container absolute left-0 top-1/2 z-50 hidden -translate-y-1/2 transform items-center lg:flex" onMouseLeave={(event) => {
         if (!event.currentTarget.contains(document.activeElement)) setShowProfile(false);
       }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setShowProfile(false); }}
         onKeyDown={(event) => { if (event.key === "Escape") { setShowProfile(false); event.currentTarget.querySelector('button')?.focus(); } }}>
@@ -234,7 +263,7 @@ export function HeroVisual({
           <span>{content.availabilityLabel}</span>
         </button>
         <AnimatePresence>
-          {showProfile && <motion.div initial={reducedMotion ? false : { x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={reducedMotion ? undefined : { x: -20, opacity: 0 }} transition={{ type: "spring", damping: 30, stiffness: 300 }} className="pointer-events-auto pl-4" style={{ width: 'max-content' }}>
+          {showProfile && <motion.div initial={reducedMotion ? false : { x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={reducedMotion ? undefined : { x: -20, opacity: 0 }} transition={{ type: "spring", damping: 30, stiffness: 300 }} className={styles.desktopProfileCard}>
             {profileCard()}
           </motion.div>}
         </AnimatePresence>

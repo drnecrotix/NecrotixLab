@@ -43,7 +43,8 @@ for (const theme of ['light', 'dark']) {
             await expect(panel.locator('a[href="/wiki"]')).toHaveCount(0);
             await expect.poll(async () => panel.evaluate(element => {
                 const bounds = element.getBoundingClientRect();
-                return Math.abs(bounds.left) < 2 && bounds.right < window.innerWidth - 20;
+                return Math.abs(bounds.left) < 2 && bounds.right < window.innerWidth - 20
+                    && bounds.height < window.innerHeight * .8 && element.scrollHeight <= element.clientHeight + 1;
             })).toBe(true);
             await page.keyboard.press('Escape');
             await expect(panel).toBeHidden();
@@ -100,5 +101,7 @@ test('the studio index stays below the opening slide', async ({ page }) => {
     await expect(directory.locator('a[href="/services"]')).toBeVisible();
     await expect(directory.locator('a[href="/wiki"]')).toBeVisible();
     await expect(directory.locator('a[href="/services"]')).toBeEnabled();
+    await expect(directory.locator('[data-practice-stage] [data-practice-robot]')).toBeVisible();
+    await expect(directory.locator('[data-practice-stage] + ul [data-route]')).toHaveCount(4);
     await expect(hero.locator('a[href="/wiki"]')).toHaveCount(0);
 });

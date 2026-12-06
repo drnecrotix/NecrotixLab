@@ -1,119 +1,100 @@
 .board {
-    --board-ink: #143033;
-    --board-secondary: #3f6265;
-    --board-paper: #e8f0ee;
-    --board-panel: #ddede8;
-    --board-grid: #bfd2ce;
-    --board-rule: #91b1ad;
-    --board-trace: #537c78;
-    --board-live: #035e56;
-    --board-highlight: #cfe5df;
-    display: grid;
+    --practice-muted: #555b65;
+    --practice-rule: #b7babf;
+    --stage-ghost: #e8e7e57d;
+    --stage-line: #8d929c;
+    --deck-light: #dfd7c9;
+    --deck-top: #b6b3b0;
+    --deck-front: #95979c;
+    --deck-side: #626b78;
+    --deck-edge: #535a66;
+    --indicator: #157667;
+    --visor: #8df9d8;
     min-width: 0;
-    border: 1px solid var(--board-rule);
-    color: var(--board-ink);
-    background: var(--board-paper);
+    margin-inline: auto;
+    max-width: 54rem;
+    color: hsl(var(--foreground));
 }
-
 :global(.dark) .board {
-    --board-ink: #e5f3ed;
-    --board-secondary: #a4c4bf;
-    --board-paper: #102124;
-    --board-panel: #0b1c1e;
-    --board-grid: #233e3e;
-    --board-rule: #426866;
-    --board-trace: #638e86;
-    --board-live: #8bf2ca;
-    --board-highlight: #203d3d;
+    --practice-muted: #b8b8c2;
+    --practice-rule: #444752;
+    --stage-ghost: #21262f80;
+    --stage-line: #586574;
+    --deck-light: #505461;
+    --deck-top: #272d3b;
+    --deck-front: #262937;
+    --deck-side: #161b26;
+    --deck-edge: #6a6e78;
+    --indicator: #7ce4c5;
 }
-
-.diagram {
-    display: grid;
+.stage {
     position: relative;
     isolation: isolate;
-    align-content: space-between;
-    align-items: center;
-    min-width: 0;
-    min-height: 10.5rem;
-    padding: .8rem clamp(.8rem, 3vw, 1.65rem);
-    border-block-end: 1px solid var(--board-rule);
-    background: var(--board-panel);
-    background-image:
-        linear-gradient(var(--board-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--board-grid) 1px, transparent 1px);
-    background-size: 24px 24px;
-    background-position: center;
+    display: grid;
+    justify-items: center;
+    margin: -1rem auto 1.25rem;
+    padding-block-end: 1.6rem;
 }
-
-.diagram svg {
-    display: block;
-    width: min(100%, 22rem);
-    height: clamp(7rem, 38vw, 13rem);
-    justify-self: center;
+.stage::before {
+    content: '';
+    position: absolute;
+    z-index: -1; inset: 20% 5% 7%;
+    background: radial-gradient(ellipse at 50% 63%, var(--stage-ghost), transparent 68%);
 }
-
-.diagramTop, .diagramBottom {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: .3rem;
-    color: var(--board-secondary);
-    font: 650 .62rem/1.35 ui-monospace, monospace;
-    letter-spacing: .07em;
+.robotSvg { width: min(100%, 34rem); height: auto; overflow: visible; display: block; }
+.sprite { transform-origin: 50% 78%; transform-box: view-box; }
+.robotHead { transform-origin: 50% 46%; transform-box: view-box; }
+.eyes { fill: var(--visor); stroke: var(--visor); filter: drop-shadow(0 0 3px var(--visor)); }
+.telemetry { stroke: var(--visor); opacity: .8; }
+.fx { opacity: .45; }
+.unit {
+    position: absolute; inset: auto auto .25rem 50%; transform: translateX(-50%);
+    display: flex; align-items: baseline; gap: .55rem;
+    white-space: nowrap;
+    color: hsl(var(--foreground));
+    font: 720 .67rem/1.2 ui-monospace, monospace;
+    letter-spacing: .12em;
     text-transform: uppercase;
 }
-
-.grid { stroke: var(--board-grid); }
-.hub { stroke: var(--board-live); stroke-width: 1.2; }
-.hub path:first-child { fill: var(--board-panel); }
-.signal path, .signal circle { stroke: var(--board-trace); stroke-width: 1.25; }
-.signal circle:first-of-type { fill: var(--board-panel); }
-.signal circle:nth-of-type(2) { fill: var(--board-trace); }
-.signal text { fill: var(--board-secondary); font: 700 10px ui-monospace, monospace; }
-
-.routes { display: grid; min-width: 0; align-content: stretch; grid-auto-rows: 1fr; }
-.routes li { display: flex; min-width: 0; }
-.routes li + li { border-block-start: 1px solid var(--board-rule); }
+.unit > span { margin-inline: -.45rem; opacity: .55; }
+.unit small { color: var(--practice-muted); font: inherit; letter-spacing: .07em; font-weight: 500; }
+.routes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--practice-rule); }
+.routes li { border-bottom: 1px solid var(--practice-rule); }
 .route {
     display: grid;
-    flex: 1;
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: clamp(.5rem, 1.5vw, 1.15rem);
-    min-width: 0;
-    min-height: 4.65rem;
-    padding: .65rem clamp(.7rem, 2vw, 1.35rem);
-    color: var(--board-ink);
-    text-decoration: none;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    align-items: baseline; gap: clamp(.55rem, 2vw, 1.15rem);
+    padding: .85rem .2rem .9rem;
+    min-height: 48px; min-width: 0;
+    text-decoration: none; color: inherit;
 }
-.route:is(:hover, :focus-visible) { background: var(--board-highlight); }
-.route:focus-visible { outline: 2px solid var(--board-live); outline-offset: -3px; }
+.route:focus-visible { outline: 2px solid var(--indicator); outline-offset: -2px; }
 .number {
-    color: var(--board-secondary);
-    font: 650 .68rem/1 ui-monospace, monospace;
-    letter-spacing: .04em;
+    color: var(--practice-muted);
+    font: 650 .67rem/1 ui-monospace, monospace;
+    letter-spacing: .06em; font-variant-numeric: tabular-nums;
 }
-.icon, .arrow { color: var(--board-live); }
-.copy { display: grid; min-width: 0; gap: .18rem; overflow-wrap: anywhere; }
-.copy strong { font-size: clamp(1rem, 2vw, 1.42rem); font-weight: 720; line-height: 1.12; }
-.copy > span { color: var(--board-secondary); font-size: .79rem; line-height: 1.35; }
-
-.board:has(.route[data-route="services"]:is(:hover, :focus-visible)) .signal[data-channel="services"],
-.board:has(.route[data-route="lab"]:is(:hover, :focus-visible)) .signal[data-channel="lab"],
-.board:has(.route[data-route="engineering"]:is(:hover, :focus-visible)) .signal[data-channel="engineering"],
-.board:has(.route[data-route="wiki"]:is(:hover, :focus-visible)) .signal[data-channel="wiki"] {
-    --board-trace: var(--board-live);
-    --board-secondary: var(--board-live);
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--board-live) 36%, transparent));
-}
+.route:is(:hover, :focus-visible) .number, .route:is(:hover, :focus-visible) .arrow { color: var(--indicator); }
+.route:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: .17em; text-decoration-thickness: 1px; }
+.arrow { align-self: center; }
+.copy { display: grid; align-items: baseline; min-width: 0; gap: .27rem; overflow-wrap: anywhere; }
+.copy strong { font-size: clamp(1.02rem, 2.2vw, 1.42rem); font-weight: 680; line-height: 1.12; }
+.copy > span { color: var(--practice-muted); font-size: .82rem; line-height: 1.4; }
+.board:has(.route[data-route='services']:is(:hover, :focus-visible)) { --visor: #81dcff; }
+.board:has(.route[data-route='lab']:is(:hover, :focus-visible)) { --visor: #8df9d8; }
+.board:has(.route[data-route='engineering']:is(:hover, :focus-visible)) { --visor: #ffcd8e; }
+.board:has(.route[data-route='wiki']:is(:hover, :focus-visible)) { --visor: #e2b9ff; }
+.board:has(.route:is(:hover, :focus-visible)) .fx { opacity: .95; }
 
 @media (min-width: 48rem) {
-    .board { grid-template-columns: minmax(0, .79fr) minmax(0, 1.21fr); }
-    .diagram { border-block-end: 0; border-inline-end: 1px solid var(--board-rule); }
+    .copy { grid-template-columns: minmax(10rem, 1fr) minmax(0, 1.45fr); gap: 1rem; }
+    .unit { inset: auto 0 .45rem auto; transform: none; }
 }
-
 @media (prefers-reduced-motion: no-preference) {
-    .route { transition: background-color 160ms ease; }
-    .arrow { transition: transform 160ms ease; }
+    .robotHead, .sprite { transition: transform 390ms cubic-bezier(.16, 1, .3, 1); }
+    .fx, .eyes, .telemetry { transition: color 190ms ease, opacity 190ms ease, fill 190ms ease, stroke 190ms ease; }
+    .stage:hover .sprite { transform: translateY(-4px); }
+    .stage:hover .robotHead, .board:has(.route:is(:hover, :focus-visible)) .robotHead { transform: rotate(-3deg) translateY(-1px); }
+    .arrow { transition: transform 180ms ease; }
     .route:is(:hover, :focus-visible) .arrow { transform: translate(.15rem, -.15rem); }
 }
