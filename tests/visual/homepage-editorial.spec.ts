@@ -112,7 +112,12 @@ test('the workshop rover wakes on request without moving in reduced-motion mode'
     await page.goto('/', { waitUntil: 'load' });
     const stage = page.locator('[data-practice-stage]');
     await expect(stage).toHaveAttribute('data-awake', 'false');
-    await stage.getByRole('button', { name: /Wake NL/ }).press('Enter');
-    await expect(stage).toHaveAttribute('data-awake', 'true');
+    const wake = stage.getByRole('button', { name: /Wake NL/ });
+    // The control is in the server HTML before the reduced-motion page has
+    // finished hydrating. Retry the real keyboard input if it was not handled.
+    await expect(async () => {
+        if (await stage.getAttribute('data-awake') !== 'true') await wake.press('Enter');
+        await expect(stage).toHaveAttribute('data-awake', 'true', { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     await expect(stage.locator('[data-robot-arm]')).toHaveCSS('animation-name', 'none');
 });
