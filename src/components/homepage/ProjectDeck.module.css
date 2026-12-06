@@ -1,88 +1,136 @@
 .deck {
-    --deck-ink: #e7f2f7;
-    --deck-muted: #a0b7c5;
-    --deck-line: #354c5b;
-    --deck-blue: #83d6fa;
+    --deck-ink: #1b2030;
+    --deck-muted: #545d6a;
+    --deck-line: #cacbd3;
+    --deck-accent: #3843a0;
+    --deck-pane: #eeeff5;
+    --deck-active: #dadef3;
+    --deck-stage: #dde0e8;
     min-width: 0;
-    background: #10191f;
+    background: var(--deck-pane);
     color: var(--deck-ink);
     border: 1px solid var(--deck-line);
 }
-
-.projects, .modeTabs, .shots, .contactThumbs { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; gap: .35rem; }
-.projects { padding: .5rem; border-bottom: 1px solid var(--deck-line); }
-.projects button, .modeTabs button, .shots button, .contactThumbs button {
+:global(.dark) .deck {
+    --deck-ink: #f0f2f7;
+    --deck-muted: #afb6c5;
+    --deck-line: #363b48;
+    --deck-accent: #acbcff;
+    --deck-pane: #171922;
+    --deck-active: #2a324f;
+    --deck-stage: #11131b;
+}
+.projects, .modeTabs, .shots, .contactThumbs { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; gap: .28rem; }
+.projects, .modeTabs { border-bottom: 1px solid var(--deck-line); }
+.projects { padding-inline: .5rem; }
+.modeTabs { padding-inline: .5rem; background: var(--deck-pane); }
+.projects button, .modeTabs button, .shots button, .contactThumbs button, .imageDialogBar button {
     display: inline-flex; min-height: 44px; min-width: 44px; max-width: 100%; align-items: center;
-    justify-content: center; gap: .5rem; padding: .35rem .7rem;
+    justify-content: center; gap: .5rem; padding: .35rem .65rem;
     color: inherit; font-size: .85rem; font-weight: 650; overflow-wrap: anywhere;
 }
-.projects button > span { color: var(--deck-blue); font: .75rem ui-monospace, monospace; }
-.projects button[aria-selected="true"], .modeTabs button[aria-selected="true"], .shots button[aria-pressed="true"] { background: #243746; color: var(--deck-ink); }
-.projects button:hover, .modeTabs button:hover, .shots button:hover { color: var(--deck-blue); }
-
-.project { display: grid; min-width: 0; }
-.projectMeta {
+.projects button > span { color: var(--deck-accent); font: .75rem ui-monospace, monospace; }
+.projects button, .modeTabs button { border-block-end: 2px solid transparent; }
+.projects button[aria-selected="true"], .modeTabs button[aria-selected="true"] { border-block-end-color: var(--deck-accent); color: var(--deck-ink); }
+.projects button:hover, .modeTabs button:hover, .shots button:hover { color: var(--deck-accent); background: var(--deck-active); }
+.shots button[aria-pressed="true"] { color: var(--deck-accent); text-decoration: underline; text-underline-offset: .28em; }
+.project {
+    display: grid;
+    grid-template-areas: "title" "stage" "info";
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    justify-content: center;
-    padding: clamp(1.1rem, 3.8vw, 3.8rem);
-    background-color: #111b22;
-    background-image: linear-gradient(90deg, transparent 96%, #182832 96%);
-    background-size: 15px 100%;
-    overflow-wrap: anywhere;
 }
-.kind { display: inline-flex; align-items: center; gap: .52rem; color: var(--deck-blue); font: 650 .76rem ui-monospace, monospace; letter-spacing: .03em; }
+.projectMeta, .projectInfo { min-width: 0; overflow-wrap: anywhere; }
+.projectMeta {
+    grid-area: title;
+    align-self: end;
+    padding: clamp(1.05rem, 3.4vw, 3.1rem) clamp(1.05rem, 3.4vw, 3.1rem) .9rem;
+}
+.projectInfo {
+    grid-area: info;
+    align-self: start;
+    padding: 1rem clamp(1.05rem, 3.4vw, 3.1rem) clamp(1rem, 3.4vw, 3.1rem);
+}
+.kind {
+    display: inline-flex; align-items: center; gap: .52rem;
+    color: var(--deck-accent); font: 650 .77rem ui-monospace, monospace; letter-spacing: .03em;
+}
 .kind span { width: .44rem; height: .44rem; background: currentColor; flex: 0 0 auto; }
-.projectMeta h3 { margin-top: .8rem; font-size: clamp(2.15rem, 5vw, 4.8rem); font-weight: 760; line-height: .96; letter-spacing: -.06em; }
-.summary { max-width: 35ch; margin-top: .9rem; color: var(--deck-muted); line-height: 1.65; }
+.projectMeta h3 { margin-top: .55rem; font-size: clamp(2.15rem, 4.3vw, 3.85rem); font-weight: 780; line-height: .96; letter-spacing: -.06em; }
+.summary { max-width: 38ch; color: var(--deck-muted); line-height: 1.65; }
 .openProject, .factsLink, .photoCaption a {
     display: inline-flex; min-height: 44px; max-width: 100%; gap: .45rem; align-items: center;
     text-decoration: underline; text-underline-offset: .27em; font-weight: 650;
 }
-.openProject { color: var(--deck-blue); margin-top: 1rem; }
+.openProject { color: var(--deck-accent); margin-block-start: .55rem; }
 .openProject:hover, .factsLink:hover { color: var(--deck-ink); }
-
-.stage { min-width: 0; background: #0c1419; }
-.modeTabs { padding: .45rem; border-bottom: 1px solid var(--deck-line); }
+.stage { grid-area: stage; min-width: 0; background: var(--deck-stage); border-block: 1px solid var(--deck-line); }
 .modeTabs button, .shots button { color: var(--deck-muted); }
-.stageImage { display: block; min-width: 0; aspect-ratio: 1.7; overflow: hidden; background: #141d24; }
-.stageImage img { width: 100%; height: 100%; object-fit: contain; }
-.shots { border-top: 1px solid var(--deck-line); padding-inline: .5rem; }
-.shots button { font: .85rem ui-monospace, monospace; }
-.facts {
-    min-height: 14rem; padding: clamp(1.1rem, 4vw, 3rem);
-    background: #0f191f;
+.stageImage {
+    position: relative; display: block; width: 100%; min-width: 0; aspect-ratio: 1.7; overflow: hidden;
+    cursor: zoom-in; padding: clamp(.55rem, 2.2vw, 1.65rem);
+    background-color: var(--deck-stage);
+    background-image: radial-gradient(var(--deck-line) 1px, transparent 1px);
+    background-size: 15px 15px;
 }
+.stageImage img { width: 100%; height: 100%; object-fit: contain; }
+.expand {
+    position: absolute; inset: auto .65rem .65rem auto;
+    display: grid; place-items: center; width: 44px; height: 44px;
+    color: var(--deck-ink); background: var(--deck-pane); border: 1px solid var(--deck-line);
+}
+.stageImage:hover .expand { color: var(--deck-accent); background: var(--deck-active); }
+.shots { border-top: 1px solid var(--deck-line); padding-inline: .5rem; background: var(--deck-pane); }
+.shots button { font: .85rem ui-monospace, monospace; }
+.facts { min-height: 14rem; padding: clamp(1.05rem, 4vw, 3rem); background: var(--deck-stage); }
 .facts[hidden] { display: none; }
-.factsIcon { color: var(--deck-blue); inline-size: 1.65rem; block-size: 1.65rem; }
+.factsIcon { color: var(--deck-accent); inline-size: 1.55rem; block-size: 1.55rem; }
 .facts > div { margin-block-start: 1rem; min-width: 0; overflow-wrap: anywhere; }
 .facts p { color: var(--deck-muted); font: .8rem ui-monospace, monospace; margin-bottom: .35rem; }
 .facts strong { font-size: clamp(1rem, 2.4vw, 1.4rem); }
 .facts ul { display: flex; flex-wrap: wrap; gap: .4rem; }
 .facts li { padding: .25rem .55rem; border: 1px solid var(--deck-line); color: var(--deck-ink); font-size: .85rem; }
-.factsLink { color: var(--deck-blue); }
+.factsLink { color: var(--deck-accent); }
 
-.contactSheet { min-width: 0; }
-.contactPhoto { display: block; overflow: hidden; aspect-ratio: 4 / 3; background: #141d24; }
+.imageDialog {
+    margin: auto;
+    width: min(94vw, 82rem);
+    max-height: 94dvh;
+    padding: 0;
+    border: 1px solid var(--deck-line);
+    background: var(--deck-pane);
+    color: var(--deck-ink);
+    overscroll-behavior: contain;
+}
+:global(body):has(.imageDialog[open]) { overflow: hidden; }
+.imageDialog::backdrop { background: rgb(0 0 0 / .8); }
+.imageDialog img { display: block; width: 100%; height: auto; max-height: 80dvh; object-fit: contain; }
+.imageDialogBar { display: flex; justify-content: space-between; align-items: center; gap: .4rem; padding-inline: .7rem .25rem; font-weight: 650; overflow-wrap: anywhere; }
+
+.contactSheet { min-width: 0; padding: clamp(.65rem, 1.5vw, 1.1rem); color: #e8e4da; background: #1d1c1a; }
+.contactHeader, .photoCaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .2rem .75rem; min-width: 0; overflow-wrap: anywhere; }
+.contactHeader { margin-block-end: .65rem; font: .75rem/1.35 ui-monospace, monospace; text-transform: uppercase; }
+.contactPhoto { display: block; overflow: hidden; aspect-ratio: 4 / 3; background: #151513; }
 .contactPhoto img { width: 100%; height: 100%; object-fit: cover; }
-.contactThumbs { margin-block: .7rem .25rem; }
+.contactThumbs { margin-block: .7rem .2rem; }
 .contactThumbs button { padding: 2px; border: 1px solid transparent; }
 .contactThumbs button[aria-pressed="true"] { border-color: currentColor; }
-.contactThumbs img { width: 66px; height: 48px; object-fit: cover; }
-.photoCaption { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; justify-content: space-between; font-size: .85rem; overflow-wrap: anywhere; }
-.deck :is(button,a):focus-visible { outline: 2px solid var(--deck-blue); outline-offset: -2px; }
+.contactThumbs img { width: 58px; height: 44px; object-fit: cover; }
+.photoCaption { font-size: .85rem; }
+.deck :is(button,a):focus-visible { outline: 2px solid var(--deck-accent); outline-offset: -2px; }
+.contactSheet :is(button,a):focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 
 @media (min-width: 48rem) {
-    .project { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-    .stage { border-inline-start: 1px solid var(--deck-line); }
-    .facts { min-height: clamp(15rem, 29vw, 27rem); }
+    .project {
+        grid-template-areas: "title stage" "info stage";
+        grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+    }
+    .stage { border-block: 0; border-inline-start: 1px solid var(--deck-line); }
+    .facts { min-height: clamp(15rem, 30vw, 27rem); }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .stageImage img, .contactPhoto img, .facts:not([hidden]) { animation: reveal 270ms ease-out both; }
+    .stageImage img, .contactPhoto img, .facts:not([hidden]) { animation: reveal 200ms ease-out both; }
     .openProject svg, .contactPhoto img { transition: transform 230ms ease-out; }
     .openProject:hover svg, .openProject:focus-visible svg { transform: translate(.15rem, -.15rem); }
     .contactPhoto:hover img { transform: scale(1.025); }
 }
-@keyframes reveal { from { opacity: .66; } to { opacity: 1; } }
+@keyframes reveal { from { opacity: .67; } to { opacity: 1; } }

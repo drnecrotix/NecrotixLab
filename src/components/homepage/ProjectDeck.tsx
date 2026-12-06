@@ -2,8 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, Braces, Image as ImageIcon, Layers3 } from 'lucide-react';
-import { useId, useState, type KeyboardEvent } from 'react';
+import { ArrowUpRight, Braces, Image as ImageIcon, Layers3, Maximize2, X } from 'lucide-react';
+import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import styles from './ProjectDeck.module.css';
 
 export type DeckProject = {
@@ -29,12 +29,12 @@ const labels = {
     bg: {
         selector: 'Избрани проекти', preview: 'Визия', details: 'Зад проекта', open: 'Виж проекта',
         role: 'Моята роля', technology: 'Технологии', screenshot: 'Кадър', completed: 'Завършен проект',
-        photographs: 'Избрани фотографии', photoArchive: 'Всички фотографии',
+        photographs: 'Избрани фотографии', photoArchive: 'Всички фотографии', enlarge: 'Увеличи кадъра', close: 'Затвори кадъра',
     },
     en: {
         selector: 'Selected projects', preview: 'Preview', details: 'Behind the project', open: 'View project',
         role: 'My role', technology: 'Technologies', screenshot: 'Image', completed: 'Completed project',
-        photographs: 'Selected photographs', photoArchive: 'Photography archive',
+        photographs: 'Selected photographs', photoArchive: 'Photography archive', enlarge: 'Enlarge image', close: 'Close image',
     },
 };
 
@@ -56,14 +56,14 @@ function ProjectStage({ project, ui }: { project: DeckProject; ui: Labels }) {
     const [shot, setShot] = useState(0);
     const canSwitch = project.images.length > 0;
     const projectImage = project.images[shot];
+    const dialog = useRef<HTMLDialogElement>(null);
+    const openImage = useRef<HTMLButtonElement>(null);
 
     return (
         <article className={styles.project} aria-labelledby={titleId}>
             <div className={styles.projectMeta}>
                 <p className={styles.kind}><span aria-hidden="true" />{project.kind || ui.completed}</p>
                 <h3 id={titleId}><Link href={project.href}>{project.title}</Link></h3>
-                {project.description && <p className={styles.summary}>{project.description}</p>}
-                <Link className={styles.openProject} href={project.href}>{ui.open}<ArrowUpRight size={19} aria-hidden="true" /></Link>
             </div>
 
             <div className={styles.stage}>
@@ -79,12 +79,27 @@ function ProjectStage({ project, ui }: { project: DeckProject; ui: Labels }) {
                 </div>}
 
                 {canSwitch && <div id={`${titleId}-pane-0`} role="tabpanel" aria-labelledby={`${titleId}-mode-0`} hidden={mode !== 0}>
-                    <Link className={styles.stageImage} href={project.href} aria-label={`${ui.open}: ${project.title}`}>
+                    <button className={styles.stageImage} type="button" ref={openImage} aria-haspopup="dialog"
+                        aria-label={`${ui.enlarge}: ${project.title}`} onClick={() => dialog.current?.showModal()}>
                         <Image key={projectImage} src={projectImage} alt="" width={1000} height={600} unoptimized />
-                    </Link>
-                    {project.images.length > 1 && <div className={styles.shots} aria-label={ui.preview}>
+                        <span className={styles.expand} aria-hidden="true"><Maximize2 size={18} /></span>
+                    </button>
+                    {project.images.length > 1 && <div className={styles.shots} role="group" aria-label={ui.preview}>
                         {project.images.map((image, index) => <button key={image} type="button" aria-pressed={shot === index} onClick={() => setShot(index)} aria-label={`${ui.screenshot} ${index + 1}`}>{String(index + 1).padStart(2, '0')}</button>)}
                     </div>}
+                    <dialog ref={dialog} className={styles.imageDialog} aria-label={project.title}
+                        onClose={() => openImage.current?.focus()}
+                        onClick={event => {
+                            if (event.target !== event.currentTarget) return;
+                            const rect = event.currentTarget.getBoundingClientRect();
+                            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.currentTarget.close();
+                        }}>
+                        <div className={styles.imageDialogBar}>
+                            <span>{project.title}</span>
+                            <button type="button" aria-label={ui.close} onClick={() => dialog.current?.close()}><X size={21} aria-hidden="true" /></button>
+                        </div>
+                        <Image src={projectImage} alt={project.title} width={1600} height={1000} unoptimized />
+                    </dialog>
                 </div>}
 
                 <div id={`${titleId}-pane-1`} role={canSwitch ? 'tabpanel' : undefined}
@@ -94,6 +109,10 @@ function ProjectStage({ project, ui }: { project: DeckProject; ui: Labels }) {
                     {project.technologies.length > 0 && <div><p>{ui.technology}</p><ul>{project.technologies.map(tech => <li key={tech}>{tech}</li>)}</ul></div>}
                     {!project.role && project.technologies.length === 0 && <div><p>{ui.completed}</p><Link className={styles.factsLink} href={project.href}>{ui.open}<ArrowUpRight size={17} aria-hidden="true" /></Link></div>}
                 </div>
+            </div>
+            <div className={styles.projectInfo}>
+                {project.description && <p className={styles.summary}>{project.description}</p>}
+                <Link className={styles.openProject} href={project.href}>{ui.open}<ArrowUpRight size={19} aria-hidden="true" /></Link>
             </div>
         </article>
     );
@@ -107,7 +126,7 @@ export function ProjectDeck({ projects, locale }: { projects: DeckProject[]; loc
     if (!current) return null;
     const multi = projects.length > 1;
 
-    return <div className={styles.deck}>
+    return <div className={styles.deck} data-project-deck>
         {multi && <div role="tablist" aria-label={ui.selector} className={styles.projects}>
             {projects.map((project, index) => <button type="button" role="tab" key={project.id} id={`${uid}-tab-${index}`}
                 aria-controls={`${uid}-project-${index}`} aria-selected={project.id === current.id} tabIndex={project.id === current.id ? 0 : -1}
@@ -129,6 +148,7 @@ export function PhotoContactSheet({ photos, locale, archiveHref }: { photos: Con
     if (!photo) return null;
 
     return <figure className={styles.contactSheet}>
+        <div className={styles.contactHeader}><span>{ui.photographs}</span><span aria-hidden="true">{String(active + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</span></div>
         <Link href={photo.href} className={styles.contactPhoto}>
             <Image key={photo.id} src={photo.src} alt={photo.alt} width={900} height={720} unoptimized loading="lazy" />
         </Link>
