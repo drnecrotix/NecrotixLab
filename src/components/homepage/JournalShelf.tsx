@@ -52,9 +52,13 @@ export function JournalShelf({ books, albums, locale }: { books: JournalBook[]; 
                 <span className={styles.binding} aria-hidden="true" />
                 <span className={styles.cover}>
                     <span className={styles.imprint}><span>{volume(index + offset)}</span><span>{book.label}</span></span>
-                    {book.photo && <Image className={styles.coverPhoto} src={book.photo.cover} alt="" width={240} height={180} unoptimized loading="lazy" />}
+                    {book.photo ? <span className={styles.mount}>
+                        <Image className={styles.coverPhoto} src={book.photo.cover} alt="" width={240} height={180} unoptimized loading="lazy" />
+                    </span> : <span className={styles.stamp} aria-hidden="true"><span>✦</span></span>}
                     <span className={styles.title}>{book.title}</span>
-                    <span className={styles.cue}><Icon size={16} aria-hidden="true" />{open ? t.close : t.open}</span>
+                    <span className={styles.cue}><span aria-hidden="true"><span className={styles.imprintShort}>NL</span><span className={styles.imprintName}>NECROTIXLAB</span></span>
+                        <Icon size={15} aria-hidden="true" /><span className="sr-only">{open ? t.close : t.open}</span>
+                    </span>
                 </span>
             </button>;
         })}
