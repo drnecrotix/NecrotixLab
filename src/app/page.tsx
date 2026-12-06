@@ -51,8 +51,8 @@ export default async function HomePage() {
         }).catch(() => []) : [],
         showPosts ? prisma.post.findMany({ ...publicPostQuery, take: postLimit }).catch(() => []) : [],
         access.projects && homepage.showProjects ? prisma.project.findMany({
-            where: { status: 'COMPLETED', OR: [{ publishedAt: null }, { publishedAt: { lte: now } }] },
-            orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+            where: { status: { in: ['COMPLETED', 'ONGOING'] }, OR: [{ publishedAt: null }, { publishedAt: { lte: now } }] },
+            orderBy: [{ status: 'desc' }, { sortOrder: 'asc' }, { createdAt: 'desc' }],
             // Look past the display limit so a real image can lead the page
             // even when an earlier project has no artwork.
             take: 16,
@@ -69,7 +69,8 @@ export default async function HomePage() {
     ]);
 
     const projects = cmsProjects.map(cmsProjectToPortfolioProject)
-        .sort((a, b) => Number(Boolean(b.image || b.galleryImages?.length)) - Number(Boolean(a.image || a.galleryImages?.length)))
+        .sort((a, b) => Number(b.status === 'completed') - Number(a.status === 'completed')
+            || Number(Boolean(b.image || b.galleryImages?.length)) - Number(Boolean(a.image || a.galleryImages?.length)))
         .slice(0, Math.min(HOME_SECTION_LIMIT, homepage.homeProjectLimit));
 
     const posts = [...poetry, ...recentPosts.filter(post => post.id !== poetry[0]?.id)].slice(0, postLimit);

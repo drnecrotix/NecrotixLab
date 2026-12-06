@@ -9,6 +9,7 @@ import type { Project } from '@/types';
 import styles from '@/components/homepage/EditorialHome.module.css';
 import { HeroVisual } from '@/components/sections/HeroVisual';
 import { HomeStory } from '@/components/homepage/HomeStory';
+import { PracticeMap } from '@/components/homepage/PracticeMap';
 
 type ProjectKind = 'client' | 'product';
 
@@ -94,10 +95,8 @@ function selectWorks(projects: Project[], kinds?: Props['projectKinds']) {
     const client = completed.find(project => kindFor(project, kinds) === 'client');
     const product = completed.find(project => kindFor(project, kinds) === 'product');
     const chosen = [client, product].filter((project): project is Project => Boolean(project));
-    if (chosen.length < 2) {
-        chosen.push(...completed.filter(project => !chosen.includes(project)).slice(0, 2 - chosen.length));
-    }
-    return chosen;
+    const ongoing = projects.filter(project => project.status === 'ongoing' && project.slug && project.title);
+    return [...chosen, ...completed.filter(project => !chosen.includes(project)), ...ongoing].slice(0, 5);
 }
 
 function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
@@ -123,7 +122,7 @@ export default function HomeClient({
         const kind = kindFor(project, projectKinds);
         return {
             id: project.id, title: project.title, href: projectHref(project), description: project.description,
-            kind: kind ? t[kind] : undefined, role: project.role,
+            kind: kind ? t[kind] : undefined, status: project.status === 'completed' ? t.completed : t.ongoing, role: project.role,
             images: [...new Set([project.image, ...(project.galleryImages || [])].map(imageUrl).filter(Boolean))].slice(0, 4),
             technologies: [...new Set(project.techStack || [])].filter(Boolean).slice(0, 8),
         };
@@ -139,22 +138,21 @@ export default function HomeClient({
     const poem = journal.find(isPoem);
     const verse = poem ? (poem.content.text?.trim().split(/\r?\n/).filter(line => line.trim()).slice(0, 4).join('\n') || poem.excerpt || '').slice(0, 360) : '';
     const otherPosts = journal.filter(post => post !== poem).slice(0, 2);
-    const poemCategory = poem?.category && /^(poetry|поезия)$/i.test(poem.category.trim()) ? poem.categorySlug : '';
-    const poetryHref = internalLink(links?.poetry, '/blog?category=' + encodeURIComponent(poemCategory || 'poetry'));
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
     const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
+    const hasJournal = Boolean(poem || otherPosts.length);
     const hasLab = content.showServicesAndLab || content.showEngineering;
     const sections = [
-        works.length > 0 && 'projects', contactPhotos.length > 0 && 'photo', Boolean(poem) && 'poetry', otherPosts.length > 0 && 'journal', hasLab && 'lab',
+        works.length > 0 && 'projects', contactPhotos.length > 0 && 'photo', hasJournal && 'journal', hasLab && 'lab',
     ].filter(Boolean);
     const number = (section: string) => sections.indexOf(section) + 1;
     const hasBelowHero = sections.length > 0;
     const directory = [
-        content.showServicesAndLab && { href: '/services', label: t.services },
-        content.showServicesAndLab && { href: '/lab', label: t.exploreLab },
-        content.showEngineering && { href: internalLink(content.engineeringButtonUrl, '/services#engineering'), label: content.engineeringButtonLabel || 'CAD & CNC' },
-        access.wiki && { href: '/wiki', label: t.wiki },
+        content.showServicesAndLab && { href: '/services', label: t.services, kind: 'services' as const },
+        content.showServicesAndLab && { href: '/lab', label: t.exploreLab, kind: 'lab' as const },
+        content.showEngineering && { href: internalLink(content.engineeringButtonUrl, '/services#engineering'), label: content.engineeringButtonLabel || 'CAD & CNC', kind: 'engineering' as const },
+        access.wiki && { href: '/wiki', label: t.wiki, kind: 'wiki' as const },
     ].filter(entry => entry !== false);
 
     return (
@@ -167,17 +165,23 @@ export default function HomeClient({
                 canShowWorkspace={access.projects}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
-                <HomeStory projects={works} photos={contactPhotos} locale={locale} photographyHref={photographyHref}
-                    poem={poem ? { title: poem.title, href: postHref(poem), verse, archiveHref: poetryHref } : undefined} />
+                <HomeStory projects={works} photos={contactPhotos} locale={locale} photographyHref={photographyHref} showJournal={hasJournal} />
 
-                {otherPosts.length > 0 && <section className={styles.section} aria-labelledby="home-journal-title">
+                {hasJournal && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
                     <SectionHeading id="home-journal-title" index={number('journal')} title={locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal}
                         action={<TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>} />
-                    <ul className={styles.journal} role="list">
+                    {poem && <article className={styles.journalPoem} aria-labelledby="journal-poem-title">
+                        <div className={styles.poemHeading}>
+                            <p>{t.poetry}</p>
+                            <h3 id="journal-poem-title"><Link href={postHref(poem)}>{poem.title}<ArrowUpRight size={22} aria-hidden="true" /></Link></h3>
+                        </div>
+                        {verse && <p className={styles.poemVerse}>{verse}</p>}
+                    </article>}
+                    {otherPosts.length > 0 && <ul className={styles.journal} role="list">
                         {otherPosts.map(post => <li key={post.id}><Link href={postHref(post)}>
                             <strong>{post.title}</strong><span>{post.category || post.typeLabel}</span><ArrowUpRight size={18} aria-hidden="true" />
                         </Link></li>)}
-                    </ul>
+                    </ul>}
                 </section>}
 
                 {hasBio && !content.showHero && <section className={styles.section} aria-labelledby="home-about-title">
@@ -194,11 +198,7 @@ export default function HomeClient({
 
                 {hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
                     <SectionHeading id="home-lab-title" index={number('lab')} title={t.technology} />
-                    <ul className={styles.directory} role="list">
-                        {directory.map(({ href, label }) => <li key={label}><Link href={href}>
-                            <span>{label}</span><ArrowUpRight size={22} aria-hidden="true" />
-                        </Link></li>)}
-                    </ul>
+                    <PracticeMap entries={directory} locale={locale} />
                 </section>}
             </div>
         </main>
