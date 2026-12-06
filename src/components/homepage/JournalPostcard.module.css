@@ -117,28 +117,29 @@
     .scene[data-flipped=true] .viewerFace, .scene[data-flipped=false] .back { visibility: hidden; }
 }
 
-.viewer { padding: clamp(.65rem, 2.4vw, 1.5rem); }
-.viewerHeader { display: flex; justify-content: space-between; align-items: center; gap: .55rem; }
+.viewer { position: relative; padding: clamp(.65rem, 2.4vw, 1.5rem); }
+.viewerHeader { margin-block-end: .65rem; }
 .viewerHeader h3 { font: 650 clamp(1.2rem, 4vw, 2rem)/1.13 Georgia, serif; overflow-wrap: anywhere; }
-.viewerHeader button, .toolbar button, .aboutButton {
-    min-height: 44px; min-width: 44px; padding: .25rem .4rem; border: 1px solid currentColor;
-    font: 650 .77rem/1.2 system-ui, sans-serif;
-}
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-block: .6rem; }
-.toolbar button:disabled { opacity: .43; }
-.toolbar output { min-width: 3.25rem; text-align: center; font: .78rem ui-monospace, monospace; }
 .viewerFace, .viewer .back { padding: .5rem; }
-.viewerFace { cursor: pointer; }
+.viewerFace { cursor: pointer; touch-action: none; }
 .zoomFrame {
     display: block; position: relative; overflow: hidden; min-width: 0;
-    height: clamp(13rem, 48dvh, 29rem); container-type: size; background: #1b1817;
+    width: 100%; max-height: min(58dvh, 29rem); align-self: center; background: #1b1817;
 }
 .zoomFrame img {
     display: block; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
     max-width: none; width: 100%; height: 100%; object-fit: contain;
-    transform: rotate(var(--rotate)) scale(var(--zoom));
+    transform: scale(var(--zoom));
 }
-.zoomFrame[data-sideways=true] img { width: 100cqh; height: 100cqw; }
-.aboutButton { margin-block-start: .55rem; }
 .viewer .back { min-height: 13rem; }
 .viewer .back blockquote { max-width: 57ch; padding-block: .85rem; }
+
+.quietClose {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap;
+}
+.quietClose:focus-visible {
+    z-index: 1; inset: .65rem .65rem auto auto; width: auto; height: auto;
+    clip-path: none; background: var(--home-dialog-bg, #f8f2e7); color: inherit;
+    min-height: 44px; padding: .3rem .6rem;
+}

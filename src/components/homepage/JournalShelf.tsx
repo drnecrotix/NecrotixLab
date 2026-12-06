@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, Minus } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import styles from './JournalShelf.module.css';
 import { HomeDialog } from './HomeDialog';
@@ -77,8 +77,8 @@ export function JournalShelf({ books, locale }: { books: JournalBook[]; locale: 
             {current && <article className={styles.spread} data-journal-pages key={current.href}>
                 <div className={styles.leaf}>
                     <header className={styles.pageHeader}>
-                        <p className={styles.folio}>{volume(active)} / {current.label}</p>
-                        <button type="button" aria-label={t.close} onClick={() => dialog.current?.close()}><Minus size={16} aria-hidden="true" /></button>
+                        <p className={styles.folio}>{current.label}</p>
+                        <button type="button" aria-label={t.close} onClick={() => dialog.current?.close()}><X size={16} aria-hidden="true" /></button>
                     </header>
                     <h3 id={uid + '-title'}>{current.title}</h3>
                     <Link href={current.href}>{t.read}<ArrowUpRight size={17} aria-hidden="true" /></Link>
@@ -86,6 +86,7 @@ export function JournalShelf({ books, locale }: { books: JournalBook[]; locale: 
                 {current.excerpt && <div className={styles.quotePage}>
                     <blockquote className={styles.quote} data-verse={current.verse === true} cite={current.href}>{current.excerpt}</blockquote>
                 </div>}
+                <span className={styles.pageNumber} aria-hidden="true">{volume(active)}</span>
             </article>}
         </HomeDialog>
     </div>;
