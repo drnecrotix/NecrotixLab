@@ -39,6 +39,10 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
         await expect(originals.locator('a')).toHaveCount(2);
         await expect(rail.getByRole('link')).toHaveCount(1);
         await expect(rail.locator('[data-loop-copy] [data-project-console]')).toHaveCount(4);
+        if ((page.viewportSize()?.width ?? 0) <= 560) {
+            const ratio = await current.evaluate(slide => slide.getBoundingClientRect().width / slide.parentElement!.clientWidth);
+            expect(ratio).toBeCloseTo(.78, 2);
+        }
         const peeks = await rail.evaluate(node => {
             const active = node.querySelector('[data-current=true]');
             const bounds = node.getBoundingClientRect();

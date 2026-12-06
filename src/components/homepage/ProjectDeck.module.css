@@ -116,6 +116,9 @@
 .projectLink { display: block; color: inherit; text-decoration: none; }
 @media (hover: hover) { .projectLink:hover .frame { filter: brightness(1.05); } }
 .track:focus-visible, .projectLink:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (max-width: 35rem) {
+    .track:not([data-single=true]) { --frame-width: 78%; }
+}
 @media (min-width: 48rem) {
     .track { --frame-width: 58%; --tilt-angle: -29deg; --frame-shrink: .22; --preview-shift: -12%; }
     .track[data-single=true] { --frame-width: 100%; }
