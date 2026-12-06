@@ -32,20 +32,31 @@
 @keyframes nudge-down { 0%, 62%, 100% { transform: translateY(0); } 80% { transform: translateY(.32rem); } }
 
 .profileTab {
+    display: flex;
+    align-items: center;
+    width: 44px;
+    flex: none;
+    cursor: pointer;
+}
+.mobileProfileTab {
     position: absolute;
     top: 50%;
     left: 0;
     transform: translateY(-50%);
     z-index: 30;
+}
+.profileTab span {
     display: grid;
     place-items: center;
-    width: 44px;
-    min-height: 6rem;
-    max-height: 45%;
-    padding-block: .75rem;
+    writing-mode: vertical-rl;
+    overflow-wrap: anywhere;
+    width: 28px;
+    min-height: 9rem;
+    max-height: max(9rem, min(48svh, 15rem));
+    padding: .8rem .2rem;
     border: 1px solid #e4e4e7;
     border-left: 0;
-    border-radius: 0 1.25rem 1.25rem 0;
+    border-radius: 0 .9rem .9rem 0;
     background: white;
     color: #18181b;
     box-shadow: .2rem .35rem 1.3rem #0003;
@@ -54,11 +65,11 @@
     text-transform: uppercase;
     letter-spacing: .22em;
 }
-.profileTab span { writing-mode: vertical-rl; overflow-wrap: anywhere; max-height: 100%; }
-.profileTab:focus-visible, .scrollCue:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.profileTab:focus-visible { outline: none; }
+.profileTab:focus-visible span, .scrollCue:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
 @media (max-width: 1023px) {
-    .slideBody[data-has-profile] { padding-left: 1.85rem; }
+    .slideBody[data-has-profile] { padding-left: 1.65rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -92,7 +103,7 @@
 }
 .profileDrawer::backdrop { background: rgb(0 0 0 / .55); }
 .profileDrawer[open] { animation: hero-profile-in 320ms cubic-bezier(.16, 1, .3, 1) both; }
-.profileDrawerInner { padding: .8rem clamp(.8rem, 3vw, 1.5rem) 1.25rem; }
+.profileDrawerInner { padding: .8rem clamp(.8rem, 3vw, 1.5rem) max(.8rem, env(safe-area-inset-bottom, 0px)); }
 .profileDrawerHeader { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .7rem; }
 .profileDrawerHeader p { font-size: .79rem; letter-spacing: .12em; font-weight: 750; overflow-wrap: anywhere; }
 .profileDrawerHeader button { display: grid; min-width: 44px; min-height: 44px; place-items: center; border-radius: 50%; border: 1px solid hsl(var(--foreground) / .25); }
