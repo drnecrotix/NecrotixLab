@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDownRight, ArrowUpRight, Plus } from 'lucide-react';
-import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { ProjectDeck, type ContactPhoto, type DeckProject } from './ProjectDeck';
 import styles from './HomeStory.module.css';
 
@@ -34,7 +34,6 @@ export function HomeStory({ projects, photos, poem, locale, photographyHref }: {
     photographyHref: string;
 }) {
     const t = locale === 'bg' ? copy.bg : copy.en;
-    const container = useRef<HTMLDivElement>(null);
     const [active, setActive] = useState('');
     const [frame, setFrame] = useState(0);
     const project = projects[0];
@@ -47,29 +46,6 @@ export function HomeStory({ projects, photos, poem, locale, photographyHref }: {
         ...(hasPhoto ? [{ id: 'home-photography', mark: t.photo }] : []),
         ...(hasPoem ? [{ id: 'home-poetry', mark: t.words }] : []),
     ];
-
-    useEffect(() => {
-        const sections = Array.from(container.current?.querySelectorAll<HTMLElement>('[data-story-scene]') ?? []);
-        if (!sections.length) return;
-        let raf = 0;
-        const update = () => {
-            if (raf) return;
-            raf = window.requestAnimationFrame(() => {
-                raf = 0;
-                const line = window.innerHeight * .42;
-                const chapter = sections.filter(section => section.getBoundingClientRect().top <= line).at(-1) ?? sections[0];
-                if (chapter) setActive(chapter.id);
-            });
-        };
-        window.addEventListener('scroll', update, { passive: true, capture: true });
-        window.addEventListener('resize', update);
-        update();
-        return () => {
-            window.removeEventListener('scroll', update, true);
-            window.removeEventListener('resize', update);
-            window.cancelAnimationFrame(raf);
-        };
-    }, [hasWork, hasPhoto, hasPoem]);
 
     const jump = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -87,7 +63,7 @@ export function HomeStory({ projects, photos, poem, locale, photographyHref }: {
     const counter = (id: string) => number(chapters.findIndex(ch => ch.id === id));
     const mark = (id: string, label: string) => <p className={styles.marker}><span>{counter(id)}</span>{label}</p>;
 
-    return <div ref={container} data-home-story className={styles.story}>
+    return <div data-home-story className={styles.story}>
         <div className={styles.reel}>
             <p>{chapters.length === 3 ? t.reel : locale === 'bg' ? 'Избрано от студиото' : 'From the studio'}</p>
             <ol>

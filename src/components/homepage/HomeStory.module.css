@@ -183,3 +183,17 @@
     .photoImage img { animation: expose 200ms ease-out both; }
 }
 @keyframes expose { from { opacity: .72; } to { opacity: 1; } }
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .projectFrame img, .photoImage img {
+            transform: none;
+            transition: none;
+            animation: approach linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 43%;
+        }
+        [data-current="true"] .projectFrame img, [data-current="true"] .photoImage img { transform: none; }
+    }
+}
+@keyframes approach { from { scale: 1.04; } to { scale: 1; } }
