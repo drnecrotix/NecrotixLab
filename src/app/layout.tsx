@@ -9,6 +9,7 @@ import { defaultHomepageContent, normalizeHomepageContent, parseCustomMetaTags }
 import { absoluteSocialMediaUrl, getPublicSiteUrl, socialImageDescriptor } from '@/lib/social-metadata';
 import { defaultPwaSettings, resolvedPwaIconUrls } from '@/lib/pwa-settings';
 import { appleSplashStartupImages } from '@/lib/pwa-icons';
+import { browserFavicon } from '@/lib/favicon';
 import { getPwaSettings } from '@/lib/pwa-settings.server';
 import { NativePwaLayer } from '@/components/pwa/NativePwaLayer';
 import { PodcastPlaybackProvider } from '@/components/podcast/PodcastPlaybackProvider';
@@ -34,14 +35,16 @@ export async function generateMetadata(): Promise<Metadata> {
     let general = defaultGeneralSiteSettings;
     let homepage = defaultHomepageContent;
     let pwa = defaultPwaSettings;
+    let faviconRevision = '';
 
     try {
         const [settings, pwaSettings] = await Promise.all([
             prisma.siteSettings.findUnique({ where: { id: 'default' } }),
-            getPwaSettings(),
+            getPwaSettings().catch(() => defaultPwaSettings),
         ]);
         seo = normalizeSeoDefaults(settings?.seoDefaults);
         general = normalizeGeneralSiteSettings(settings);
+        faviconRevision = settings?.updatedAt?.toISOString() ?? '';
         homepage = normalizeHomepageContent(settings?.homepageContent);
         pwa = pwaSettings;
     } catch {
@@ -118,8 +121,7 @@ export async function generateMetadata(): Promise<Metadata> {
         robots,
         verification: seo.googleVerification ? { google: seo.googleVerification } : undefined,
         icons: {
-            icon: [{ url: favicon }],
-            shortcut: [{ url: favicon }],
+            ...browserFavicon(favicon, faviconRevision, normalizedSiteUrl),
             apple: [{ url: pack.icon180, sizes: '180x180' }],
         },
     };

@@ -4,7 +4,7 @@ import React, { type PointerEvent, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion, useMotionTemplate, useSpring } from "framer-motion";
 import Link from "next/link";
 import styles from "./HeroVisual.module.css";
-import { Github, Linkedin, Instagram, Bot, Zap, ExternalLink, MessageSquare } from 'lucide-react';
+import { Github, Linkedin, Instagram, Bot, Zap, ExternalLink, MessageSquare, X } from 'lucide-react';
 import gsap from "gsap";
 import { ProfileCard } from "@/components/ui/profile-card";
 import { Spotlight } from "@/components/ui/spotlight-new";
@@ -55,13 +55,30 @@ export function HeroVisual({
     }
   };
   const [showProfile, setShowProfile] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const drawerTrigger = useRef<HTMLButtonElement>(null);
+  const drawerClose = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const original = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = original; };
+  }, [drawerOpen]);
+  const openDrawer = () => {
+    const panel = drawer.current;
+    if (!panel || panel.open) return;
+    panel.showModal();
+    setDrawerOpen(true);
+    drawerClose.current?.focus();
+  };
   const bg = locale === "bg";
   const workspace = canShowWorkspace && /^(?:\/(?![\/\\])|https:\/\/)/i.test(content.workspaceUrl) && !content.workspaceUrl.includes("\\") ? content.workspaceUrl : undefined;
-  const profileCard = () => <ProfileCard
+  const profileCard = (compact = false) => <ProfileCard compact={compact}
       name={identity.name} title={content.profileTitle} description={content.profileDescription}
       imageUrl={content.profileImage || identity.avatar || '/dr-necrotix-mark.svg'}
       githubUrl={identity.githubUrl || '#'} linkedinUrl={identity.linkedinUrl || '#'} instagramUrl={identity.instagramUrl || '#'}
-      className="!max-w-4xl origin-left md:scale-[0.8]"
+      className={compact ? "!px-0" : "!max-w-4xl origin-left md:scale-[0.8]"}
   />;
   const [tooltip, setTooltip] = useState<{ show: boolean; text: string; x: number; y: number; icon: 'zap' | 'bot' | null }>({ show: false, text: '', x: 0, y: 0, icon: null });
 
@@ -190,11 +207,26 @@ export function HeroVisual({
           {shortcuts.length > 0 && <nav className={styles.shortcuts} aria-label={bg ? "Разгледай NecrotixLab" : "Explore NecrotixLab"}>
             {shortcuts.map(({ href, label }) => <Link key={href} href={href}>{label}</Link>)}
           </nav>}
-          {content.showCapabilities && <details data-home-bio className="relative z-20 lg:hidden">
-            <summary className="flex min-h-11 cursor-pointer items-center text-xs font-bold tracking-widest">{content.availabilityLabel}</summary>
-            {profileCard()}
-            {wikiHref && <Link href={wikiHref} className="inline-flex min-h-11 items-center underline">{bg ? "Пълен профил" : "Full profile"}</Link>}
-          </details>}
+          {content.showCapabilities && <div className="relative z-20 lg:hidden">
+            <button type="button" ref={drawerTrigger} data-home-bio aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls="hero-profile-drawer"
+              className="flex min-h-11 cursor-pointer items-center text-xs font-bold tracking-widest" onClick={openDrawer}>{content.availabilityLabel}</button>
+            <dialog ref={drawer} id="hero-profile-drawer" className={styles.profileDrawer} aria-labelledby="hero-profile-title"
+              onClose={() => { setDrawerOpen(false); drawerTrigger.current?.focus(); }}
+              onClick={event => {
+                if (event.target !== event.currentTarget) return;
+                const bounds = event.currentTarget.getBoundingClientRect();
+                if (event.clientX > bounds.right || event.clientY > bounds.bottom || event.clientY < bounds.top) event.currentTarget.close();
+              }}>
+              <div className={styles.profileDrawerInner}>
+                <div className={styles.profileDrawerHeader}>
+                  <p id="hero-profile-title">{content.availabilityLabel}</p>
+                  <button type="button" ref={drawerClose} aria-label={bg ? "Затвори профила" : "Close profile"} onClick={() => drawer.current?.close()}><X size={20} aria-hidden="true" /></button>
+                </div>
+                {drawerOpen && profileCard(true)}
+                {wikiHref && <Link href={wikiHref} onClick={() => drawer.current?.close()} className="mt-4 inline-flex min-h-11 items-center underline">{bg ? "Пълен профил" : "Full profile"}</Link>}
+              </div>
+            </dialog>
+          </div>}
         </div>
       </div>
 

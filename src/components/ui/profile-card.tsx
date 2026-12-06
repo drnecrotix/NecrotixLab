@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Github, Linkedin, Instagram, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,7 @@ export interface ProfileCardProps {
   instagramUrl?: string;
   className?: string;
   onClose?: () => void;
+  compact?: boolean;
 }
 
 export function ProfileCard(props: ProfileCardProps) {
@@ -27,9 +28,11 @@ export function ProfileCard(props: ProfileCardProps) {
     linkedinUrl = "#",
     instagramUrl = "#",
     className,
+    compact = false,
     onClose
   } = props;
 
+  const reducedMotion = useReducedMotion();
   const safeImageUrl = imageUrl || "/dr-necrotix-mark.svg";
   const socialIcons = [
     { icon: Github, url: githubUrl, label: "GitHub" },
@@ -49,7 +52,7 @@ export function ProfileCard(props: ProfileCardProps) {
         </button>
       )}
 
-      <div className='hidden md:flex relative items-center'>
+      <div className={cn('hidden relative items-center', !compact && 'md:flex')}>
         <div className='w-[480px] h-[480px] rounded-[2.5rem] overflow-hidden bg-gray-200 dark:bg-gray-800 flex-shrink-0 shadow-2xl relative z-0'>
           {/* CMS media can live on R2, another HTTPS CDN, or local /uploads. A native img avoids coupling this user-selected asset to Next Image's build-time host allowlist. */}
           { }
@@ -65,7 +68,7 @@ export function ProfileCard(props: ProfileCardProps) {
           />
         </div>
         <motion.div
-          initial={{ opacity: 0, x: 40 }}
+          initial={reducedMotion ? false : { opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className='bg-white dark:bg-[#161616] rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.1)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.5)] p-10 ml-[-100px] z-10 w-[600px] border border-black/5 dark:border-white/5 flex flex-col justify-center'
@@ -95,10 +98,10 @@ export function ProfileCard(props: ProfileCardProps) {
       </div>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={reducedMotion ? false : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className='md:hidden max-w-sm mx-auto text-center bg-white dark:bg-zinc-900 p-6 rounded-[2.5rem] shadow-2xl border border-white/5'
+        className={cn('max-w-sm mx-auto text-center bg-white dark:bg-zinc-900 p-6 rounded-[2.5rem] shadow-2xl border border-white/5', !compact && 'md:hidden')}
       >
         <div className='w-full aspect-square bg-gray-200 dark:bg-gray-700 rounded-3xl overflow-hidden mb-6 flex items-center justify-center'>
           { }

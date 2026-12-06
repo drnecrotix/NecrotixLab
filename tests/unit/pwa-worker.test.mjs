@@ -18,7 +18,7 @@ test('activation preserves caches belonging to other applications', async () => 
 });
 test('generated icons, manifest and private routes bypass offline cache', () => {
     const {events} = harness();
-    for (const path of ['/admin', '/api/media', '/pwa/icon/192?v=new', '/manifest.webmanifest']) {
+    for (const path of ['/admin', '/api/media', '/pwa/icon/192?v=new', '/manifest.webmanifest', '/favicon.ico?v=new']) {
         events.fetch({request: {method:'GET', url:'https://example.com'+path, mode:'navigate'}, respondWith: () => assert.fail('Must bypass cache')});
     }
 });

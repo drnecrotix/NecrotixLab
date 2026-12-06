@@ -7,6 +7,7 @@ import type { PublicPost } from '@/lib/cms-posts';
 import type { Project } from '@/types';
 import styles from '@/components/homepage/EditorialHome.module.css';
 import { HeroVisual } from '@/components/sections/HeroVisual';
+import { PhotoContactSheet, ProjectDeck } from '@/components/homepage/ProjectDeck';
 
 type ProjectKind = 'client' | 'product';
 
@@ -75,10 +76,6 @@ function kindFor(project: Project, kinds?: Props['projectKinds']): ProjectKind |
     return undefined;
 }
 
-function projectImage(project: Project): string {
-    return imageUrl(project.image) || (project.galleryImages || []).map(imageUrl).find(Boolean) || '';
-}
-
 function projectHref(project: Project) {
     return '/projects/' + encodeURIComponent(project.slug);
 }
@@ -106,35 +103,27 @@ function TextLink({ href, children }: { href: string; children: React.ReactNode 
     return <Link className={styles.textLink} href={href}>{children}</Link>;
 }
 
-function ProjectRow({ project, kind, t }: { project: Project; kind?: ProjectKind; t: HomeCopy }) {
-    const image = projectImage(project);
-    const href = projectHref(project);
-    return (
-        <article className={styles.work}>
-            <div className={styles.workText}>
-                <p className={styles.kicker}>{[kind ? t[kind] : '', t.completed].filter(Boolean).join(' · ')}</p>
-                <h3><Link href={href}>{project.title}</Link></h3>
-                {project.description && <p className={styles.description}>{project.description}</p>}
-                {project.role && <p className={styles.credit}>{t.role}: {project.role}</p>}
-                <TextLink href={href}>{t.viewProject}<span className={styles.srOnly}>: {project.title}</span></TextLink>
-            </div>
-            {image && <Link href={href} className={styles.workImage} aria-label={t.viewProject + ': ' + project.title}>
-                <Image src={image} alt="" width={840} height={540} unoptimized />
-            </Link>}
-        </article>
-    );
-}
-
 export default function HomeClient({
     content, identity, posts, projects, galleryItems, locale = 'en', access = defaultAccess, projectKinds, links,
 }: Props) {
     const t = locale === 'bg' ? copy.bg : copy.en;
     const projectList = access.projects && content.showProjects ? projects : [];
-    const works = selectWorks(projectList, projectKinds);
+    const works = selectWorks(projectList, projectKinds).map(project => {
+        const kind = kindFor(project, projectKinds);
+        return {
+            id: project.id, title: project.title, href: projectHref(project), description: project.description,
+            kind: kind ? t[kind] : undefined, role: project.role,
+            images: [...new Set([project.image, ...(project.galleryImages || [])].map(imageUrl).filter(Boolean))].slice(0, 4),
+            technologies: [...new Set(project.techStack || [])].filter(Boolean).slice(0, 8),
+        };
+    });
     const photos = access.gallery && content.showGallery
         ? galleryItems.filter(item => item.creativeType === 'photography' && item.type === 'image' && item.isVisible && !item.isNsfw && item.slug && imageUrl(item.thumbnailUrl || item.mediaUrl))
         : [];
-    const photo = photos[0];
+    const contactPhotos = photos.slice(0, 4).map(photo => ({
+        id: photo.id, title: photo.title, alt: photo.altText || photo.title,
+        src: imageUrl(photo.thumbnailUrl || photo.mediaUrl), href: galleryItemHref(photo.slug),
+    }));
     const journal = access.blog && content.showBlogPosts ? posts.filter(post => post.slug && post.title) : [];
     const poem = journal.find(isPoem);
     const verse = poem ? (poem.content.text?.trim().split(/\r?\n/).filter(line => line.trim()).slice(0, 4).join('\n') || poem.excerpt || '').slice(0, 360) : '';
@@ -168,18 +157,13 @@ export default function HomeClient({
                         <h2 id="projects-title">{locale === 'bg' ? t.work : content.homeProjectsTitle || t.work}</h2>
                         <TextLink href="/projects">{t.allWork}</TextLink>
                     </div>
-                    {works.map(project => <ProjectRow key={project.id} project={project} kind={kindFor(project, projectKinds)} t={t} />)}
+                    <ProjectDeck projects={works} locale={locale} />
                 </section>}
 
-                {(photo || poem) && <section className={styles.section} aria-labelledby="home-personal-title">
+                {(contactPhotos.length > 0 || poem) && <section className={styles.section} aria-labelledby="home-personal-title">
                     <div className={styles.sectionHeader}><h2 id="home-personal-title">{t.personal}</h2></div>
                     <div className={styles.personal}>
-                        {photo && <figure className={styles.personalPhoto}>
-                            <Link className={styles.photoImage} href={galleryItemHref(photo.slug)}>
-                                <Image src={imageUrl(photo.thumbnailUrl || photo.mediaUrl)} alt={photo.altText || photo.title} width={900} height={720} unoptimized loading="lazy" />
-                            </Link>
-                            <figcaption className={styles.imageCaption}><span>{photo.title}</span><TextLink href={photographyHref}>{t.allPhotos}</TextLink></figcaption>
-                        </figure>}
+                        {contactPhotos.length > 0 && <PhotoContactSheet photos={contactPhotos} locale={locale} archiveHref={photographyHref} />}
                         {poem && <article className={styles.poem}>
                             <p className={styles.kicker}>{t.poetry}</p>
                             <h3><Link href={postHref(poem)}>{poem.title}</Link></h3>
