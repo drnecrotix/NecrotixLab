@@ -2,6 +2,7 @@
 
 import { useState, type MouseEvent } from 'react';
 import { ProjectDeck, type DeckProject } from './ProjectDeck';
+import { StudioHeading } from './StudioHeading';
 import styles from './HomeStory.module.css';
 
 type Chapter = { id: string; mark: string };
@@ -52,7 +53,7 @@ export function HomeStory({ projects, collectionLabel, locale }: {
         </div>
 
         {project && <section tabIndex={-1} id="home-projects" aria-labelledby="projects-title" data-story-scene="work" data-current={current === 'home-projects'} className={styles.work}>
-            <h2 id="projects-title">{t.work}</h2>
+            <StudioHeading id="projects-title" title={t.work} tone="projects" />
             <ProjectDeck projects={projects} locale={locale} />
         </section>}
 

@@ -9,6 +9,7 @@ import type { Project } from '@/types';
 import styles from '@/components/homepage/EditorialHome.module.css';
 import { HeroVisual } from '@/components/sections/HeroVisual';
 import { HomeStory } from '@/components/homepage/HomeStory';
+import { StudioHeading, type StudioHeadingTone } from '@/components/homepage/StudioHeading';
 import { PracticeMap } from '@/components/homepage/PracticeMap';
 import { JournalShelf } from '@/components/homepage/JournalShelf';
 import { JournalPostcard, type JournalPhoto } from '@/components/homepage/JournalPostcard';
@@ -127,10 +128,10 @@ function TextLink({ href, children }: { href: string; children: React.ReactNode 
     return <Link className={styles.textLink} href={href}>{children}</Link>;
 }
 
-function SectionHeading({ id, title, action }: { id: string; title: string; action?: React.ReactNode }) {
+function SectionHeading({ id, title, tone, action }: { id: string; title: string; tone: StudioHeadingTone; action?: React.ReactNode }) {
     return <div className={styles.sectionHeader}>
         <div className={styles.sectionTitle}>
-            <h2 id={id}>{title}</h2>
+            <StudioHeading id={id} title={title} tone={tone} />
         </div>
         {action}
     </div>;
@@ -198,7 +199,7 @@ export default function HomeClient({
                 <HomeStory projects={works} collectionLabel={collectionTitle} locale={locale} />
 
                 {collectionTitle && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
-                    <SectionHeading id="home-journal-title" title={collectionTitle} action={
+                    <SectionHeading id="home-journal-title" tone="journal" title={collectionTitle} action={
                         <div className={styles.collectionLinks}>
                             {hasJournal && <TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>}
                             {hasPhotography && <TextLink href={photographyHref}>{t.allPhotos}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>}
@@ -228,7 +229,7 @@ export default function HomeClient({
                 </section>}
 
                 {hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
-                    <SectionHeading id="home-lab-title" title={t.technology} />
+                    <SectionHeading id="home-lab-title" tone="practice" title={t.technology} />
                     <PracticeMap entries={directory} locale={locale} />
                 </section>}
             </div>
