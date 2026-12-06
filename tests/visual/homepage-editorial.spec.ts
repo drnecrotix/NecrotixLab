@@ -17,12 +17,22 @@ for (const theme of ['light', 'dark']) {
         await expect(page.getByText('Loading', { exact: true })).toHaveCount(0);
 
         if ((page.viewportSize()?.width || 0) < 1024) {
-            const profile = hero.locator('details[data-home-bio]');
-            await expect(profile.locator('a[href="/wiki"]')).toBeHidden();
-            await profile.locator('summary').tap();
-            await expect(profile.locator('a[href="/wiki"]')).toBeVisible();
-            await profile.locator('summary').tap();
-            await expect(profile.locator('a[href="/wiki"]')).toBeHidden();
+            const profile = hero.locator('[data-home-bio]');
+            const panel = hero.locator('#hero-profile-drawer');
+            await expect(panel).toBeHidden();
+            await profile.tap();
+            await expect(panel.locator('a[href="/wiki"]')).toBeVisible();
+            await expect.poll(async () => panel.evaluate(element => {
+                const bounds = element.getBoundingClientRect();
+                return Math.abs(bounds.left) < 2 && bounds.right < window.innerWidth - 20;
+            })).toBe(true);
+            await page.keyboard.press('Escape');
+            await expect(panel).toBeHidden();
+            await expect(profile).toBeFocused();
+            await profile.tap();
+            await expect(panel).toBeVisible();
+            await page.mouse.click((page.viewportSize()?.width ?? 390) - 6, 40);
+            await expect(panel).toBeHidden();
         } else {
             const profile = hero.locator('[data-desktop-profile]');
             await profile.press('Enter');

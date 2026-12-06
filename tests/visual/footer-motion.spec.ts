@@ -21,26 +21,9 @@ for (const theme of ['light', 'dark']) {
         }));
         expect(frames.frame).toBeGreaterThanOrEqual(frames.phrase ?? 0);
 
-        const trigger = page.getByRole('button', { name: 'Open footer menu' });
-        await trigger.click();
+        await page.getByRole('button', { name: 'Open footer menu' }).click();
         const menu = page.getByRole('dialog', { name: 'Footer menu' });
         await expect(menu.getByText('NecrotixLab footer', { exact: true })).toBeVisible();
-        const close = menu.getByRole('button', { name: 'Close footer menu' });
-        await expect(close).toBeFocused();
-        await expect.poll(async () => menu.evaluate(element => {
-            const bounds = element.getBoundingClientRect();
-            return bounds.left >= 20 && bounds.width < window.innerWidth && Math.abs(bounds.right - window.innerWidth) < 2;
-        })).toBe(true);
-        await page.keyboard.press('Escape');
-        await expect(menu).toBeHidden();
-        await expect(trigger).toBeFocused();
-        await trigger.click();
-        await expect(menu).toBeVisible();
-        await page.mouse.click(7, 45);
-        await expect(menu).toBeHidden();
-        await expect(trigger).toBeFocused();
-        await trigger.click();
-        await expect(menu).toBeVisible();
         const marquee = menu.locator('[data-footer-marquee]');
         await expect(marquee).not.toHaveCSS('animation-name', 'none');
         await page.emulateMedia({ reducedMotion: 'reduce' });

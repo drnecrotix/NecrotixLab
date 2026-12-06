@@ -13,7 +13,6 @@ const PRECACHE = [
     '/contact',
     '/pwa/icon-192.png',
     '/pwa/icon-512.png',
-    '/favicon.svg',
 ];
 
 self.addEventListener('install', (event) => {
@@ -41,7 +40,7 @@ self.addEventListener('message', (event) => {
 });
 
 function isPrivatePath(pathname) {
-    return pathname.startsWith('/booking/calendar/') || pathname.startsWith('/admin') || pathname.startsWith('/api') || pathname === '/pwa-sw.js' || pathname === '/manifest.webmanifest' || pathname.startsWith('/pwa/icon/') || pathname.startsWith('/pwa/apple-splash/');
+    return pathname.startsWith('/booking/calendar/') || pathname.startsWith('/admin') || pathname.startsWith('/api') || pathname === '/pwa-sw.js' || pathname === '/manifest.webmanifest' || pathname === '/favicon.ico' || pathname.startsWith('/pwa/icon/') || pathname.startsWith('/pwa/apple-splash/');
 }
 
 function isReadingPath(pathname) {
