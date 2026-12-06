@@ -36,6 +36,7 @@ test('Journal books reveal their own published excerpts and source links', async
 
         const track = shelf.locator('[data-book-track]');
         await expect(track.locator('button')).toHaveCount(5);
+        await track.scrollIntoViewIfNeeded();
         const size = await track.evaluate(node => {
             const books = [...node.querySelectorAll('button')];
             const edge = node.getBoundingClientRect().right;
@@ -56,7 +57,6 @@ test('Journal books reveal their own published excerpts and source links', async
         await expect(shelf.getByRole('button', { name: 'Next books' })).toHaveCount(0);
         await expect(shelf.getByRole('button', { name: 'Previous books' })).toHaveCount(0);
         await expect(track.locator('button svg')).toHaveCount(0);
-        await track.scrollIntoViewIfNeeded();
         await track.hover();
         await page.mouse.wheel(340, 0);
         await expect.poll(() => track.evaluate(node => node.scrollLeft)).toBeGreaterThan(20);
