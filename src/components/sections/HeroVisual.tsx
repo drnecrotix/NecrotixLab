@@ -198,11 +198,11 @@ export function HeroVisual({
         </div>
       </div>
 
-      {content.showCapabilities && <div className="group/container absolute left-0 top-1/2 z-50 hidden -translate-y-1/2 transform items-center lg:flex" onMouseEnter={() => setShowProfile(true)} onMouseLeave={(event) => {
+      {content.showCapabilities && <div className="group/container absolute left-0 top-1/2 z-50 hidden -translate-y-1/2 transform items-center lg:flex" onMouseLeave={(event) => {
         if (!event.currentTarget.contains(document.activeElement)) setShowProfile(false);
       }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setShowProfile(false); }}
         onKeyDown={(event) => { if (event.key === "Escape") { setShowProfile(false); event.currentTarget.querySelector('button')?.focus(); } }}>
-        <button type="button" data-desktop-profile aria-expanded={showProfile} onClick={(event) => setShowProfile(event.detail === 0 ? !showProfile : true)}
+        <button type="button" data-desktop-profile aria-expanded={showProfile} onMouseEnter={() => setShowProfile(true)} onClick={(event) => setShowProfile(event.detail === 0 ? !showProfile : true)}
           className="relative z-50 min-w-11 cursor-pointer rounded-r-3xl border-y border-r border-zinc-200 bg-white px-4 py-10 text-[10px] font-black uppercase tracking-[0.5em] text-black shadow-2xl">
           <span className="[writing-mode:vertical-rl]">{content.availabilityLabel}</span>
         </button>
