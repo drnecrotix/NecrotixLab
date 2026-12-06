@@ -8,8 +8,8 @@ import styles from './JournalPostcard.module.css';
 export type JournalPhoto = { title: string; href: string; excerpt: string; src: string };
 
 const copy = {
-    bg: { flip: 'Обърни', return: 'Отпред', about: 'За творбата', view: 'Към снимката' },
-    en: { flip: 'Turn over', return: 'Front', about: 'About this work', view: 'View photograph' },
+    bg: { flip: 'Обърни', return: 'Лице', about: 'За творбата', view: 'Галерия' },
+    en: { flip: 'Turn over', return: 'Front', about: 'About this work', view: 'Gallery' },
 };
 
 export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale: string }) {
@@ -36,17 +36,18 @@ export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale
                 <span className={styles.print}>
                     <Image src={photo.src} alt="" width={560} height={420} unoptimized loading="lazy" />
                 </span>
-                <span className={styles.caption}>
-                    <span>{photo.title}</span><span className={styles.turned}>{t.flip}</span>
-                </span>
+                <span className={styles.caption}>{photo.title}</span>
             </button>
             <div className={styles.back} id={backId} inert={!back} onKeyDown={event => {
                 if (event.key === 'Escape') { event.preventDefault(); flip(false, true); }
             }}>
-                <div className={styles.head}><span>{t.about}</span><button ref={returnButton} type="button"
-                    aria-label={t.return + ': ' + photo.title} onClick={event => flip(false, event.detail === 0)}>{t.return}</button></div>
+                <p className={styles.head}>{t.about}</p>
                 <blockquote cite={photo.href}>{photo.excerpt}</blockquote>
-                <Link href={photo.href}>{t.view}</Link>
+                <div className={styles.postscript}>
+                    <button ref={returnButton} type="button" aria-label={t.return + ': ' + photo.title}
+                        onClick={event => flip(false, event.detail === 0)}>{t.return}</button>
+                    <Link href={photo.href}>{t.view}</Link>
+                </div>
             </div>
         </div>
     </article>;
