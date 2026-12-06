@@ -1,6 +1,6 @@
 .deck {
     min-width: 0;
-    --deck-gap: clamp(.55rem, 1vw, 1.1rem);
+    --deck-gap: clamp(.35rem, 1vw, 1rem);
     --deck-accent: #535148;
     --rig-outline: #292c38;
     --rig-grid: #a0a2aab0;
@@ -19,22 +19,15 @@
     --rig-side: #343a4b;
     --rig-edge: #e0c799;
 }
-.console {
-    display: flex; justify-content: space-between; align-items: center; gap: .4rem;
-    color: var(--deck-accent); font: 660 .72rem/1.35 ui-monospace, monospace;
-}
-.console p { text-transform: uppercase; letter-spacing: .065em; }
-.controls, .shots { display: flex; align-items: center; gap: .45rem; }
-.controls button, .dialogBar button, .shots button {
-    display: inline-grid; place-items: center; min-width: 44px; min-height: 44px;
-    color: inherit; border: 1px solid var(--work-rule);
-}
-.controls button[aria-disabled=true] { opacity: .48; cursor: default; }
-.controls button:not([aria-disabled=true]):hover, .shots button[aria-pressed=true] {
-    color: var(--work-plate); background: var(--deck-accent);
+.hint {
+    margin: 0 0 .45rem;
+    color: var(--deck-accent);
+    font: 660 .68rem/1.35 ui-monospace, monospace;
+    text-transform: uppercase;
+    letter-spacing: .065em;
 }
 .track {
-    --frame-width: 85%;
+    --frame-width: 94%;
     --tilt-angle: -21deg;
     --frame-shrink: .048;
     position: relative; display: flex; align-items: stretch; gap: var(--deck-gap);
@@ -43,7 +36,7 @@
     scrollbar-width: thin; scrollbar-color: var(--deck-accent) transparent;
     direction: ltr;
 }
-.track::before, .track::after { content: ''; flex: 0 0 calc((100% - var(--frame-width)) / 2 - var(--deck-gap)); }
+.track::before, .track::after { content: ''; flex: 0 0 max(0px, calc((100% - var(--frame-width)) / 2 - var(--deck-gap))); }
 .track[data-single=true] { --frame-width: 100%; overflow: hidden; }
 .track[data-single=true]::before, .track[data-single=true]::after { display: none; }
 .slide { flex: 0 0 var(--frame-width); min-width: 0; scroll-snap-align: center; perspective: 760px; }
@@ -58,14 +51,14 @@
 }
 .frame[data-rig-tone='1'] { --rig-face: #a8b5a3; --rig-ochre: #667666; --rig-signal: #e1b06d; }
 .frame[data-rig-tone='2'] { --rig-face: #a9b5c8; --rig-ochre: #677b99; --rig-signal: #8addf9; }
-.scene { position: relative; isolation: isolate; aspect-ratio: 480 / 262; }
+.scene { position: relative; isolation: isolate; aspect-ratio: 480 / 326; }
 .consoleArt { width: 100%; height: auto; display: block; overflow: visible; }
 .screen, .missing {
     position: absolute;
-    top: 21%;
-    left: 24.4%;
-    width: 47.4%;
-    height: 43.5%;
+    top: 10.74%;
+    left: 5.84%;
+    width: 85.83%;
+    height: 71.16%;
     object-fit: contain;
     min-width: 0;
 }
@@ -85,21 +78,15 @@
 }
 .consoleLabel strong { font-size: clamp(1.05rem, 3vw, 1.75rem); line-height: 1.12; font-weight: 750; letter-spacing: -.025em; }
 .consoleLabel span { color: var(--deck-accent); font: 640 .64rem/1.35 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .055em; }
-.readout { padding-block-start: .25rem; }
-.actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .05rem 1rem; }
-.actions :is(a,button) {
-    display: inline-flex; align-items: center; gap: .4rem; min-height: 44px;
-    text-decoration: underline; text-underline-offset: .26em; font-weight: 690; font-size: .85rem;
+.projectLink { display: block; color: inherit; text-decoration: none; }
+.projectLink:is(:hover, :focus-visible) .consoleLabel strong {
+    text-decoration: underline;
+    text-underline-offset: .17em;
+    text-decoration-thickness: 1px;
 }
-.actions svg { flex: none; }
-.track:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-.dialog { margin: auto; width: min(94vw, 80rem); max-height: 92dvh; padding: 0; color: var(--work-ink); background: var(--work-plate); border: 1px solid var(--work-rule); }
-.dialog::backdrop { background: rgb(0 0 0 / .78); }
-.dialog img { display: block; width: 100%; height: auto; max-height: 74dvh; object-fit: contain; }
-.dialogBar { display: flex; justify-content: space-between; align-items: center; padding: .25rem .55rem; }
-.shots { padding: .25rem .55rem; }
+.track:focus-visible, .projectLink:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 @media (min-width: 48rem) {
-    .track { --frame-width: 67%; --tilt-angle: -29deg; --frame-shrink: .085; }
+    .track { --frame-width: 72%; --tilt-angle: -29deg; --frame-shrink: .085; }
     .track[data-single=true] { --frame-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .frame { transform: none; } }
