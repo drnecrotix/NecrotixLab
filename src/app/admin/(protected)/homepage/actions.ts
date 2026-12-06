@@ -5,6 +5,7 @@ import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { defaultHomepageContent, normalizeHomepageContent, type HomepageContent } from '@/lib/homepage-content';
 import { safeCmsMediaUrl } from '@/lib/sanitize-cms-html';
+import { readProfileSocialLinks } from '@/lib/profile-social-links';
 
 function getString(form: FormData, key: keyof HomepageContent, max: number) {
     const value = String(form.get(key) ?? '').trim();
@@ -54,6 +55,7 @@ export async function updateHomepage(form: FormData) {
         profileTitle: getString(form, 'profileTitle', 160) || defaultHomepageContent.profileTitle,
         profileDescription: getString(form, 'profileDescription', 600) || defaultHomepageContent.profileDescription,
         profileImage: safeCmsMediaUrl(getString(form, 'profileImage', 2048)),
+        profileSocialLinks: readProfileSocialLinks(form) ?? existing.profileSocialLinks,
         capabilitiesEyebrow: getString(form, 'capabilitiesEyebrow', 160) || defaultHomepageContent.capabilitiesEyebrow,
         capabilitiesTitle: getString(form, 'capabilitiesTitle', 160) || defaultHomepageContent.capabilitiesTitle,
         capabilitiesDescription: getString(form, 'capabilitiesDescription', 600) || defaultHomepageContent.capabilitiesDescription,

@@ -1,18 +1,18 @@
 .story {
-    --reel-rule: #c9c5d3;
-    --work-ink: #171126;
-    --work-plate: #e7e2f2;
-    --work-rule: #b7a8d1;
-    --violet: #52359c;
+    --reel-rule: #c6c2b9;
+    --work-ink: #24232a;
+    --work-plate: #f0ede6;
+    --work-rule: #a9a69f;
+    --violet: #655336;
     --reel-pad: clamp(1.05rem, 4vw, 4.6rem);
     padding-block: clamp(2.15rem, 5vw, 5rem) clamp(2.6rem, 6vw, 6rem);
 }
 :global(.dark) .story {
-    --reel-rule: #49414f;
-    --work-ink: #f3edff;
-    --work-plate: #1c142e;
-    --work-rule: #51416c;
-    --violet: #ccafff;
+    --reel-rule: #474750;
+    --work-ink: #f4f0e5;
+    --work-plate: #22242b;
+    --work-rule: #67676e;
+    --violet: #dec7a0;
 
 }
 .reel {
@@ -27,51 +27,19 @@
     font: 650 .74rem/1.35 ui-monospace, monospace;
 }
 .reel p { text-transform: uppercase; letter-spacing: .075em; padding-block: .55rem .1rem; }
-.reel ol { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
+.reel ul { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
 .reel a { min-height: 44px; display: inline-flex; gap: .45rem; align-items: center; }
 .reel a { border-bottom: 1px solid transparent; }
-.reel a span { opacity: .7; }
 .reel a[aria-current="step"] { border-color: var(--violet); color: var(--violet); }
 .story section { min-width: 0; scroll-margin-block-start: 6rem; }
 .story section + section { margin-block-start: clamp(1.7rem, 5vw, 5.8rem); }
-.story h2 {
-    margin-top: .5rem;
-    font-size: clamp(2.4rem, 6.7vw, 6.5rem);
-    font-weight: 780;
-    line-height: .96;
-    letter-spacing: -.075em;
-    text-wrap: balance;
-    overflow-wrap: anywhere;
-}
-.marker {
-    display: inline-flex;
-    width: fit-content;
-    align-items: center;
-    gap: .6rem;
-    padding-block-end: .38rem;
-    border-bottom: 1px solid currentColor;
-    font: 700 .76rem/1.15 ui-monospace, monospace;
-    letter-spacing: .11em;
-    text-transform: uppercase;
-}
-.marker span { font-variant-numeric: tabular-nums; }
 .work {
     position: relative;
     display: grid;
     padding: var(--reel-pad);
     gap: clamp(.85rem, 2.8vw, 2.4rem);
     color: var(--work-ink);
-    background-color: var(--work-plate);
-    background-image:
-        linear-gradient(90deg, color-mix(in srgb, var(--work-rule) 35%, transparent) 1px, transparent 1px),
-        linear-gradient(color-mix(in srgb, var(--work-rule) 35%, transparent) 1px, transparent 1px);
-    background-size: 41px 41px;
-    background-position: center;
-    border: 1px solid var(--work-rule);
+    background: radial-gradient(ellipse at 50% 59%, color-mix(in srgb, var(--work-plate) 66%, transparent), transparent 68%);
 }
-.workCopy { min-width: 0; }
-.workCopy .marker { color: var(--violet); }
-.workCopy h2 { max-width: 15ch; }
-
 .story :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-@media (max-width: 35rem) { .work { margin-inline: -.48rem; } }
+@media (max-width: 35rem) { .work { padding-inline: 0; } }

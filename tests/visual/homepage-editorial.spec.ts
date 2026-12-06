@@ -43,7 +43,8 @@ for (const theme of ['light', 'dark']) {
             await expect(panel.locator('a[href="/wiki"]')).toHaveCount(0);
             await expect.poll(async () => panel.evaluate(element => {
                 const bounds = element.getBoundingClientRect();
-                return Math.abs(bounds.left) < 2 && bounds.right < window.innerWidth - 20;
+                return Math.abs(bounds.left) < 2 && bounds.right < window.innerWidth - 20
+                    && bounds.height < window.innerHeight * .8 && element.scrollHeight <= element.clientHeight + 1;
             })).toBe(true);
             await page.keyboard.press('Escape');
             await expect(panel).toBeHidden();
@@ -100,5 +101,23 @@ test('the studio index stays below the opening slide', async ({ page }) => {
     await expect(directory.locator('a[href="/services"]')).toBeVisible();
     await expect(directory.locator('a[href="/wiki"]')).toBeVisible();
     await expect(directory.locator('a[href="/services"]')).toBeEnabled();
+    await expect(directory.locator('[data-practice-stage] [data-practice-robot]')).toBeVisible();
+    await expect(directory.locator('[data-practice-stage] + ul [data-route]')).toHaveCount(4);
     await expect(hero.locator('a[href="/wiki"]')).toHaveCount(0);
+});
+
+test('the workshop rover wakes on request without moving in reduced-motion mode', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
+    await page.goto('/', { waitUntil: 'load' });
+    const stage = page.locator('[data-practice-stage]');
+    await expect(stage).toHaveAttribute('data-awake', 'false');
+    const wake = stage.getByRole('button', { name: /Wake NL/ });
+    // The control is in the server HTML before the reduced-motion page has
+    // finished hydrating. Retry the real keyboard input if it was not handled.
+    await expect(async () => {
+        if (await stage.getAttribute('data-awake') !== 'true') await wake.press('Enter');
+        await expect(stage).toHaveAttribute('data-awake', 'true', { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    await expect(stage.locator('[data-robot-arm]')).toHaveCSS('animation-name', 'none');
 });

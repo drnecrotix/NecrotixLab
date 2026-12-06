@@ -1,0 +1,32 @@
+.title {
+    --title-ink: #29262b;
+    --title-shade: #c8b99b;
+    --title-stroke: #766142;
+    display: grid;
+    justify-items: start;
+    gap: .14rem;
+    margin: 0;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--title-ink);
+    font-size: clamp(1.86rem, 5vw, 3.95rem);
+    font-weight: 780;
+    letter-spacing: -.055em;
+    line-height: 1.06;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    text-shadow: .027em .025em 0 var(--title-shade);
+}
+.title[data-studio-title='projects'] { --title-shade: #b7c5b7; --title-stroke: #456658; }
+.title[data-studio-title='journal'] { --title-shade: #d3b49f; --title-stroke: #8a5445; }
+:global(.dark) .title {
+    --title-ink: #f0e9d8;
+    --title-shade: #695846;
+    --title-stroke: #c6aa76;
+}
+:global(.dark) .title[data-studio-title='projects'] { --title-shade: #4b665e; --title-stroke: #9abfae; }
+:global(.dark) .title[data-studio-title='journal'] { --title-shade: #6d4e4b; --title-stroke: #d3a18a; }
+.mark { display: block; color: var(--title-stroke); width: clamp(4.4rem, 23vw, 8.6rem); max-width: 60%; height: auto; overflow: visible; }
+.mark path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.wash { opacity: .21; stroke-width: 4.7; }
+.ink { stroke-width: 1.6; }
