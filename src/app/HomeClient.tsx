@@ -142,10 +142,10 @@ export default function HomeClient({
     const t = locale === 'bg' ? copy.bg : copy.en;
     const projectList = access.projects && content.showProjects ? projects : [];
     const works = selectWorks(projectList, projectKinds).map(project => {
-        const kind = kindFor(project, projectKinds);
+        const status: 'completed' | 'ongoing' = project.status === 'completed' ? 'completed' : 'ongoing';
         return {
             id: project.id, title: project.title, href: projectHref(project),
-            kind: kind ? t[kind] : undefined, status: project.status === 'completed' ? t.completed : t.ongoing,
+            status: { kind: status, label: t[status] },
             images: [...new Set([project.image, ...(project.galleryImages || [])].map(imageUrl).filter(Boolean))].slice(0, 4),
         };
     });

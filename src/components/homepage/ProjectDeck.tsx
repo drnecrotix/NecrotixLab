@@ -9,8 +9,7 @@ export type DeckProject = {
     id: string;
     title: string;
     href: string;
-    kind?: string;
-    status: string;
+    status: { kind: 'completed' | 'ongoing'; label: string };
     images: string[];
 };
 
@@ -107,6 +106,6 @@ export function ProjectDeck({ projects, locale }: { projects: DeckProject[]; loc
                 </Link>
             </div>)}
         </div>
-        <p className="sr-only" aria-live="polite" aria-atomic="true">{current.title}</p>
+        <p className="sr-only" aria-live="polite" aria-atomic="true">{current.title}, {current.status.label}</p>
     </div>;
 }

@@ -25,9 +25,9 @@ export function ProjectConsole({ project }: { project: DeckProject }) {
                 ? <Image className={styles.screen} src={project.images[0]} alt="" width={1440} height={810} draggable={false} unoptimized loading="lazy" />
                 : <div className={styles.missing}>{project.title}</div>}
         </div>
-        <figcaption className="sr-only">
-            <strong>{project.title}</strong>
-            <span>{[project.status, project.kind].filter(Boolean).join(' · ')}</span>
+        <figcaption className={styles.projectLabel}>
+            <span className={styles.projectTitle} data-project-name>{project.title}</span>
+            <span className={styles.projectStatus} data-project-status={project.status.kind}>{project.status.label}</span>
         </figcaption>
     </figure>;
 }

@@ -39,6 +39,9 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
             rail.scrollTo({ left: slide.offsetLeft + (slide.offsetWidth - rail.clientWidth) / 2, behavior: 'instant' });
         });
         await expect(current.getByRole('link', { name: 'View project: ' + rows[1].title })).toHaveAttribute('href', '/projects/' + rows[1].slug);
+        await expect(current.locator('figure > figcaption [data-project-name]')).toHaveText(rows[1].title);
+        await expect(current.locator('figure > figcaption [data-project-status]')).toHaveText('In progress');
+        await expect(current.locator('figure > figcaption')).toBeVisible();
         await expect(deck.getByText(rows[1].description, { exact: true })).toHaveCount(0);
         await rail.press('Home');
         await expect(current.getByRole('link', { name: 'View project: ' + rows[0].title })).toHaveAttribute('href', '/projects/' + rows[0].slug);
