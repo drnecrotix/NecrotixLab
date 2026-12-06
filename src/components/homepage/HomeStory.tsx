@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDownRight, ArrowUpRight, Plus } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ProjectDeck, type ContactPhoto, type DeckProject } from './ProjectDeck';
 import styles from './HomeStory.module.css';
 
@@ -49,20 +49,38 @@ export function HomeStory({ projects, photos, poem, locale, photographyHref }: {
     ];
 
     useEffect(() => {
-        if (!container.current || !('IntersectionObserver' in window)) return;
-        const sections = container.current.querySelectorAll<HTMLElement>('[data-story-scene]');
+        const sections = Array.from(container.current?.querySelectorAll<HTMLElement>('[data-story-scene]') ?? []);
         if (!sections.length) return;
-        const seen = new Set<string>();
-        const observer = new IntersectionObserver(entries => {
-            for (const entry of entries) {
-                if (entry.isIntersecting) seen.add(entry.target.id);
-                else seen.delete(entry.target.id);
-            }
-            if (seen.size) setActive([...seen].at(-1) || '');
-        }, { rootMargin: '-30% 0px -38% 0px' });
-        sections.forEach(section => observer.observe(section));
-        return () => observer.disconnect();
+        let raf = 0;
+        const update = () => {
+            if (raf) return;
+            raf = window.requestAnimationFrame(() => {
+                raf = 0;
+                const line = window.innerHeight * .42;
+                const chapter = sections.filter(section => section.getBoundingClientRect().top <= line).at(-1) ?? sections[0];
+                if (chapter) setActive(chapter.id);
+            });
+        };
+        window.addEventListener('scroll', update, { passive: true, capture: true });
+        window.addEventListener('resize', update);
+        update();
+        return () => {
+            window.removeEventListener('scroll', update, true);
+            window.removeEventListener('resize', update);
+            window.cancelAnimationFrame(raf);
+        };
     }, [hasWork, hasPhoto, hasPoem]);
+
+    const jump = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const scene = document.getElementById(id);
+        if (!scene) return;
+        event.preventDefault();
+        if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`);
+        scene.focus({ preventScroll: true });
+        scene.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        setActive(id);
+    };
 
     if (!chapters.length) return null;
     const current = chapters.some(ch => ch.id === active) ? active : chapters[0].id;
@@ -74,14 +92,14 @@ export function HomeStory({ projects, photos, poem, locale, photographyHref }: {
             <p>{chapters.length === 3 ? t.reel : locale === 'bg' ? 'Избрано от студиото' : 'From the studio'}</p>
             <ol>
                 {chapters.map((chapter, i) => <li key={chapter.id}>
-                    <a href={`#${chapter.id}`} onClick={() => setActive(chapter.id)} aria-current={current === chapter.id ? 'step' : undefined}>
+                    <a href={`#${chapter.id}`} onClick={(event) => jump(event, chapter.id)} aria-current={current === chapter.id ? 'step' : undefined}>
                         <span>{number(i)}</span>{chapter.mark}
                     </a>
                 </li>)}
             </ol>
         </div>
 
-        {project && <section id="home-projects" aria-labelledby="projects-title" data-story-scene="work" data-current={current === 'home-projects'} className={styles.work}>
+        {project && <section tabIndex={-1} id="home-projects" aria-labelledby="projects-title" data-story-scene="work" data-current={current === 'home-projects'} className={styles.work}>
             <div className={styles.workCopy}>
                 {mark('home-projects', t.work)}
                 <h2 id="projects-title">{t.workTitle}</h2>
@@ -107,7 +125,7 @@ export function HomeStory({ projects, photos, poem, locale, photographyHref }: {
             </details>
         </section>}
 
-        {photo && <section id="home-photography" aria-labelledby="home-photography-title" data-story-scene="photo" data-current={current === 'home-photography'} className={styles.photo}>
+        {photo && <section tabIndex={-1} id="home-photography" aria-labelledby="home-photography-title" data-story-scene="photo" data-current={current === 'home-photography'} className={styles.photo}>
             <div className={styles.photoCopy}>
                 {mark('home-photography', t.photo)}
                 <h2 id="home-photography-title">{t.photoTitle}</h2>
@@ -131,7 +149,7 @@ export function HomeStory({ projects, photos, poem, locale, photographyHref }: {
             </div>
         </section>}
 
-        {poem && <section id="home-poetry" aria-labelledby="home-poetry-title" data-story-scene="words" data-current={current === 'home-poetry'} className={styles.words}>
+        {poem && <section tabIndex={-1} id="home-poetry" aria-labelledby="home-poetry-title" data-story-scene="words" data-current={current === 'home-poetry'} className={styles.words}>
             <div className={styles.quoteMark} aria-hidden="true">“</div>
             <div className={styles.wordsCopy}>
                 {mark('home-poetry', t.words)}
