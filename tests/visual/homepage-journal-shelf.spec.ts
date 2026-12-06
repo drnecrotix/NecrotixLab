@@ -8,10 +8,20 @@ test('Journal books reveal their own published excerpts and source links', async
     const poem = { slug: prefix + 'poem', title: 'Journal shelf: poem', quote: 'First line of the test poem.' };
     const thought = { slug: prefix + 'thought', title: 'Journal shelf: thought', quote: 'The exact quote from the thought.' };
     const draft = { slug: prefix + 'draft', title: 'Journal shelf: private draft' };
+    const extras = [1, 2, 3].map(index => ({
+        slug: prefix + 'extra-' + index,
+        title: 'Journal shelf: volume ' + index,
+        authorName: 'Visual fixture',
+        status: 'PUBLISHED' as const,
+        type: 'THOUGHT' as const,
+        publishedAt: new Date(Date.UTC(2026, 0, index)),
+        content: { html: '<p>Another entry.</p>' },
+    }));
     try {
         await prisma.post.createMany({ data: [
             { slug: poem.slug, title: poem.title, authorName: 'Visual fixture', status: 'PUBLISHED', type: 'POETRY', content: { text: poem.quote } },
-            { slug: thought.slug, title: thought.title, authorName: 'Visual fixture', status: 'PUBLISHED', type: 'THOUGHT', content: { html: '<blockquote><p>' + thought.quote + '</p></blockquote>' } },
+            { slug: thought.slug, title: thought.title, publishedAt: new Date('2026-01-05'), authorName: 'Visual fixture', status: 'PUBLISHED', type: 'THOUGHT', content: { html: '<blockquote><p>' + thought.quote + '</p></blockquote>' } },
+            ...extras,
             { slug: draft.slug, title: draft.title, authorName: 'Visual fixture', status: 'DRAFT', type: 'THOUGHT', content: { html: '<p>Draft content.</p>' } },
         ] });
         await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -23,6 +33,13 @@ test('Journal books reveal their own published excerpts and source links', async
         const pages = shelf.locator('[data-journal-pages]');
         await expect(pages).toHaveCount(0);
         await expect(shelf.getByRole('button', { name: /private draft/ })).toHaveCount(0);
+
+        const track = shelf.locator('[data-book-track]');
+        await expect(track.locator('button')).toHaveCount(5);
+        const patterns = await track.locator('button').evaluateAll(books => books.map(book => book.getAttribute('data-pattern')));
+        expect(new Set(patterns).size).toBe(5);
+        await shelf.getByRole('button', { name: 'Next books' }).click();
+        await expect.poll(() => track.evaluate(node => node.scrollLeft)).toBeGreaterThan(20);
 
         await poetryBook.click();
         await expect(poetryBook).toHaveAttribute('aria-expanded', 'true');
@@ -38,7 +55,7 @@ test('Journal books reveal their own published excerpts and source links', async
         await expect(pages).toHaveCount(0);
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     } finally {
-        await prisma.post.deleteMany({ where: { slug: { in: [poem.slug, thought.slug, draft.slug] } } });
+        await prisma.post.deleteMany({ where: { slug: { in: [poem.slug, thought.slug, draft.slug, ...extras.map(extra => extra.slug)] } } });
         await prisma.$disconnect();
     }
 });

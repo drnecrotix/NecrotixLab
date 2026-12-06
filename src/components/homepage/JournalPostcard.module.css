@@ -20,7 +20,7 @@
     color: var(--ink);
     background-color: var(--stock);
     border: 1px solid #b5a58f;
-    box-shadow: .14rem .18rem .3rem rgb(0 0 0 / .25);
+    box-shadow: .14rem .18rem .3rem var(--journal-card-shadow, #0004);
     padding: clamp(.36rem, 1.15vw, .75rem);
     backface-visibility: hidden;
     overflow-wrap: anywhere;
