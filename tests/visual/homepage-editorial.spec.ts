@@ -16,24 +16,28 @@ for (const theme of ['light', 'dark']) {
         await expect(hero.locator('nav a[href="/wiki"]')).toBeVisible();
         await expect(page.getByText('Loading', { exact: true })).toHaveCount(0);
 
-        const profile = hero.locator('details[data-home-bio]');
-        const profileWiki = profile.locator('a[href="/wiki"]');
-        await expect(profileWiki).toBeHidden();
-        const toggle = profile.locator('summary');
-        if ((page.viewportSize()?.width || 0) < 768) await toggle.tap();
-        else await toggle.press('Enter');
-        await expect(profile).toHaveAttribute('open', '');
-        await expect(profileWiki).toBeVisible();
-        await toggle.click();
-        await expect(profileWiki).toBeHidden();
+        if ((page.viewportSize()?.width || 0) < 1024) {
+            const profile = hero.locator('details[data-home-bio]');
+            await expect(profile.locator('a[href="/wiki"]')).toBeHidden();
+            await profile.locator('summary').tap();
+            await expect(profile.locator('a[href="/wiki"]')).toBeVisible();
+            await profile.locator('summary').tap();
+            await expect(profile.locator('a[href="/wiki"]')).toBeHidden();
+        } else {
+            const profile = hero.locator('[data-desktop-profile]');
+            await profile.press('Enter');
+            await expect(profile).toHaveAttribute('aria-expanded', 'true');
+            await profile.press('Escape');
+            await expect(profile).toHaveAttribute('aria-expanded', 'false');
+        }
 
-        const motionLine = hero.locator('[data-hero-line]').first();
+        const motionLine = hero.locator('[data-hero-line] .text-shiny').first();
         await page.emulateMedia({ reducedMotion: 'no-preference' });
-        await expect(motionLine).not.toHaveCSS('animation-name', 'none');
+        await expect(motionLine).toHaveCSS('animation-name', 'text-shiny');
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await expect(motionLine).toHaveCSS('animation-name', 'none');
 
-        await expect(hero.locator('[data-hero-workspace]')).toHaveAttribute('href', '/projects');
+        await expect(hero.locator('[data-hero-workspace]:visible')).toHaveAttribute('href', '/projects');
         await page.evaluate(() => {
             window.addEventListener('portfolio:toggle-chatbot', () => document.body.setAttribute('data-home-assistant-opened', ''), { once: true });
         });

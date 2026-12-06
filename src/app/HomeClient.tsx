@@ -153,17 +153,16 @@ export default function HomeClient({
 
     return (
         <main className={styles.page} id="main-content">
+            {content.showHero ? <HeroVisual
+                content={content}
+                identity={identity}
+                locale={locale}
+                projectsHref={access.projects ? works.length ? '#home-projects' : '/projects' : undefined}
+                canShowWorkspace={access.projects}
+                wikiHref={access.wiki ? '/wiki' : undefined}
+                shortcuts={shortcuts}
+            /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap}>
-                {content.showHero ? <HeroVisual
-                    content={content}
-                    identity={identity}
-                    locale={locale}
-                    projectsHref={access.projects ? works.length ? '#home-projects' : '/projects' : undefined}
-                    canShowWorkspace={access.projects}
-                    wikiHref={access.wiki ? '/wiki' : undefined}
-                    shortcuts={shortcuts}
-                /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
-
                 {works.length > 0 && <section className={styles.section} id="home-projects" aria-labelledby="projects-title">
                     <div className={styles.sectionHeader}>
                         <h2 id="projects-title">{locale === 'bg' ? t.work : content.homeProjectsTitle || t.work}</h2>

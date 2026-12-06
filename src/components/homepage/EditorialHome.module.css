@@ -25,6 +25,8 @@
     padding-block: clamp(5.25rem, 7vw, 7rem) 4rem;
 }
 
+.page > header + .wrap { padding-block-start: 0; }
+
 .workText, .poem { min-width: 0; overflow-wrap: anywhere; }
 
 .kicker {
