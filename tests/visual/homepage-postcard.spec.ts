@@ -21,8 +21,12 @@ test('opened photography is transparent and the reverse uses the real title with
         const trigger = page.getByRole('button', { name: 'Open: ' + title });
         for (const [width, height] of [page.viewportSize()!, { width: page.viewportSize()!.width, height: 600 }].map(size => [size.width, size.height])) {
             await page.setViewportSize({ width, height });
-            await trigger.click();
             const dialog = page.getByRole('dialog', { name: title });
+            // The shelf's SSR button can be painted before React attaches its click handler.
+            await expect(async () => {
+                if (!await dialog.isVisible()) await trigger.click();
+                await expect(dialog).toBeVisible({ timeout: 500 });
+            }).toPass({ timeout: 12_000 });
             const face = dialog.getByRole('button', { name: 'About this work' });
             await expect(dialog).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
             await expect(dialog).toHaveCSS('overflow', 'visible');
