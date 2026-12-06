@@ -35,8 +35,12 @@ for (const theme of ['light', 'dark']) {
             const tabBounds = await profile.boundingBox();
             expect(tabBounds?.x).toBeLessThan(1);
             expect(tabBounds?.width).toBeGreaterThanOrEqual(44);
+            const strip = await profile.locator('span').boundingBox();
+            expect(strip?.width).toBeLessThan(32);
+            expect(strip?.height).toBeGreaterThanOrEqual(144);
             await profile.tap();
-            await expect(panel.locator('a[href="/wiki"]')).toBeVisible();
+            await expect(panel.getByRole('heading', { level: 2 })).toBeVisible();
+            await expect(panel.locator('a[href="/wiki"]')).toHaveCount(0);
             await expect.poll(async () => panel.evaluate(element => {
                 const bounds = element.getBoundingClientRect();
                 return Math.abs(bounds.left) < 2 && bounds.right < window.innerWidth - 20;
@@ -52,6 +56,7 @@ for (const theme of ['light', 'dark']) {
             const profile = hero.locator('[data-desktop-profile]');
             await profile.press('Enter');
             await expect(profile).toHaveAttribute('aria-expanded', 'true');
+            await expect(hero.locator('a[href="/wiki"]')).toHaveCount(0);
             await profile.press('Escape');
             await expect(profile).toHaveAttribute('aria-expanded', 'false');
         }

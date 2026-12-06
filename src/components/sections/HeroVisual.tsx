@@ -2,7 +2,6 @@
 
 import React, { type PointerEvent, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion, useMotionTemplate, useSpring } from "framer-motion";
-import Link from "next/link";
 import styles from "./HeroVisual.module.css";
 import { Github, Linkedin, Instagram, Bot, Zap, ExternalLink, MessageSquare, X, ChevronDown } from 'lucide-react';
 import gsap from "gsap";
@@ -18,7 +17,6 @@ export function HeroVisual({
   locale = "en",
   scrollHref,
   canShowWorkspace = true,
-  wikiHref,
 }: {
   isExiting?: boolean;
   content?: HomepageContent;
@@ -26,7 +24,6 @@ export function HeroVisual({
   locale?: string;
   scrollHref?: string;
   canShowWorkspace?: boolean;
-  wikiHref?: string;
 }) {
   const reducedMotion = useReducedMotion();
   const lightX = useSpring(0, { stiffness: 170, damping: 27 });
@@ -210,7 +207,7 @@ export function HeroVisual({
 
       {content.showCapabilities && <div className="lg:hidden">
         <button type="button" ref={drawerTrigger} data-home-bio aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls="hero-profile-drawer"
-          className={styles.profileTab} onClick={openDrawer}><span>{content.availabilityLabel}</span></button>
+          className={`${styles.profileTab} ${styles.mobileProfileTab}`} onClick={openDrawer}><span>{content.availabilityLabel}</span></button>
         <dialog ref={drawer} id="hero-profile-drawer" className={styles.profileDrawer} aria-labelledby="hero-profile-title"
           onClose={() => { setDrawerOpen(false); drawerTrigger.current?.focus(); }}
           onClick={event => {
@@ -224,7 +221,6 @@ export function HeroVisual({
               <button type="button" ref={drawerClose} aria-label={bg ? "Затвори профила" : "Close profile"} onClick={() => drawer.current?.close()}><X size={20} aria-hidden="true" /></button>
             </div>
             {drawerOpen && profileCard(true)}
-            {wikiHref && <Link href={wikiHref} onClick={() => drawer.current?.close()} className="mt-4 inline-flex min-h-11 items-center underline">{bg ? "Пълен профил" : "Full profile"}</Link>}
           </div>
         </dialog>
       </div>}
@@ -234,13 +230,12 @@ export function HeroVisual({
       }} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setShowProfile(false); }}
         onKeyDown={(event) => { if (event.key === "Escape") { setShowProfile(false); event.currentTarget.querySelector('button')?.focus(); } }}>
         <button type="button" data-desktop-profile aria-expanded={showProfile} onMouseEnter={() => setShowProfile(true)} onClick={(event) => setShowProfile(event.detail === 0 ? !showProfile : true)}
-          className="relative z-50 min-w-11 cursor-pointer rounded-r-3xl border-y border-r border-zinc-200 bg-white px-4 py-10 text-[10px] font-black uppercase tracking-[0.5em] text-black shadow-2xl">
-          <span className="[writing-mode:vertical-rl]">{content.availabilityLabel}</span>
+          className={`${styles.profileTab} relative z-50`}>
+          <span>{content.availabilityLabel}</span>
         </button>
         <AnimatePresence>
           {showProfile && <motion.div initial={reducedMotion ? false : { x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={reducedMotion ? undefined : { x: -20, opacity: 0 }} transition={{ type: "spring", damping: 30, stiffness: 300 }} className="pointer-events-auto pl-4" style={{ width: 'max-content' }}>
             {profileCard()}
-            {wikiHref && <Link href={wikiHref} className="mx-5 inline-flex min-h-11 items-center rounded-md bg-background px-3 text-foreground underline">{bg ? "Пълен профил" : "Full profile"}</Link>}
           </motion.div>}
         </AnimatePresence>
       </div>}

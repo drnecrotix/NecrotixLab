@@ -144,7 +144,6 @@ export default function HomeClient({
                 locale={locale}
                 scrollHref={hasBelowHero ? '#home-content' : undefined}
                 canShowWorkspace={access.projects}
-                wikiHref={access.wiki ? '/wiki' : undefined}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
                 {works.length > 0 && <section className={styles.section} id="home-projects" aria-labelledby="projects-title">
