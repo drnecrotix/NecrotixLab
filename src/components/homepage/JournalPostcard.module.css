@@ -1,7 +1,11 @@
 .card {
-    --stock: #f7f0e2;
+    --stock: #f4ede0;
+    --stock-reverse: #eee5d5;
     --ink: #362d28;
     --rule: #a49480;
+    --stock-grain: url('/assets/textures/postcard-stock.svg');
+    --stock-edge: #b7a58d;
+    --stock-depth: inset 0 1px #fffaf0, inset 0 -2px #866d4e28;
     flex: 0 0 var(--book-width);
     scroll-snap-align: start;
     min-width: 0;
@@ -16,14 +20,19 @@
     transform-style: preserve-3d;
     transform-origin: 50% 54%;
 }
+.front, .viewerFace, .back {
+    background-color: var(--stock);
+    background-image: var(--stock-grain);
+    background-size: 104px 104px;
+    border: 1px solid var(--stock-edge);
+    border-radius: 2px;
+    box-shadow: var(--stock-depth), 0 2px 6px var(--journal-card-shadow, #0003);
+}
 .viewerFace, .back {
     grid-area: 1 / 1;
     min-width: 0;
     display: grid;
     color: var(--ink);
-    background-color: var(--stock);
-    border: 1px solid #b5a58f;
-    box-shadow: .14rem .18rem .3rem var(--journal-card-shadow, #0004);
     padding: clamp(.36rem, 1.1vw, .75rem);
     backface-visibility: hidden;
     overflow-wrap: anywhere;
@@ -32,7 +41,7 @@
     cursor: pointer;
     width: 100%; display: grid;
     padding: clamp(.36rem, 1.1vw, .75rem);
-    color: var(--ink); background: var(--stock); border: 1px solid #b5a58f;
+    color: var(--ink);
     grid-template-rows: minmax(0, 1fr) auto;
     text-align: left;
     gap: clamp(.38rem, .9vw, .64rem);
@@ -41,9 +50,9 @@
     position: relative;
     min-width: 0;
     aspect-ratio: 1.35;
-    background: #e7ded0;
-    box-shadow: inset 0 0 0 1px #cabca544;
-    border: 1px solid #fff9ee;
+    background: #e8dfd0 var(--stock-grain) 0 0 / 104px 104px;
+    box-shadow: inset 0 1px 2px #68544229;
+    border: 1px solid #cdbfa9;
 }
 .mount {
     position: absolute; inset: .13rem;
@@ -54,8 +63,6 @@
     display: block;
     width: 100%; height: 100%; min-width: 0; min-height: 0;
     object-fit: contain;
-    outline: 1px solid #f9f4e8;
-    box-shadow: 0 .11rem .25rem #211a172f;
 }
 .front:hover .print { border-color: #9c7d68; }
 .caption {
@@ -69,9 +76,9 @@
     grid-template-rows: auto 1fr auto;
     gap: .34rem;
     transform: rotateY(180deg);
-    background-image:
-        linear-gradient(90deg, transparent .23rem, #ad75682c .23rem calc(.23rem + 1px), transparent calc(.23rem + 1px)),
-        repeating-linear-gradient(0deg, transparent 0 23px, #ac9c8122 23px 24px);
+    background-color: var(--stock-reverse);
+    background-image: var(--stock-grain), linear-gradient(128deg, #fff8ec6b, #bba08019);
+    background-size: 104px 104px, 100% 100%;
 }
 .head {
     border-block-end: 1px solid var(--rule);
@@ -124,7 +131,8 @@
 .viewerFace { cursor: pointer; touch-action: none; }
 .zoomFrame {
     display: block; position: relative; overflow: hidden; min-width: 0;
-    width: 100%; max-height: min(58dvh, 29rem); align-self: center; background: #1b1817;
+    width: 100%; max-height: min(58dvh, 29rem); align-self: center;
+    box-shadow: 0 0 0 1px #8e785b35;
 }
 .zoomFrame img {
     display: block; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;

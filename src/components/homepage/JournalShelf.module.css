@@ -223,12 +223,11 @@
 .pageNumber { position: absolute; inset: auto var(--pad) .75rem auto; }
 .leaf { min-width: 0; }
 .leaf h3 { margin-block: .4rem .65rem; max-width: 25ch; font: 580 clamp(1.7rem, 4vw, 3.45rem)/1.04 Georgia, serif; letter-spacing: -.033em; }
-.leaf a {
-    display: inline-flex; gap: .4rem; align-items: center; min-height: 44px;
+.source {
+    display: inline-flex; align-items: center; min-height: 44px; margin-block-start: .2rem;
     color: var(--leaf-accent); text-decoration: underline; text-underline-offset: .24em; font-weight: 680;
 }
-.leaf a svg { flex: none; }
-.leaf a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.source:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .quote {
     min-width: 0; margin: 0; padding-block-start: .77rem;
     border-block-start: 1px solid var(--leaf-edge);

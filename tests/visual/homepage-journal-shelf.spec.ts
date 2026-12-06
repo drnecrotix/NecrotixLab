@@ -50,7 +50,8 @@ test('Journal books reveal their own published excerpts and source links', async
         const reader = page.getByRole('dialog', { name: poem.title });
         await expect(reader).toBeVisible();
         await expect(reader.locator('blockquote')).toHaveText(poem.quote);
-        await expect(reader.getByRole('link')).toHaveAttribute('href', '/blog/' + poem.slug);
+        await expect(reader.getByRole('link', { name: 'Read more', exact: true })).toHaveAttribute('href', '/blog/' + poem.slug);
+        await expect(reader.locator('blockquote + a')).toHaveText('Read more');
         await page.keyboard.press('Escape');
         await expect(reader).toBeHidden();
         await expect(poetryBook).toBeFocused();
@@ -58,7 +59,7 @@ test('Journal books reveal their own published excerpts and source links', async
         const secondReader = page.getByRole('dialog', { name: thought.title });
         await expect(secondReader).toBeVisible();
         await expect(secondReader.locator('blockquote')).toHaveText(thought.quote);
-        await expect(secondReader.getByRole('link')).toHaveAttribute('href', '/blog/' + thought.slug);
+        await expect(secondReader.getByRole('link', { name: 'Read more', exact: true })).toHaveAttribute('href', '/blog/' + thought.slug);
         await expect(pages).toHaveCSS('animation-name', 'none');
         await secondReader.getByRole('button', { name: 'Close', exact: true }).click();
         await expect(pages).toHaveCount(0);

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import styles from './JournalShelf.module.css';
 import { HomeDialog } from './HomeDialog';
@@ -9,8 +9,8 @@ import { HomeDialog } from './HomeDialog';
 export type JournalBook = { title: string; href: string; label: string; excerpt: string; verse?: boolean };
 
 const copy = {
-    bg: { collection: 'Подбрани откъси', read: 'Към публикацията', open: 'Отвори', close: 'Затвори' },
-    en: { collection: 'Selected excerpts', read: 'Read the entry', open: 'Open', close: 'Close' },
+    bg: { collection: 'Подбрани откъси', read: 'Прочети още', open: 'Отвори', close: 'Затвори' },
+    en: { collection: 'Selected excerpts', read: 'Read more', open: 'Open', close: 'Close' },
 };
 const volume = (index: number) => String(index + 1).padStart(2, '0');
 
@@ -34,6 +34,7 @@ export function JournalShelf({ books, locale }: { books: JournalBook[]; locale: 
     const t = locale === 'bg' ? copy.bg : copy.en;
     const active = books.findIndex(book => book.href === activeHref);
     const current = books[active];
+    const source = current && <Link className={styles.source} href={current.href}>{t.read}</Link>;
     const dialog = useRef<HTMLDialogElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
 
@@ -81,10 +82,11 @@ export function JournalShelf({ books, locale }: { books: JournalBook[]; locale: 
                         <button type="button" aria-label={t.close} onClick={() => dialog.current?.close()}><X size={16} aria-hidden="true" /></button>
                     </header>
                     <h3 id={uid + '-title'}>{current.title}</h3>
-                    <Link href={current.href}>{t.read}<ArrowUpRight size={17} aria-hidden="true" /></Link>
+                    {!current.excerpt && source}
                 </div>
                 {current.excerpt && <div className={styles.quotePage}>
                     <blockquote className={styles.quote} data-verse={current.verse === true} cite={current.href}>{current.excerpt}</blockquote>
+                    {source}
                 </div>}
                 <span className={styles.pageNumber} aria-hidden="true">{volume(active)}</span>
             </article>}
