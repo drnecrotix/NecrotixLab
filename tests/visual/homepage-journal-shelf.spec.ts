@@ -38,7 +38,12 @@ test('Journal books reveal their own published excerpts and source links', async
         await expect(track.locator('button')).toHaveCount(5);
         const patterns = await track.locator('button').evaluateAll(books => books.map(book => book.getAttribute('data-pattern')));
         expect(new Set(patterns).size).toBe(5);
-        await shelf.getByRole('button', { name: 'Next books' }).click();
+        await expect(shelf.getByRole('button', { name: 'Next books' })).toHaveCount(0);
+        await expect(shelf.getByRole('button', { name: 'Previous books' })).toHaveCount(0);
+        await expect(track.locator('button svg')).toHaveCount(0);
+        await track.scrollIntoViewIfNeeded();
+        await track.hover();
+        await page.mouse.wheel(340, 0);
         await expect.poll(() => track.evaluate(node => node.scrollLeft)).toBeGreaterThan(20);
 
         await poetryBook.click();

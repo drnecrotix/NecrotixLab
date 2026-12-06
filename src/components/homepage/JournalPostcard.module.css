@@ -58,7 +58,6 @@
     font-weight: 690; font-size: .73rem;
 }
 .head button { min-width: 44px; justify-content: center; }
-.head svg, .back a svg, .turned svg { flex: none; }
 .back blockquote { margin: 0; align-self: center; font: 400 clamp(.79rem, 1.5vw, .99rem)/1.38 Georgia, serif; }
 .front:focus-visible, .back :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .card[data-flipped=true] .inner { transform: rotateY(180deg); }

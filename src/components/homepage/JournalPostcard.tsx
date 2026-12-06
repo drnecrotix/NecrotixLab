@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight, RotateCw } from 'lucide-react';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import styles from './JournalPostcard.module.css';
 
@@ -38,16 +37,16 @@ export function JournalPostcard({ photo, locale }: { photo: JournalPhoto; locale
                     <Image src={photo.src} alt="" width={560} height={420} unoptimized loading="lazy" />
                 </span>
                 <span className={styles.caption}>
-                    <span>{photo.title}</span><span className={styles.turned}><RotateCw size={14} aria-hidden="true" />{t.flip}</span>
+                    <span>{photo.title}</span><span className={styles.turned}>{t.flip}</span>
                 </span>
             </button>
             <div className={styles.back} id={backId} inert={!back} onKeyDown={event => {
                 if (event.key === 'Escape') { event.preventDefault(); flip(false, true); }
             }}>
                 <div className={styles.head}><span>{t.about}</span><button ref={returnButton} type="button"
-                    aria-label={t.return + ': ' + photo.title} onClick={event => flip(false, event.detail === 0)}><RotateCw size={15} aria-hidden="true" /></button></div>
+                    aria-label={t.return + ': ' + photo.title} onClick={event => flip(false, event.detail === 0)}>{t.return}</button></div>
                 <blockquote cite={photo.href}>{photo.excerpt}</blockquote>
-                <Link href={photo.href}>{t.view}<ArrowUpRight size={14} aria-hidden="true" /></Link>
+                <Link href={photo.href}>{t.view}</Link>
             </div>
         </div>
     </article>;
