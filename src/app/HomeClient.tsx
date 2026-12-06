@@ -147,6 +147,7 @@ export default function HomeClient({
         const status: 'completed' | 'ongoing' = project.status === 'completed' ? 'completed' : 'ongoing';
         return {
             id: project.id, title: project.title, href: projectHref(project),
+            summary: shortExcerpt(plainTextFromHtml(project.description).replace(/\s+/gu, ' '), 128),
             status: { kind: status, label: t[status] },
             images: [...new Set([project.image, ...(project.galleryImages || [])].map(imageUrl).filter(Boolean))].slice(0, 4),
         };

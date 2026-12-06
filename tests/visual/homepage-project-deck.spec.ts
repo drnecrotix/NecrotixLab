@@ -35,7 +35,8 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
         await expect(target).toHaveAttribute('style', /--tilt:/, { timeout: 15_000 });
         await rail.scrollIntoViewIfNeeded();
         await expect(current.getByRole('link', { name: 'View project: ' + rows[0].title })).toHaveAttribute('href', '/projects/' + rows[0].slug);
-        await expect(deck.getByText(rows[0].description, { exact: true })).toHaveCount(0);
+        const visibleSummary = deck.locator('[data-project-summary]:visible');
+        await expect(visibleSummary).toHaveText(rows[0].description);
         await expect(deck.getByRole('button')).toHaveCount(0);
         await expect(originals.locator('a')).toHaveCount(2);
         await expect(rail.getByRole('link')).toHaveCount(1);
@@ -88,7 +89,8 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
         await expect(current.locator('figure > figcaption [data-project-name]')).toHaveText(rows[1].title);
         await expect(current.locator('figure > figcaption [data-project-status]')).toHaveText('In progress');
         await expect(current.locator('figure > figcaption')).toBeVisible();
-        await expect(deck.getByText(rows[1].description, { exact: true })).toHaveCount(0);
+        await expect(visibleSummary).toHaveText(rows[1].description);
+        await expect(current.getByRole('link')).toHaveAccessibleDescription(rows[1].description);
         await rail.press('Home');
         await expect(current.getByRole('link', { name: 'View project: ' + rows[0].title })).toHaveAttribute('href', '/projects/' + rows[0].slug);
 

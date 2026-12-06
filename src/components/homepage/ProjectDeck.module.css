@@ -82,6 +82,15 @@
     letter-spacing: -.024em;
     overflow-wrap: anywhere;
 }
+.projectSummary {
+    flex: 0 0 100%;
+    margin: .15rem 0 0;
+    color: color-mix(in srgb, var(--work-ink) 76%, var(--work-plate));
+    font-size: clamp(.82rem, 1.65vw, .98rem);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.projectSummary span { display: block; max-width: 46ch; margin-inline: auto; }
 .projectStatus {
     --status-ink: #31574d;
     --status-dot: #2e7b66;
