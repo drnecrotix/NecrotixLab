@@ -14,10 +14,10 @@
     --rig-edge: #e0c799;
 }
 .track {
-    --frame-width: 64%;
+    --frame-width: 75%;
     --tilt-angle: -21deg;
     --frame-shrink: .28;
-    --preview-shift: -14%;
+    --preview-shift: -16%;
     position: relative; display: flex; align-items: stretch; gap: var(--deck-gap);
     min-width: 0; max-width: 100%; margin-block: .25rem .4rem; padding-block: .65rem 1rem;
     overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
@@ -26,9 +26,10 @@
 }
 .track::before, .track::after { content: ''; flex: 0 0 max(0px, calc((100% - var(--frame-width)) / 2 - var(--deck-gap))); }
 .track::-webkit-scrollbar { display: none; }
-.track[data-single=true] { --frame-width: 100%; overflow: hidden; }
+.track[data-single=true] { --frame-width: min(calc(100% - 2rem), 90rem); justify-content: center; overflow: hidden; }
 .track[data-single=true]::before, .track[data-single=true]::after { display: none; }
 .slide { flex: 0 0 var(--frame-width); min-width: 0; scroll-snap-align: center; perspective: 760px; }
+.slide[data-current=true] { z-index: 1; }
 .frame {
     --rig-face: #d7bc87;
     --rig-ochre: #99774c;
@@ -120,7 +121,6 @@
     .track:not([data-single=true]) { --frame-width: 78%; }
 }
 @media (min-width: 48rem) {
-    .track { --frame-width: 58%; --tilt-angle: -29deg; --frame-shrink: .22; --preview-shift: -12%; }
-    .track[data-single=true] { --frame-width: 100%; }
+    .track { --frame-width: 72%; --tilt-angle: -24deg; --frame-shrink: .20; --preview-shift: -16%; }
 }
 @media (prefers-reduced-motion: reduce) { .frame { transform: none; } }

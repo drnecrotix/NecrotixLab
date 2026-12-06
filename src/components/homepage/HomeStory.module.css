@@ -5,7 +5,7 @@
     display: grid;
     min-width: 0;
     scroll-margin-block-start: 6rem;
-    padding: clamp(2.15rem, 5vw, 5rem) clamp(1.05rem, 4vw, 4.6rem) clamp(1.05rem, 3.2vw, 3.4rem);
+    padding-block: clamp(2.15rem, 5vw, 5rem) clamp(1.05rem, 3.2vw, 3.4rem);
     gap: clamp(.85rem, 2.8vw, 2.4rem);
     color: var(--work-ink);
     background: radial-gradient(ellipse at 50% 59%, color-mix(in srgb, var(--work-plate) 66%, transparent), transparent 68%);
@@ -15,4 +15,4 @@
     --work-plate: #22242b;
 }
 .work :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-@media (max-width: 35rem) { .work { padding-inline: 0; } }
+.work > h2 { margin-inline: var(--home-gutter, 1rem); }

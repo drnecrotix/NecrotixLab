@@ -39,10 +39,24 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
         await expect(originals.locator('a')).toHaveCount(2);
         await expect(rail.getByRole('link')).toHaveCount(1);
         await expect(rail.locator('[data-loop-copy] [data-project-console]')).toHaveCount(4);
-        if ((page.viewportSize()?.width ?? 0) <= 560) {
-            const ratio = await current.evaluate(slide => slide.getBoundingClientRect().width / slide.parentElement!.clientWidth);
-            expect(ratio).toBeCloseTo(.78, 2);
-        }
+        const geometry = await current.evaluate(slide => {
+            const frame = slide.querySelector('[data-project-console]')!.getBoundingClientRect();
+            const rail = slide.parentElement!.getBoundingClientRect();
+            return {
+                ratio: slide.getBoundingClientRect().width / rail.width,
+                railLeft: rail.left,
+                railRight: rail.right,
+                viewport: document.documentElement.clientWidth,
+                frameLeft: frame.left,
+                frameRight: frame.right,
+            };
+        });
+        expect(Math.abs(geometry.railLeft)).toBeLessThan(2);
+        expect(Math.abs(geometry.railRight - geometry.viewport)).toBeLessThan(2);
+        expect(geometry.frameLeft).toBeGreaterThan(geometry.railLeft);
+        expect(geometry.frameRight).toBeLessThan(geometry.railRight);
+        const viewportWidth = page.viewportSize()?.width ?? 0;
+        expect(geometry.ratio).toBeCloseTo(viewportWidth <= 560 ? .78 : viewportWidth < 768 ? .75 : .72, 2);
         const peeks = await rail.evaluate(node => {
             const active = node.querySelector('[data-current=true]');
             const bounds = node.getBoundingClientRect();

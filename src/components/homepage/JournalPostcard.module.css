@@ -1,8 +1,6 @@
 .card {
     --stock: #f4ede0;
-    --stock-reverse: #eee5d5;
     --ink: #362d28;
-    --rule: #a49480;
     --stock-grain: url('/assets/textures/postcard-stock.svg');
     --stock-edge: #b7a58d;
     --stock-depth: inset 0 1px #fffaf0, inset 0 -2px #866d4e28;
@@ -13,14 +11,14 @@
     perspective: 700px;
     position: relative;
 }
-.scene { perspective: 700px; min-width: 0; }
+.scene { perspective: 1250px; min-width: 0; }
 .inner {
     display: grid;
     min-width: 0;
     transform-style: preserve-3d;
-    transform-origin: 50% 54%;
+    transform-origin: center;
 }
-.front, .viewerFace, .back {
+.front {
     background-color: var(--stock);
     background-image: var(--stock-grain);
     background-size: 104px 104px;
@@ -32,8 +30,9 @@
     grid-area: 1 / 1;
     min-width: 0;
     display: grid;
-    color: var(--ink);
-    padding: clamp(.36rem, 1.1vw, .75rem);
+    color: inherit;
+    background: transparent;
+    -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
     overflow-wrap: anywhere;
 }
@@ -76,19 +75,10 @@
     grid-template-rows: auto 1fr auto;
     gap: .34rem;
     transform: rotateY(180deg);
-    background-color: var(--stock-reverse);
-    background-image: var(--stock-grain), linear-gradient(128deg, #fff8ec6b, #bba08019);
-    background-size: 104px 104px, 100% 100%;
-}
-.head {
-    border-block-end: 1px solid var(--rule);
-    padding: .13rem 0 .35rem;
-    font: 660 .62rem/1.26 ui-monospace, monospace;
-    text-transform: uppercase; letter-spacing: .045em;
 }
 .postscript {
     display: flex; justify-content: flex-end; align-items: center;
-    border-block-start: 1px solid var(--rule);
+    border-block-start: 1px solid #faebd652;
 }
 .postscript a {
     position: relative; z-index: 1;
@@ -124,23 +114,19 @@
     .scene[data-flipped=true] .viewerFace, .scene[data-flipped=false] .back { visibility: hidden; }
 }
 
-.viewer { position: relative; padding: clamp(.65rem, 2.4vw, 1.5rem); }
-.viewerHeader { margin-block-end: .65rem; }
-.viewerHeader h3 { font: 650 clamp(1.2rem, 4vw, 2rem)/1.13 Georgia, serif; overflow-wrap: anywhere; }
-.viewerFace, .viewer .back { padding: .5rem; }
+.viewer { position: relative; --photo-max-height: min(67dvh, 37rem); }
 .viewerFace { cursor: pointer; touch-action: none; }
 .zoomFrame {
     display: block; position: relative; overflow: hidden; min-width: 0;
-    width: 100%; max-height: min(58dvh, 29rem); align-self: center;
-    box-shadow: 0 0 0 1px #8e785b35;
+    width: min(100%, calc(var(--photo-max-height) * var(--photo-ratio, 1.3333)));
+    max-height: var(--photo-max-height);
+    align-self: center;
 }
 .zoomFrame img {
     display: block; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
     max-width: none; width: 100%; height: 100%; object-fit: contain;
     transform: scale(var(--zoom));
 }
-.viewer .back { min-height: 13rem; }
-.viewer .back blockquote { max-width: 57ch; padding-block: .85rem; }
 
 .quietClose {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -148,7 +134,7 @@
 }
 .quietClose:focus-visible {
     z-index: 1; inset: .65rem .65rem auto auto; width: auto; height: auto;
-    clip-path: none; background: var(--home-dialog-bg, #f8f2e7); color: inherit;
+    clip-path: none; background: #19161b; color: inherit;
     min-height: 44px; padding: .3rem .6rem;
 }
 
@@ -156,7 +142,6 @@
    The artwork is on the mount and card stock, not on the photograph. */
 .card {
     --stock: #efe5ce;
-    --stock-reverse: #f0e5cf;
     --ink: #29262b;
     --edition-ink: #733a2f;
     --edition-wash: #c79375;
@@ -168,12 +153,11 @@
 .card[data-plate-ink='2'] { --edition-ink: #33465b; --edition-wash: #95a7bb; }
 :global(.dark) .card {
     --stock: #daceb5;
-    --stock-reverse: #ddd0b6;
     --stock-edge: #34313c;
     --stock-side: #7f7480;
     --stock-depth: inset 0 0 0 1px #f7e9c9, inset 0 -3px #82654b40;
 }
-.front, .viewerFace, .back {
+.front {
     border-width: 1.5px;
     border-radius: .24rem .07rem .2rem .08rem;
     box-shadow: var(--stock-depth), 2px 2px var(--stock-side);
@@ -206,59 +190,28 @@
     font: 620 .65rem/1.26 ui-monospace, monospace;
     font-variant-numeric: tabular-nums;
 }
-.viewerFace {
-    padding: clamp(.55rem, 2vw, 1.3rem) clamp(.55rem, 2.8vw, 1.7rem) .5rem;
-    grid-template-rows: minmax(0, 1fr) auto;
-    justify-items: center;
-    gap: clamp(.48rem, 1.3vw, .9rem);
+.viewerFace { justify-items: center; }
+.viewer .back {
+    width: min(100%, 38rem);
+    justify-self: center;
+    align-self: center;
+    padding: .65rem clamp(.25rem, 2vw, 1rem);
 }
-.zoomFrame {
-    width: min(100%, calc(min(58dvh, 29rem) * var(--photo-ratio, 1.3333)));
-    box-shadow: 0 0 0 1px var(--edition-ink), 2px 2px color-mix(in srgb, var(--edition-wash) 76%, transparent);
-}
-.impression {
-    display: flex; align-items: center; justify-content: space-between;
-    width: 100%; padding-block-start: .45rem;
-    color: var(--edition-ink);
-    border-block-start: 1px solid color-mix(in srgb, var(--edition-ink) 40%, transparent);
-    font: 500 .69rem/1.1 Georgia, serif;
-    letter-spacing: .13em; text-transform: uppercase;
-}
-.viewer .back { padding: clamp(.75rem, 3.2vw, 1.95rem); }
 .printHeader {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end; gap: .65rem;
-    padding-block-end: .48rem;
-    border-block-end: 1px solid var(--edition-ink);
-}
-.series {
-    margin: 0 0 .25rem;
-    color: var(--edition-ink);
-    font: 620 .61rem/1.25 ui-monospace, monospace;
-    text-transform: uppercase; letter-spacing: .06em;
+    padding-block-end: .55rem;
+    border-block-end: 1px solid #faebd652;
 }
 .head {
-    padding: 0; border: 0; text-transform: none;
-    font: 500 clamp(1.12rem, 3.1vw, 1.75rem)/1.04 Georgia, serif;
+    font: 550 clamp(1.28rem, 3.1vw, 2.15rem)/1.16 Georgia, serif;
     letter-spacing: -.025em;
+    text-wrap: balance;
 }
-.reversePlate {
-    align-self: stretch; display: grid; place-items: center;
-    min-width: 1.75em;
-    padding-inline: .24em;
-    color: var(--edition-ink);
-    border-inline-start: 1px solid color-mix(in srgb, var(--edition-ink) 36%, transparent);
-    font: italic 400 clamp(1.85rem, 6vw, 3.25rem)/1 Georgia, serif;
-    font-variant-numeric: lining-nums tabular-nums;
-    letter-spacing: -.1em;
-    background:
-        linear-gradient(142deg, color-mix(in srgb, var(--edition-wash) 54%, transparent) 0 21%, transparent 21.5%),
-        repeating-linear-gradient(145deg, transparent 0 3px, color-mix(in srgb, var(--edition-ink) 13%, transparent) 3px 4px);
+.viewer .back blockquote {
+    max-width: 57ch;
+    font: 400 clamp(.95rem, 2vw, 1.13rem)/1.5 Georgia, serif;
 }
-.viewer .back blockquote { font: 400 clamp(.9rem, 2vw, 1.12rem)/1.5 Georgia, serif; }
-.postscript { border-block-color: color-mix(in srgb, var(--edition-ink) 38%, transparent); }
 .postscript a {
-    color: var(--edition-ink);
+    color: #f2cfac;
     font: 600 .82rem/1.2 Georgia, serif;
     text-decoration-thickness: 1px;
 }

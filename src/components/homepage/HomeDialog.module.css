@@ -19,3 +19,15 @@
 .dialog::backdrop { background: rgb(9 7 11 / .72); }
 :global(body):has(.dialog[open]) { overflow: hidden; }
 .dialog :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+
+/* The rotating surface must not share the reader's painted, scrolling box. */
+.dialog.postcard {
+    width: min(calc(100% - 3.25rem), 48rem);
+    max-height: none;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: #faf4ea;
+}
+.postcard::backdrop { background: rgb(12 10 14 / .94); }
