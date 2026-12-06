@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import React, { type PointerEvent, useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion, useMotionTemplate, useSpring } from "framer-motion";
 import Link from "next/link";
 import styles from "./HeroVisual.module.css";
 import { Github, Linkedin, Instagram, Bot, Zap, ExternalLink, MessageSquare } from 'lucide-react';
@@ -31,6 +31,29 @@ export function HeroVisual({
   shortcuts?: { href: string; label: string }[];
 }) {
   const reducedMotion = useReducedMotion();
+  const lightX = useSpring(0, { stiffness: 170, damping: 27 });
+  const lightY = useSpring(0, { stiffness: 170, damping: 27 });
+  const lightAmount = useSpring(0, { stiffness: 150, damping: 24 });
+  const lightBackground = useMotionTemplate`radial-gradient(ellipse 290px 220px at ${lightX}px ${lightY}px, var(--interactive-spotlight), transparent 100%)`;
+  const lightTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (lightTimer.current) clearTimeout(lightTimer.current); }, []);
+  const lightAt = (event: PointerEvent<HTMLElement>, tap = false) => {
+    if (reducedMotion || (!tap && event.pointerType !== 'mouse')) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (tap && event.pointerType !== 'mouse') {
+      lightX.jump(x);
+      lightY.jump(y);
+      lightAmount.set(1);
+      if (lightTimer.current) clearTimeout(lightTimer.current);
+      lightTimer.current = setTimeout(() => lightAmount.set(0), 440);
+    } else {
+      lightX.set(x);
+      lightY.set(y);
+      lightAmount.set(1);
+    }
+  };
   const [showProfile, setShowProfile] = useState(false);
   const bg = locale === "bg";
   const workspace = canShowWorkspace && /^(?:\/(?![\/\\])|https:\/\/)/i.test(content.workspaceUrl) && !content.workspaceUrl.includes("\\") ? content.workspaceUrl : undefined;
@@ -71,7 +94,8 @@ export function HeroVisual({
   }, [isExiting, reducedMotion]);
 
   return (
-    <header id="home-hero" className={`${styles.restoredHero} relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background text-foreground selection:bg-primary/20`}>
+    <header id="home-hero" onPointerMove={event => lightAt(event)} onPointerDown={event => lightAt(event, true)}
+      onPointerLeave={event => { if (event.pointerType === 'mouse') lightAmount.set(0); }} className={`${styles.restoredHero} relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background text-foreground selection:bg-primary/20`}>
       <div className="absolute h-full w-full z-0 bg-[radial-gradient(circle,_#888_0.5px,_transparent_0.5px)] opacity-20 [background-size:24px_24px] dark:bg-[radial-gradient(circle,_#444_0.5px,_transparent_0.5px)]" />
 
       <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
@@ -80,6 +104,9 @@ export function HeroVisual({
           gradientSecond="radial-gradient(50% 50% at 50% 50%, hsla(0, 0%, 100%, .1) 0, hsla(0, 0%, 100%, .02) 80%, transparent 100%)"
           gradientThird="radial-gradient(50% 50% at 50% 50%, hsla(0, 0%, 100%, .08) 0, hsla(0, 0%, 100%, 0) 80%, transparent 100%)" />}
       </div>
+
+      {!reducedMotion && <motion.div data-interactive-light aria-hidden="true" className={styles.interactiveLight}
+        style={{ backgroundImage: lightBackground, opacity: lightAmount }} />}
 
       <div className="relative z-10 mx-auto flex w-full max-w-[105rem] flex-1 flex-col justify-center pb-8 pt-5 sm:pb-10 sm:pt-12 md:pb-16 md:pt-24">
         <h1 className="sr-only">{content.lineOne} {content.lineTwoPrefix} {content.lineTwoSuffix} {content.lineThreePrefix}</h1>

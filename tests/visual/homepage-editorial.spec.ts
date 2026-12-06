@@ -34,6 +34,13 @@ for (const theme of ['light', 'dark']) {
         const motionLine = hero.locator('[data-hero-line] .text-shiny').first();
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         await expect(motionLine).toHaveCSS('animation-name', 'text-shiny');
+        await expect(hero.locator('[data-interactive-light]')).toBeAttached();
+        if ((page.viewportSize()?.width || 0) >= 1024) {
+            const box = await hero.boundingBox();
+            if (!box) throw new Error('Hero not visible');
+            await page.mouse.move(box.x + box.width * .6, box.y + box.height * .25);
+            await expect.poll(async () => hero.locator('[data-interactive-light]').evaluate(node => Number(getComputedStyle(node).opacity))).toBeGreaterThan(.1);
+        }
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await expect(motionLine).toHaveCSS('animation-name', 'none');
 

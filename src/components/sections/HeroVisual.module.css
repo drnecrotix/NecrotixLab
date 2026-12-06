@@ -1,7 +1,11 @@
 .restoredHero {
+    --interactive-spotlight: rgb(0 104 167 / .15);
     isolation: isolate;
     padding-top: clamp(4.5rem, 7vw, 6.7rem);
 }
+
+:global(.dark) .restoredHero { --interactive-spotlight: rgb(159 207 245 / .23); }
+.interactiveLight { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
 
 .actions, .shortcuts {
     display: flex;
