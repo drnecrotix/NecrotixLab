@@ -19,9 +19,20 @@ test('homepage project rail follows horizontal movement and keeps project inform
 
         const rail = page.locator('[data-project-track]');
         const details = page.locator('[data-project-readout]');
+        const target = rail.locator(':scope > div').filter({ hasText: rows[1].title });
+        await expect(target).toHaveCount(1);
+
+        // SSR already shows the first title. Wait for ProjectDeck's first
+        // client layout pass before issuing a scroll so hydration cannot reset it.
+        await expect(target).toHaveAttribute('style', /--tilt:/, { timeout: 15_000 });
+        await rail.scrollIntoViewIfNeeded();
         await expect(details.getByRole('heading', { name: rows[0].title })).toBeVisible();
         await expect(details.getByText(rows[0].description, { exact: true })).toBeVisible();
-        await rail.evaluate(node => node.scrollTo({ left: node.scrollWidth, behavior: 'instant' }));
+        await target.evaluate(slide => {
+            const rail = slide.parentElement;
+            if (!(slide instanceof HTMLElement) || !rail) throw new Error('Project slide has no scroll track');
+            rail.scrollTo({ left: slide.offsetLeft + (slide.offsetWidth - rail.clientWidth) / 2, behavior: 'instant' });
+        });
         await expect(details.getByRole('heading', { name: rows[1].title })).toBeVisible();
         await expect(details.getByText(rows[1].description, { exact: true })).toBeVisible();
         await expect(details.locator('a').first()).toHaveAttribute('href', '/projects/' + rows[1].slug);
