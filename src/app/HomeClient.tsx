@@ -8,7 +8,7 @@ import type { PublicPost } from '@/lib/cms-posts';
 import type { Project } from '@/types';
 import styles from '@/components/homepage/EditorialHome.module.css';
 import { HeroVisual } from '@/components/sections/HeroVisual';
-import { PhotoContactSheet, ProjectDeck } from '@/components/homepage/ProjectDeck';
+import { HomeStory } from '@/components/homepage/HomeStory';
 
 type ProjectKind = 'client' | 'product';
 
@@ -144,10 +144,9 @@ export default function HomeClient({
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
     const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
-    const hasPersonal = contactPhotos.length > 0 || Boolean(poem);
     const hasLab = content.showServicesAndLab || content.showEngineering;
     const sections = [
-        works.length > 0 && 'projects', hasPersonal && 'personal', otherPosts.length > 0 && 'journal', hasLab && 'lab',
+        works.length > 0 && 'projects', contactPhotos.length > 0 && 'photo', Boolean(poem) && 'poetry', otherPosts.length > 0 && 'journal', hasLab && 'lab',
     ].filter(Boolean);
     const number = (section: string) => sections.indexOf(section) + 1;
     const hasBelowHero = sections.length > 0;
@@ -168,24 +167,8 @@ export default function HomeClient({
                 canShowWorkspace={access.projects}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
-                {works.length > 0 && <section className={styles.section} id="home-projects" aria-labelledby="projects-title">
-                    <SectionHeading id="projects-title" index={number('projects')} title={locale === 'bg' ? t.work : content.homeProjectsTitle || t.work}
-                        action={<TextLink href="/projects">{t.allWork}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>} />
-                    <ProjectDeck projects={works} locale={locale} />
-                </section>}
-
-                {hasPersonal && <section className={styles.section} aria-labelledby="home-personal-title">
-                    <SectionHeading id="home-personal-title" index={number('personal')} title={t.personal} />
-                    <div className={styles.personal}>
-                        {contactPhotos.length > 0 && <PhotoContactSheet photos={contactPhotos} locale={locale} archiveHref={photographyHref} />}
-                        {poem && <article className={styles.poem}>
-                            <p className={styles.kicker}>{t.poetry}</p>
-                            <h3><Link href={postHref(poem)}>{poem.title}</Link></h3>
-                            {verse && <blockquote>{verse}</blockquote>}
-                            <div className={styles.inlineLinks}><TextLink href={postHref(poem)}>{t.readPoem}</TextLink><TextLink href={poetryHref}>{t.allPoems}</TextLink></div>
-                        </article>}
-                    </div>
-                </section>}
+                <HomeStory projects={works} photos={contactPhotos} locale={locale} photographyHref={photographyHref}
+                    poem={poem ? { title: poem.title, href: postHref(poem), verse, archiveHref: poetryHref } : undefined} />
 
                 {otherPosts.length > 0 && <section className={styles.section} aria-labelledby="home-journal-title">
                     <SectionHeading id="home-journal-title" index={number('journal')} title={locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal}
