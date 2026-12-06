@@ -1,9 +1,9 @@
 .library {
-    --wood-top: #b78356;
-    --wood-face: #895735;
-    --wood-end: #54311e;
-    --wood-grain: #f0bf8128;
-    --wood-under: #49302035;
+    --shelf-top: #ffffff;
+    --shelf-face: #f0f0f2;
+    --shelf-end: #c7c7cc;
+    --shelf-grain: #ffffff32;
+    --shelf-under: #28282d2e;
     --paper: #f3e8d6;
     --paper-ink: #372b27;
     --paper-accent: #76434a;
@@ -12,11 +12,11 @@
     min-width: 0;
 }
 :global(.dark) .library {
-    --wood-top: #785239;
-    --wood-face: #542f20;
-    --wood-end: #28170f;
-    --wood-grain: #d3a26b34;
-    --wood-under: #000a;
+    --shelf-top: #303035;
+    --shelf-face: #18181b;
+    --shelf-end: #08080a;
+    --shelf-grain: #ffffff0d;
+    --shelf-under: #0009;
     --paper: #2a2424;
     --paper-ink: #f2e3cd;
     --paper-accent: #e8b3a5;
@@ -51,18 +51,18 @@
 .shelf::before {
     height: calc(var(--plank) * .54); inset: auto .08rem calc(var(--plank) * .55);
     background:
-        repeating-linear-gradient(2deg, transparent 0 3px, var(--wood-grain) 3px 4px, transparent 4px 8px),
-        linear-gradient(180deg, var(--wood-end), var(--wood-top));
+        repeating-linear-gradient(2deg, transparent 0 3px, var(--shelf-grain) 3px 4px, transparent 4px 8px),
+        linear-gradient(180deg, var(--shelf-end), var(--shelf-top));
     clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
 }
 .shelf::after {
     height: calc(var(--plank) * .62); inset: auto 0 0;
     border-radius: 0 0 2px 2px;
     background:
-        repeating-linear-gradient(0deg, transparent 0 2px, var(--wood-grain) 2px 3px, transparent 3px 5px),
-        linear-gradient(180deg, var(--wood-top), var(--wood-face) 45%, var(--wood-end));
-    border-top: 1px solid var(--wood-top);
-    box-shadow: 0 .45rem .6rem -.2rem var(--wood-under);
+        repeating-linear-gradient(0deg, transparent 0 2px, var(--shelf-grain) 2px 3px, transparent 3px 5px),
+        linear-gradient(180deg, var(--shelf-top), var(--shelf-face) 45%, var(--shelf-end));
+    border-top: 1px solid var(--shelf-top);
+    box-shadow: 0 .45rem .6rem -.2rem var(--shelf-under);
 }
 .book {
     --cloth: #633742;
