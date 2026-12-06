@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PrismaClient } from '@prisma/client';
 
-test('homepage project rail follows horizontal movement and keeps project information in sync', async ({ page }, testInfo) => {
+test('illustrated project rail follows horizontal movement and keeps the selected link in sync', async ({ page }, testInfo) => {
     test.skip(!process.env.DATABASE_URL, 'This test needs the isolated visual-test database');
     const prisma = new PrismaClient();
     const prefix = 'visual-home-deck-' + testInfo.workerIndex + '-';
@@ -26,18 +26,19 @@ test('homepage project rail follows horizontal movement and keeps project inform
         // client layout pass before issuing a scroll so hydration cannot reset it.
         await expect(target).toHaveAttribute('style', /--tilt:/, { timeout: 15_000 });
         await rail.scrollIntoViewIfNeeded();
-        await expect(details.getByRole('heading', { name: rows[0].title })).toBeVisible();
-        await expect(details.getByText(rows[0].description, { exact: true })).toBeVisible();
+        await expect(details.getByRole('heading', { name: rows[0].title })).toHaveCount(1);
+        await expect(details.getByText(rows[0].description, { exact: true })).toHaveCount(0);
+        await expect(rail.locator('[data-project-console]')).toHaveCount(2);
         await target.evaluate(slide => {
             const rail = slide.parentElement;
             if (!(slide instanceof HTMLElement) || !rail) throw new Error('Project slide has no scroll track');
             rail.scrollTo({ left: slide.offsetLeft + (slide.offsetWidth - rail.clientWidth) / 2, behavior: 'instant' });
         });
-        await expect(details.getByRole('heading', { name: rows[1].title })).toBeVisible();
-        await expect(details.getByText(rows[1].description, { exact: true })).toBeVisible();
+        await expect(details.getByRole('heading', { name: rows[1].title })).toHaveCount(1);
+        await expect(details.getByText(rows[1].description, { exact: true })).toHaveCount(0);
         await expect(details.locator('a').first()).toHaveAttribute('href', '/projects/' + rows[1].slug);
         await rail.press('Home');
-        await expect(details.getByRole('heading', { name: rows[0].title })).toBeVisible();
+        await expect(details.getByRole('heading', { name: rows[0].title })).toHaveCount(1);
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     } finally {
         await prisma.project.deleteMany({ where: { slug: { in: rows.map(row => row.slug) } } });

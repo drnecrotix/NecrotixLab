@@ -5,7 +5,6 @@ import { ProjectDeck, type DeckProject } from './ProjectDeck';
 import styles from './HomeStory.module.css';
 
 type Chapter = { id: string; mark: string };
-const number = (index: number) => String(index + 1).padStart(2, '0');
 
 const copy = {
     bg: { reel: 'От студиото', work: 'Проекти', workTitle: 'От идея до екран.' },
@@ -39,24 +38,22 @@ export function HomeStory({ projects, collectionLabel, locale }: {
 
     if (!chapters.length) return null;
     const current = chapters.some(ch => ch.id === active) ? active : chapters[0].id;
-    const counter = (id: string) => number(chapters.findIndex(ch => ch.id === id));
-    const mark = (id: string, label: string) => <p className={styles.marker}><span>{counter(id)}</span>{label}</p>;
 
     return <div data-home-story className={styles.story}>
         <div className={styles.reel}>
             <p>{t.reel}</p>
-            <ol>
-                {chapters.map((chapter, i) => <li key={chapter.id}>
+            <ul>
+                {chapters.map(chapter => <li key={chapter.id}>
                     <a href={`#${chapter.id}`} onClick={(event) => jump(event, chapter.id)} aria-current={current === chapter.id ? 'step' : undefined}>
-                        <span>{number(i)}</span>{chapter.mark}
+                        {chapter.mark}
                     </a>
                 </li>)}
-            </ol>
+            </ul>
         </div>
 
         {project && <section tabIndex={-1} id="home-projects" aria-labelledby="projects-title" data-story-scene="work" data-current={current === 'home-projects'} className={styles.work}>
             <div className={styles.workCopy}>
-                {mark('home-projects', t.work)}
+                <p className={styles.marker}>{t.work}</p>
                 <h2 id="projects-title">{t.workTitle}</h2>
             </div>
             <ProjectDeck projects={projects} locale={locale} />

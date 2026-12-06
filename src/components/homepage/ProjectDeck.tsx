@@ -5,16 +5,14 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import styles from './ProjectDeck.module.css';
+import { ProjectConsole } from './ProjectConsole';
 
 export type DeckProject = {
     id: string;
     title: string;
     href: string;
-    description: string;
     kind?: string;
     status: string;
-    role?: string;
-    technologies: string[];
     images: string[];
 };
 
@@ -30,12 +28,12 @@ const copy = {
     bg: {
         label: 'Избрани проекти', prev: 'Предишен проект', next: 'Следващ проект',
         hint: 'Плъзни наляво или надясно', open: 'Виж проекта', all: 'Всички проекти',
-        zoom: 'Увеличи кадъра', close: 'Затвори', role: 'Роля', shot: 'Кадър', tech: 'Технологии',
+        zoom: 'Увеличи кадъра', close: 'Затвори', shot: 'Кадър',
     },
     en: {
         label: 'Selected projects', prev: 'Previous project', next: 'Next project',
         hint: 'Swipe or scroll sideways', open: 'View project', all: 'All projects',
-        zoom: 'Enlarge image', close: 'Close', role: 'Role', shot: 'Image', tech: 'Tech stack',
+        zoom: 'Enlarge image', close: 'Close', shot: 'Image',
     },
 };
 
@@ -111,7 +109,6 @@ export function ProjectDeck({ projects, locale }: { projects: DeckProject[]; loc
             <p>{ui.hint}</p>
             <div className={styles.controls}>
                 <button type="button" aria-controls={trackId} aria-label={ui.prev} aria-disabled={active === 0} onClick={() => go(active - 1)}><ArrowLeft size={20} aria-hidden="true" /></button>
-                <span aria-hidden="true">{number(active)} / {String(projects.length).padStart(2, '0')}</span>
                 <button type="button" aria-controls={trackId} aria-label={ui.next} aria-disabled={active === projects.length - 1} onClick={() => go(active + 1)}><ArrowRight size={20} aria-hidden="true" /></button>
             </div>
         </div>}
@@ -120,23 +117,11 @@ export function ProjectDeck({ projects, locale }: { projects: DeckProject[]; loc
             role={multi ? 'region' : undefined} aria-label={multi ? ui.label : undefined}>
             {projects.map((project, index) => <div key={project.id} className={styles.slide}
                 data-current={index === active} aria-hidden="true">
-                <figure className={styles.frame}>
-                    <span className={styles.frameHeader}><span>{number(index)}</span><span>{project.title}</span><span aria-hidden="true">✦</span></span>
-                    {project.images[0] ? <Image src={project.images[0]} alt="" width={1440} height={810} draggable={false} unoptimized loading="lazy" />
-                        : <div className={styles.missing}>{project.title}</div>}
-                </figure>
+                <ProjectConsole project={project} />
             </div>)}
         </div>
         <div className={styles.readout} data-project-readout>
-            <div className={styles.identity}>
-                <p className={styles.kind}>{[current.status, current.kind].filter(Boolean).join(' / ')}</p>
-                <h3 aria-live="polite" aria-atomic="true">{current.title}</h3>
-            </div>
-            <div className={styles.facts} key={current.id}>
-                {current.description && <p>{current.description}</p>}
-                {current.role && <p className={styles.role}><span>{ui.role}</span>{current.role}</p>}
-                {current.technologies.length > 0 && <ul aria-label={ui.tech}>{current.technologies.map(tech => <li key={tech}>{tech}</li>)}</ul>}
-            </div>
+            <h3 className="sr-only" aria-live="polite" aria-atomic="true">{current.title}</h3>
             <div className={styles.actions}>
                 <Link href={current.href}>{ui.open}<ArrowUpRight size={17} aria-hidden="true" /></Link>
                 {image && <button type="button" ref={zoom} aria-haspopup="dialog" onClick={() => { setShot(0); dialog.current?.showModal(); }}>
