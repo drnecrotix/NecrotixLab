@@ -30,11 +30,11 @@ export function GoogleReviews({ links, locale }: { links: GoogleReviewLinks; loc
     useEffect(() => {
         const node = banner.current;
         if (!node || !visible || !('IntersectionObserver' in window)) return;
-        const observer = new IntersectionObserver(([entry]) => {
-            if (!entry?.isIntersecting) return;
+        const observer = new IntersectionObserver((entries) => {
+            if (!entries.some(entry => entry.isIntersecting)) return;
             node.setAttribute('data-in-view', '');
             observer.disconnect();
-        }, { threshold: .35 });
+        }, { threshold: .2 });
         observer.observe(node);
         return () => observer.disconnect();
     }, [visible]);
