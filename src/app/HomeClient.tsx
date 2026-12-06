@@ -11,8 +11,9 @@ import { HeroVisual } from '@/components/sections/HeroVisual';
 import { HomeStory } from '@/components/homepage/HomeStory';
 import { PracticeMap } from '@/components/homepage/PracticeMap';
 import { JournalShelf } from '@/components/homepage/JournalShelf';
-import type { JournalPhoto } from '@/components/homepage/JournalPostcard';
+import { JournalPostcard, type JournalPhoto } from '@/components/homepage/JournalPostcard';
 import { plainTextFromHtml } from '@/lib/reading-time';
+import rail from '@/components/homepage/JournalShelf.module.css';
 
 type ProjectKind = 'client' | 'product';
 
@@ -169,9 +170,14 @@ export default function HomeClient({
     const profileImage = imageUrl(identity.avatar || content.profileImage);
     const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
     const hasJournal = books.length > 0;
+    const hasPhotography = postcards.length > 0;
+    const journalTitle = locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal;
+    const collectionTitle = hasJournal
+        ? hasPhotography ? journalTitle + (locale === 'bg' ? ' и ' : ' & ') + (locale === 'bg' ? 'фотография' : t.photography) : journalTitle
+        : hasPhotography ? t.photography : '';
     const hasLab = content.showServicesAndLab || content.showEngineering;
     const sections = [
-        works.length > 0 && 'projects', postcards.length > 0 && 'photo', hasJournal && 'journal', hasLab && 'lab',
+        works.length > 0 && 'projects', collectionTitle && 'journal', hasLab && 'lab',
     ].filter(Boolean);
     const number = (section: string) => sections.indexOf(section) + 1;
     const hasBelowHero = sections.length > 0;
@@ -192,12 +198,24 @@ export default function HomeClient({
                 canShowWorkspace={access.projects}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
-                <HomeStory projects={works} photos={postcards} locale={locale} photographyHref={photographyHref} showJournal={hasJournal} />
+                <HomeStory projects={works} collectionLabel={collectionTitle} locale={locale} />
 
-                {hasJournal && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
-                    <SectionHeading id="home-journal-title" index={number('journal')} title={locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal}
-                        action={<TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>} />
-                    <JournalShelf books={books} locale={locale} />
+                {collectionTitle && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
+                    <SectionHeading id="home-journal-title" index={number('journal')} title={collectionTitle} action={
+                        <div className={styles.collectionLinks}>
+                            {hasJournal && <TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>}
+                            {hasPhotography && <TextLink href={photographyHref}>{t.allPhotos}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>}
+                        </div>
+                    } />
+                    {hasJournal && <JournalShelf books={books} locale={locale} />}
+                    {hasPhotography && <div id="home-photography" tabIndex={-1} className={styles.postcardGroup}>
+                        <div className={rail.shelf}>
+                            <div data-photo-track className={rail.bookTrack + ' ' + styles.photoTrack}
+                                role="group" aria-label={t.photography} tabIndex={postcards.length > 1 ? 0 : undefined}>
+                                {postcards.map(item => <JournalPostcard key={item.href} photo={item} locale={locale} />)}
+                            </div>
+                        </div>
+                    </div>}
                 </section>}
 
                 {hasBio && !content.showHero && <section className={styles.section} aria-labelledby="home-about-title">

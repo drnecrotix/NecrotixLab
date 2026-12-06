@@ -28,7 +28,7 @@
 }
 .reel p { text-transform: uppercase; letter-spacing: .075em; padding-block: .55rem .1rem; }
 .reel ol { display: flex; flex-wrap: wrap; gap: 0 .75rem; }
-.reel a, .routes a { min-height: 44px; display: inline-flex; gap: .45rem; align-items: center; }
+.reel a { min-height: 44px; display: inline-flex; gap: .45rem; align-items: center; }
 .reel a { border-bottom: 1px solid transparent; }
 .reel a span { opacity: .7; }
 .reel a[aria-current="step"] { border-color: var(--violet); color: var(--violet); }
@@ -72,32 +72,6 @@
 .workCopy { min-width: 0; }
 .workCopy .marker { color: var(--violet); }
 .workCopy h2 { max-width: 15ch; }
-.routes { display: flex; flex-wrap: wrap; gap: .12rem 1rem; min-width: 0; }
-.routes a { font-size: .89rem; font-weight: 700; text-decoration: underline; text-underline-offset: .25em; overflow-wrap: anywhere; max-width: 100%; }
-.routes a svg { flex: none; }
-.routes a:hover { text-decoration-thickness: 2px; }
 
-.photo {
-    min-width: 0;
-    padding: var(--reel-pad);
-    background: #171611;
-    color: #f5eee0;
-    display: grid;
-    grid-template-areas: "title" "cards";
-    gap: clamp(.85rem, 2.45vw, 2rem);
-}
-.photoCopy { grid-area: title; min-width: 0; }
-.photoCopy .marker { color: #d3b88e; }
-.photoCopy .routes { margin-block-start: .45rem; }
-.photoCards { grid-area: cards; min-width: 0; container-type: inline-size; }
-.photoCards .photoTrack { max-width: none; --visible: 4; z-index: 0; }
-@container (max-width: 48rem) { .photoCards .photoTrack { --visible: 3; } }
-@container (max-width: 37rem) { .photoCards .photoTrack { --visible: 2; } }
-@container (max-width: 17rem) { .photoCards .photoTrack { --visible: 1; } }
 .story :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-@media (min-width: 52rem) {
-    .photoCopy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .3rem .85rem; }
-    .photoCopy .marker { grid-column: 1 / -1; }
-    .photoCopy h2, .photoCopy .routes { margin: 0; }
-}
-@media (max-width: 35rem) { .work, .photo { margin-inline: -.48rem; } }
+@media (max-width: 35rem) { .work { margin-inline: -.48rem; } }
