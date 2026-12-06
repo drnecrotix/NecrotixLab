@@ -3,11 +3,42 @@
 import React, { type PointerEvent, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion, useMotionTemplate, useSpring } from "framer-motion";
 import styles from "./HeroVisual.module.css";
-import { Github, Linkedin, Instagram, Bot, Zap, ExternalLink, MessageSquare, X, ChevronDown } from 'lucide-react';
+import { Github, Linkedin, Instagram, Bot, Zap, ExternalLink, MessageSquare, X, ChevronDown, AtSign, Facebook, Headphones, Music2, Send, Twitch, Twitter, Youtube, Gamepad2, Cloud } from 'lucide-react';
 import gsap from "gsap";
 import { Spotlight } from "@/components/ui/spotlight-new";
 import { defaultHomepageContent, type HomepageContent } from '@/lib/homepage-content';
 import { defaultPublicIdentity, type PublicIdentity } from '@/lib/public-identity';
+import { profileLinkKey } from '@/lib/profile-social-links';
+
+const networkIcons = [
+  { domains: ['threads.net', 'threads.com'], icon: AtSign },
+  { domains: ['facebook.com', 'fb.com'], icon: Facebook },
+  { domains: ['youtube.com', 'youtu.be'], icon: Youtube },
+  { domains: ['tiktok.com'], icon: Music2 },
+  { domains: ['x.com', 'twitter.com'], icon: Twitter },
+  { domains: ['twitch.tv', 'kick.com'], icon: Twitch },
+  { domains: ['discord.com', 'discord.gg'], icon: Gamepad2 },
+  { domains: ['t.me', 'telegram.org'], icon: Send },
+  { domains: ['spotify.com'], icon: Headphones },
+  { domains: ['bsky.app'], icon: Cloud },
+  { domains: ['github.com'], icon: Github },
+  { domains: ['linkedin.com'], icon: Linkedin },
+  { domains: ['instagram.com'], icon: Instagram },
+];
+
+function socialIcon(href: string) {
+  try {
+    const { hostname } = new URL(href);
+    return networkIcons.find(({ domains }) => domains.some(domain => hostname === domain || hostname.endsWith('.' + domain)))?.icon;
+  } catch { return undefined; }
+}
+
+function socialMonogram(label: string) {
+  const tokens = label.match(/[\p{L}\p{N}]+/gu) ?? [];
+  if (!tokens.length) return '↗';
+  return tokens.length === 1 ? Array.from(tokens[0]).slice(0, 2).join('').toLocaleUpperCase()
+    : tokens.slice(0, 2).map(token => Array.from(token)[0]).join('').toLocaleUpperCase();
+}
 
 export function HeroVisual({
   isExiting = true,
@@ -90,7 +121,9 @@ export function HeroVisual({
     { icon: Github, url: identity.githubUrl, label: 'GitHub' },
     { icon: Instagram, url: identity.instagramUrl, label: 'Instagram' },
     { icon: Linkedin, url: identity.linkedinUrl, label: 'LinkedIn' },
-  ].filter(({ url }) => url && url !== '#');
+    ...(content.profileSocialLinks ?? []).map(link => ({ ...link, icon: socialIcon(link.url) })),
+  ].filter(({ url }) => url && url !== '#').filter(({ url }, index, entries) =>
+    entries.findIndex(entry => profileLinkKey(entry.url) === profileLinkKey(url)) === index);
   const profileCard = (mobile = false) => <div className={styles.profileCard} data-compact-profile>
     <div className={styles.profileHeading}>
       {/* The CMS permits images on any HTTPS CDN, not just Next Image's configured domains. */}
@@ -108,8 +141,9 @@ export function HeroVisual({
     </div>
     {content.profileDescription && <p className={styles.profileBio}>{content.profileDescription}</p>}
     {socials.length > 0 && <div className={styles.profileSocials}>
-      {socials.map(({ icon: Icon, url, label }) => <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={label}>
-        <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
+      {socials.map(({ icon: Icon, url, label }) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+        {Icon ? <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
+          : <span aria-hidden="true" className="font-mono text-xs font-bold">{socialMonogram(label)}</span>}
       </a>)}
     </div>}
   </div>;
