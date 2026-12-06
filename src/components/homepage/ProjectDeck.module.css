@@ -14,10 +14,10 @@
     --rig-edge: #e0c799;
 }
 .track {
-    --frame-width: 75%;
+    --frame-width: clamp(68%, 30rem, 88%);
     --tilt-angle: -21deg;
     --frame-shrink: .28;
-    --preview-shift: -16%;
+    --preview-shift: -19%;
     position: relative; display: flex; align-items: stretch; gap: var(--deck-gap);
     min-width: 0; max-width: 100%; margin-block: .25rem .4rem; padding-block: .65rem 1rem;
     overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
@@ -117,10 +117,14 @@
 .projectLink { display: block; color: inherit; text-decoration: none; }
 @media (hover: hover) { .projectLink:hover .frame { filter: brightness(1.05); } }
 .track:focus-visible, .projectLink:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
-@media (max-width: 35rem) {
-    .track:not([data-single=true]) { --frame-width: 78%; }
-}
 @media (min-width: 48rem) {
-    .track { --frame-width: 72%; --tilt-angle: -24deg; --frame-shrink: .20; --preview-shift: -16%; }
+    .track {
+        /* Leave enough vertical room for the name and status on short laptops. */
+        --frame-width: min(clamp(49%, 33rem, 72%), 84dvh, 50rem);
+        --tilt-angle: -24deg;
+        --frame-shrink: .20;
+        --preview-shift: -16%;
+    }
+    .track[data-single=true] { --frame-width: min(max(49%, 33rem), 84dvh, 50rem); }
 }
 @media (prefers-reduced-motion: reduce) { .frame { transform: none; } }

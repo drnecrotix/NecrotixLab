@@ -43,7 +43,9 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
             const frame = slide.querySelector('[data-project-console]')!.getBoundingClientRect();
             const rail = slide.parentElement!.getBoundingClientRect();
             return {
-                ratio: slide.getBoundingClientRect().width / rail.width,
+                slideWidth: slide.getBoundingClientRect().width,
+                railWidth: rail.width,
+                rootFontSize: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
                 railLeft: rail.left,
                 railRight: rail.right,
                 viewport: document.documentElement.clientWidth,
@@ -56,7 +58,14 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
         expect(geometry.frameLeft).toBeGreaterThan(geometry.railLeft);
         expect(geometry.frameRight).toBeLessThan(geometry.railRight);
         const viewportWidth = page.viewportSize()?.width ?? 0;
-        expect(geometry.ratio).toBeCloseTo(viewportWidth <= 560 ? .78 : viewportWidth < 768 ? .75 : .72, 2);
+        if (viewportWidth < 768) {
+            expect(geometry.slideWidth / geometry.railWidth).toBeCloseTo(.88, 2);
+        } else {
+            // The desktop viewport is wide enough that the 50rem cap applies.
+            expect(geometry.slideWidth).toBeLessThanOrEqual(50 * geometry.rootFontSize + 1);
+            expect(geometry.slideWidth).toBeGreaterThan(geometry.railWidth * .42);
+            expect(geometry.slideWidth).toBeLessThan(geometry.railWidth * .60);
+        }
         const peeks = await rail.evaluate(node => {
             const active = node.querySelector('[data-current=true]');
             const bounds = node.getBoundingClientRect();
@@ -67,7 +76,7 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
             };
             return [visible(active?.previousElementSibling), visible(active?.nextElementSibling)];
         });
-        expect(peeks[0]).toBeGreaterThan(20);
+        expect(peeks[0]).toBeGreaterThan(viewportWidth < 768 ? 12 : 20);
         expect(Math.abs(peeks[0] - peeks[1])).toBeLessThan(3);
         await target.evaluate(slide => {
             const rail = slide.parentElement;
@@ -90,6 +99,19 @@ test('illustrated project rail follows horizontal movement and keeps the selecte
         await rail.press('ArrowRight');
         await expect(originals.filter({ hasText: rows[0].title })).toHaveAttribute('data-current', 'true');
         await expect(current.getByRole('link', { name: 'View project: ' + rows[0].title })).toBeVisible();
+        if (viewportWidth >= 768) {
+            // A height-only resize must still center the current frame when the height cap kicks in.
+            await page.setViewportSize({ width: viewportWidth, height: 650 });
+            await expect.poll(() => current.evaluate(slide => {
+                const frame = slide.getBoundingClientRect();
+                const viewport = slide.parentElement!.getBoundingClientRect();
+                return Math.abs((frame.left + frame.right - viewport.left - viewport.right) / 2);
+            })).toBeLessThan(2);
+            const short = await current.evaluate(slide => slide.getBoundingClientRect().width);
+            expect(short).toBeLessThanOrEqual(650 * .84 + 1);
+            expect(short).toBeLessThan(geometry.slideWidth - 80);
+            await expect(current.getByRole('link', { name: 'View project: ' + rows[0].title })).toBeVisible();
+        }
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     } finally {
         await prisma.project.deleteMany({ where: { slug: { in: rows.map(row => row.slug) } } });
