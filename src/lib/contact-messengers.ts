@@ -2,7 +2,7 @@ export type ContactMessengers = { viberUrl: string; whatsappUrl: string; whatsap
 
 export const defaultContactMessengers: ContactMessengers = {
     viberUrl: 'https://viber.me/359895938809',
-    whatsappUrl: '',
+    whatsappUrl: 'https://wa.me/359895938809',
     whatsappUsername: '@dr.necrotix',
 };
 
