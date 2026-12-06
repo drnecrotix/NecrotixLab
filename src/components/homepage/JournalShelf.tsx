@@ -2,15 +2,15 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowUpRight, BookOpen, Image as PhotoIcon, Minus } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Minus } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import styles from './JournalShelf.module.css';
 
 export type JournalBook = { title: string; href: string; label: string; excerpt: string; verse?: boolean; photo?: { cover: string; src: string; alt: string } };
 
 const copy = {
-    bg: { collection: 'Подбрани откъси', read: 'Към публикацията', open: 'Отвори', close: 'Затвори', promptBooks: 'Избери книга', prompt: 'Избери книга или албум', albums: 'Фотоалбуми', about: 'За творбата', viewPhoto: 'Виж снимката' },
-    en: { collection: 'Selected excerpts', read: 'Read the entry', open: 'Open', close: 'Close', promptBooks: 'Choose a book', prompt: 'Choose a book or album', albums: 'Photo albums', about: 'About this work', viewPhoto: 'View photograph' },
+    bg: { collection: 'Подбрани откъси', read: 'Към публикацията', open: 'Отвори', close: 'Затвори', albums: 'Фотоалбуми', about: 'За творбата', viewPhoto: 'Виж снимката' },
+    en: { collection: 'Selected excerpts', read: 'Read the entry', open: 'Open', close: 'Close', albums: 'Photo albums', about: 'About this work', viewPhoto: 'View photograph' },
 };
 const volume = (index: number) => String(index + 1).padStart(2, '0');
 
@@ -38,7 +38,8 @@ export function JournalShelf({ books, albums, locale }: { books: JournalBook[]; 
     }, [activeHref]);
 
     if (!books.length) return null;
-    const shelf = (items: JournalBook[], offset: number) => <div className={styles.shelf} data-count={items.length}>
+    const shelf = (items: JournalBook[], offset: number, label: string) => <div className={styles.shelf}
+        data-count={items.length} data-row={offset ? 'albums' : 'books'} role="group" aria-label={label}>
         {items.map((book, index) => {
             const open = activeHref === book.href;
             const Icon = open ? Minus : ArrowDown;
@@ -65,16 +66,9 @@ export function JournalShelf({ books, albums, locale }: { books: JournalBook[]; 
     </div>;
 
     return <div className={styles.library} data-journal-library>
-        <p className={styles.prompt}>{albums.length ? t.prompt : t.promptBooks}</p>
-        <div className={styles.catalog} data-albums={albums.length > 0}>
-            <div className={styles.collection}>
-                <p className={styles.label}><BookOpen size={16} aria-hidden="true" />{t.collection}</p>
-                {shelf(books, 0)}
-            </div>
-            {albums.length > 0 && <div className={styles.collection}>
-                <p className={styles.label}><PhotoIcon size={16} aria-hidden="true" />{t.albums}</p>
-                {shelf(albums, books.length)}
-            </div>}
+        <div className={styles.catalog}>
+            {shelf(books, 0, t.collection)}
+            {albums.length > 0 && shelf(albums, books.length, t.albums)}
         </div>
         <div id={uid} ref={pages} className={styles.pages} hidden={!current}
             aria-labelledby={current ? uid + '-title' : undefined} role={current ? 'region' : undefined}>
