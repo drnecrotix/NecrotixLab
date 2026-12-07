@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Eye, Image as ImageIcon, SlidersHorizontal, Type } from 'lucide-react';
+import { Eye, Image as ImageIcon, SlidersHorizontal, Tags, Type } from 'lucide-react';
 
 const tabs = [
   { id: 'works', label: 'Works', icon: ImageIcon },
+  { id: 'categories', label: 'Categories', icon: Tags },
   { id: 'published', label: 'Published', icon: Eye },
   { id: 'page', label: 'Page', icon: Type },
   { id: 'interface', label: 'Interface', icon: SlidersHorizontal },
@@ -12,9 +13,9 @@ const tabs = [
 
 export type GalleryAdminTabId = typeof tabs[number]['id'];
 
-export function GalleryAdminTabs({ works, published, page, interfacePanel, initialTab = 'works' }: { works: ReactNode; published: ReactNode; page: ReactNode; interfacePanel: ReactNode; initialTab?: GalleryAdminTabId }) {
+export function GalleryAdminTabs({ works, categories, published, page, interfacePanel, initialTab = 'works' }: { works: ReactNode; categories: ReactNode; published: ReactNode; page: ReactNode; interfacePanel: ReactNode; initialTab?: GalleryAdminTabId }) {
   const [active, setActive] = useState<GalleryAdminTabId>(initialTab);
-  const panels: Record<GalleryAdminTabId, ReactNode> = { works, published, page, interface: interfacePanel };
+  const panels: Record<GalleryAdminTabId, ReactNode> = { works, categories, published, page, interface: interfacePanel };
 
   return (
     <div>

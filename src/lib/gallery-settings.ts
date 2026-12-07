@@ -21,6 +21,7 @@ export type GalleryItemSetting = {
   altText: string;
   creativeType: GalleryCreativeType;
   photoCategory: string;
+  workCategory?: string;
   tags: string[];
   type: 'image' | 'video';
   isNsfw: boolean;
@@ -86,6 +87,7 @@ export type GallerySettings = {
   gridViewTitle: string;
   infiniteViewTitle: string;
   items: GalleryItemSetting[];
+  workCategories: string[];
 };
 
 export const galleryCreativeTypeOptions: Array<{ value: GalleryCreativeType; label: string }> = [
@@ -115,6 +117,7 @@ export const defaultGallerySettings: GallerySettings = {
   gridViewTitle: 'Grid View',
   infiniteViewTitle: 'Infinite Preview',
   items: [],
+  workCategories: [],
 };
 
 function text(value: unknown, fallback: string, max = 500) {
@@ -126,6 +129,34 @@ function text(value: unknown, fallback: string, max = 500) {
 function optionalText(value: unknown, max = 500) {
   if (typeof value !== 'string') return '';
   return value.trim().slice(0, max);
+}
+
+export function normalizeGalleryCategory(value: unknown): string {
+  return typeof value === 'string'
+    ? value.normalize('NFC').trim().replace(/^#+\s*/u, '').replace(/\s+/gu, ' ').slice(0, 48).trim()
+    : '';
+}
+
+export function galleryCategoryOptions(values: unknown[]): string[] {
+  const unique = new Map<string, string>();
+  for (const value of values) {
+    const name = normalizeGalleryCategory(value);
+    const key = name.toLowerCase();
+    if (name && !unique.has(key)) unique.set(key, name);
+  }
+  return [...unique.values()];
+}
+
+export function defaultGalleryWorkCategory(creativeType: GalleryCreativeType): string {
+  if (creativeType === 'digital-art') return 'Digital Art';
+  if (['painting', 'drawing', 'mixed-media'].includes(creativeType)) return 'Traditional Art';
+  return '';
+}
+
+export function galleryWorkCategory(item: Pick<GalleryItemSetting, 'creativeType' | 'photoCategory' | 'workCategory'>): string {
+  return item.creativeType === 'photography'
+    ? item.photoCategory
+    : item.workCategory || defaultGalleryWorkCategory(item.creativeType);
 }
 
 function safeId(value: unknown, fallback: string) {
@@ -401,7 +432,8 @@ function normalizeItems(value: unknown): GalleryItemSetting[] {
       story: optionalText(raw.story ?? raw.about, 12000),
       altText: text(raw.altText, title, 280),
       creativeType,
-      photoCategory: creativeType === 'photography' ? optionalText(raw.photoCategory, 48).replace(/^#+\s*/u, '').replace(/\s+/gu, ' ') : '',
+      photoCategory: creativeType === 'photography' ? normalizeGalleryCategory(raw.photoCategory) : '',
+      workCategory: creativeType !== 'photography' ? normalizeGalleryCategory(raw.workCategory) : '',
       tags: normalizeTags(raw.tags),
       type,
       isNsfw: raw.isNsfw === true || raw.nsfw === true,
@@ -480,6 +512,7 @@ export function normalizeGallerySettings(value: unknown): GallerySettings {
     gridViewTitle: text(source.gridViewTitle, defaultGallerySettings.gridViewTitle, 60),
     infiniteViewTitle: text(source.infiniteViewTitle, defaultGallerySettings.infiniteViewTitle, 60),
     items: normalizeItems(source.items),
+    workCategories: Array.isArray(source.workCategories) ? galleryCategoryOptions(source.workCategories.slice(0, 500)).slice(0, 100) : [],
   };
 }
 

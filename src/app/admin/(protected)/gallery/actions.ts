@@ -4,9 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
-import { defaultGallerySettings, normalizeGallerySettings } from '@/lib/gallery-settings';
+import { defaultGallerySettings, galleryCategoryOptions, normalizeGallerySettings } from '@/lib/gallery-settings';
 
-const galleryAdminTabs = new Set(['works', 'published', 'page', 'interface']);
+const galleryAdminTabs = new Set(['works', 'categories', 'published', 'page', 'interface']);
 
 async function requireEditor() {
   const session = await auth();
@@ -67,10 +67,16 @@ export async function saveGallerySettings(form: FormData) {
       infiniteViewTitle: value(form, 'infiniteViewTitle', current.infiniteViewTitle, 60),
     } : {};
 
+    const categoryInput = tab === 'categories' ? String(form.get('newWorkCategories') ?? '') : '';
+    if (categoryInput.length > 5000) throw new Error('Category list is too long.');
+    const workCategories = galleryCategoryOptions([...current.workCategories, ...categoryInput.split(/\r?\n/u)]);
+    if (workCategories.length > 100) throw new Error('The gallery supports up to 100 custom categories.');
+
     const galleryContent = normalizeGallerySettings({
       ...current,
       ...pageFields,
       ...interfaceFields,
+      workCategories,
       items: tab === 'works' && form.has('galleryItems')
         ? parseJson(form.get('galleryItems'), current.items)
         : current.items,
@@ -106,6 +112,7 @@ export async function saveGallerySettings(form: FormData) {
     });
 
     revalidatePath('/admin/gallery');
+    revalidatePath('/');
     revalidatePath('/gallery');
     revalidatePath('/gallery/[slug]', 'page');
     revalidatePath('/gallery/tag/[tag]', 'page');
