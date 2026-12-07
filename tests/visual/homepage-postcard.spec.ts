@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { Prisma, PrismaClient } from '@prisma/client';
 
-test('photography filters uncropped prints, with desktop photo pages and a compact lightbox', async ({ page }, testInfo) => {
+test('photography filters uncropped prints and links directly to the photo page', async ({ page }, testInfo) => {
     test.skip(!process.env.DATABASE_URL, 'This test needs the isolated visual-test database');
     const prisma = new PrismaClient();
     const id = 'default';
@@ -82,41 +82,13 @@ test('photography filters uncropped prints, with desktop photo pages and a compa
         }
 
         const dialog = page.getByRole('dialog', { name: title });
-        if (desktop) {
-            await expect(trigger).not.toHaveAttribute('aria-haspopup', 'dialog');
-            await expect(trigger).toHaveAttribute('href', '/gallery/visual-photo-0');
-            await trigger.click();
-            await expect(page).toHaveURL(/\/gallery\/visual-photo-0$/);
-            await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
-            await expect(dialog).toHaveCount(0);
-            return;
-        }
-        await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
-
-        const close = dialog.getByRole('button', { name: 'Close', exact: true });
-        for (const method of ['button', 'backdrop', 'escape'] as const) {
-            if (method === 'escape') {
-                await page.emulateMedia({ reducedMotion: 'reduce' });
-                await trigger.press('Enter');
-            } else {
-                await trigger.click();
-            }
-            await expect(dialog).toBeVisible();
-            await expect(dialog.getByRole('heading', { name: title })).toBeVisible();
-            await expect(dialog.getByText(story)).toBeVisible();
-            await expect(close).toBeInViewport();
-            await expect(close).toHaveCSS('width', '44px');
-            await expect(dialog.locator('img')).toHaveCSS('object-fit', 'contain');
-            await expect.poll(() => dialog.evaluate(element => getComputedStyle(element, '::backdrop').backdropFilter)).toBe('blur(14px)');
-            if (method === 'button') await close.click();
-            if (method === 'backdrop') await page.mouse.click(2, 2);
-            if (method === 'escape') {
-                await expect(dialog.locator('[data-photo-viewer]')).toHaveCSS('animation-name', 'none');
-                await page.keyboard.press('Escape');
-            }
-            await expect(dialog).toBeHidden();
-            await expect(trigger).toBeFocused();
-        }
+        await expect(trigger).not.toHaveAttribute('aria-haspopup', 'dialog');
+        await expect(trigger).toHaveAttribute('href', '/gallery/visual-photo-0');
+        if (desktop) await trigger.click();
+        else await trigger.tap();
+        await expect(page).toHaveURL(/\/gallery\/visual-photo-0$/);
+        await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+        await expect(dialog).toHaveCount(0);
     } finally {
         await prisma.siteSettings.updateMany({ where: { id }, data: { galleryContent: original?.galleryContent ?? Prisma.DbNull } });
         await prisma.$disconnect();
