@@ -308,3 +308,6 @@
 
 /* Each homepage chapter has a full viewport of space; taller content grows naturally. */
 .wrap > .section { min-block-size: 100svh; align-content: center; }
+
+/* A short filtered set must not push the heading and controls down the viewport. */
+.wrap > .photographySection { align-content: start; }

@@ -13,7 +13,7 @@ test('photography filters uncropped prints and links directly to the photo page'
         items: shapes.map((_, index) => ({
             id: 'visual-photo-' + index, slug: 'visual-photo-' + index,
             title: index === 0 ? title : 'Photography fixture ' + index, story,
-            photoCategory: index >= 7 ? '' : index % 2 === 0 ? (index === 0 ? 'Nature' : 'nature') : 'Portraits',
+            photoCategory: index === 10 ? 'Street' : index >= 7 ? '' : index % 2 === 0 ? (index === 0 ? 'Nature' : 'nature') : 'Portraits',
             tags: ['hashtag-only', 'not-a-category-' + index],
             type: 'image', creativeType: 'photography', isVisible: true, mediaUrl: '/visual-photo-' + index + '.svg',
         })),
@@ -46,7 +46,8 @@ test('photography filters uncropped prints and links directly to the photo page'
         const nature = filterGroup.getByRole('button', { name: 'Nature', exact: true });
         const portraits = filterGroup.getByRole('button', { name: 'Portraits', exact: true });
         await expect(all).toHaveAttribute('aria-pressed', 'true');
-        await expect(filterGroup.getByRole('button')).toHaveCount(3);
+        const street = filterGroup.getByRole('button', { name: 'Street', exact: true });
+        await expect(filterGroup.getByRole('button')).toHaveCount(4);
         await expect(filterGroup.getByRole('button', { name: /hashtag-only|not-a-category/ })).toHaveCount(0);
         await expect(grid.getByRole('link')).toHaveCount(desktop ? 10 : 7);
         await nature.click();
@@ -58,6 +59,11 @@ test('photography filters uncropped prints and links directly to the photo page'
         await portraits.click();
         await expect(grid.getByRole('link')).toHaveCount(3);
         await expect(trigger).toHaveCount(0);
+        const filterTop = await filterGroup.evaluate(node => node.getBoundingClientRect().top - node.closest('section')!.getBoundingClientRect().top);
+        await street.click();
+        await expect(grid.getByRole('link')).toHaveCount(1);
+        await expect.poll(() => filterGroup.evaluate(node => node.getBoundingClientRect().top - node.closest('section')!.getBoundingClientRect().top))
+            .toBeCloseTo(filterTop, 0);
         await all.click();
         await expect(grid.getByRole('link')).toHaveCount(desktop ? 10 : 7);
         await page.getByRole('button', { name: 'Load more' }).click();
