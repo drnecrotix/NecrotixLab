@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { normalizeHomepageAbout, readHomepageAbout, safeAboutUrl } from '../../src/lib/home-about.ts';
 
 test('legacy settings show About with no invented collaborations', () => {
-    assert.deepEqual(normalizeHomepageAbout(undefined), { enabled: true, copyBg: '', copyEn: '', portrait: '', partners: [] });
+    assert.deepEqual(normalizeHomepageAbout(undefined), { enabled: true, copyBg: '', copyEn: '', backgroundBg: '', backgroundEn: '', portrait: '', partners: [] });
 });
 
 test('accepts named clients and partners, but removes duplicate and unsafe data', () => {
@@ -38,4 +38,19 @@ test('distinguishes untouched forms, clearing, and incomplete public entries', (
     assert.equal(readHomepageAbout(form).partners[0].href, 'https://example.org/');
     form.set('aboutPartnerLogo0', 'http://example.org/logo.svg');
     assert.throws(() => readHomepageAbout(form), /local path or a valid HTTPS URL/);
+});
+
+test('the homepage editor retains separate About and My Background copy and the portrait', () => {
+    const form = new FormData();
+    form.set('homepageAboutEdited', '1');
+    form.set('aboutEnabled', 'on');
+    form.set('aboutCopyEn', 'My studio');
+    form.set('aboutBackgroundEn', 'My process');
+    form.set('aboutBackgroundBg', 'Моят подход');
+    form.set('aboutPortrait', '/media/profile.webp');
+    const data = readHomepageAbout(form);
+    assert.equal(data.copyEn, 'My studio');
+    assert.equal(data.backgroundEn, 'My process');
+    assert.equal(data.backgroundBg, 'Моят подход');
+    assert.equal(data.portrait, '/media/profile.webp');
 });

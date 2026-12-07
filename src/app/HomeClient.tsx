@@ -3,61 +3,31 @@ import Link from 'next/link';
 import { galleryItemHref, type GalleryItemSetting } from '@/lib/gallery-settings';
 import type { HomepageContent } from '@/lib/homepage-content';
 import type { PublicIdentity } from '@/lib/public-identity';
-import type { PublicPost } from '@/lib/cms-posts';
-import type { Project } from '@/types';
 import styles from '@/components/homepage/EditorialHome.module.css';
 import { HeroVisual } from '@/components/sections/HeroVisual';
+import type { HomeActivityEntry } from '@/lib/home-activity';
 import { HomeAbout } from '@/components/homepage/HomeAbout';
-import { LandingProjects } from '@/components/homepage/LandingProjects';
-import { LandingTools } from '@/components/homepage/LandingTools';
 import { StudioHeading, type StudioHeadingTone } from '@/components/homepage/StudioHeading';
 import { PracticeMap } from '@/components/homepage/PracticeMap';
 import { GoogleReviews } from '@/components/homepage/GoogleReviews';
-import { JournalShelf } from '@/components/homepage/JournalShelf';
 import { LandingPhotography, type LandingPhoto } from '@/components/homepage/LandingPhotography';
-import { plainTextFromHtml } from '@/lib/reading-time';
 
 type Props = {
     content: HomepageContent;
     identity: PublicIdentity;
-    posts: PublicPost[];
-    aboutPoems?: { title: string; slug: string }[];
-    projects: Project[];
+    aboutJourney?: HomeActivityEntry[];
+    aboutProjects?: HomeActivityEntry[];
     galleryItems: GalleryItemSetting[];
     locale?: string;
     access?: { blog: boolean; gallery: boolean; wiki: boolean; projects: boolean };
-    enabledToolSlugs?: string[];
-    links?: { poetry?: string; photography?: string };
+    links?: { photography?: string };
 };
 
 const copy = {
-    en: {
-        studio: 'Independent digital studio',
-        headline: 'Websites & digital products.',
-        intro: 'I build websites, tools and digital products, and work directly with the people who use them.',
-        seeWork: 'View my work', contact: 'Send an inquiry', services: 'Services',
-        work: 'Selected work', allWork: 'All projects', viewProject: 'View project', client: 'Client work', product: 'Independent product',
-        completed: 'Completed', ongoing: 'In progress', role: 'My role',
-        personal: 'Away from the code', poetry: 'Poetry', photography: 'Photography', readPoem: 'Read the poem',
-        allPoems: 'All poems', allPhotos: 'Photography archive', journal: 'Journal', allPosts: 'All publications',
-        about: 'Behind NecrotixLab', wiki: 'About me and my work', technology: 'Technical practice', exploreLab: 'Explore the lab',
-        aboutSection: 'About', projectCaption: 'Featured project', photoCaption: 'From the photo archive',
-    },
-    bg: {
-        studio: 'Независимо дигитално студио',
-        headline: 'Сайтове и дигитални продукти.',
-        intro: 'Създавам сайтове, инструменти и дигитални продукти и работя пряко с хората, които ги използват.',
-        seeWork: 'Виж работата ми', contact: 'Изпрати запитване', services: 'Услуги',
-        work: 'Избрани проекти', allWork: 'Всички проекти', viewProject: 'Виж проекта', client: 'Клиентски проект', product: 'Собствен продукт',
-        completed: 'Завършен', ongoing: 'В разработка', role: 'Моята роля',
-        personal: 'Далеч от кода', poetry: 'Стихове', photography: 'Фотография', readPoem: 'Прочети стихотворението',
-        allPoems: 'Всички стихове', allPhotos: 'Всички фотографии', journal: 'Дневник', allPosts: 'Всички публикации',
-        about: 'Зад NecrotixLab', wiki: 'За мен и работата ми', technology: 'Техническа работа', exploreLab: 'Виж лабораторията',
-        aboutSection: 'За мен', projectCaption: 'Избран проект', photoCaption: 'От фотоархива',
-    },
+    en: { services: 'Services', about: 'Behind NecrotixLab', wiki: 'About me and my work', technology: 'Technical practice', exploreLab: 'Explore the lab' },
+    bg: { services: 'Услуги', about: 'Зад NecrotixLab', wiki: 'За мен и работата ми', technology: 'Техническа работа', exploreLab: 'Виж лабораторията' },
 } as const;
 
-type HomeCopy = typeof copy[keyof typeof copy];
 const defaultAccess = { blog: true, gallery: true, wiki: true, projects: true };
 
 function imageUrl(value: unknown): string {
@@ -74,97 +44,36 @@ function internalLink(value: string | undefined, fallback: string): string {
     return value?.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : fallback;
 }
 
-function projectHref(project: Project) {
-    return '/projects/' + encodeURIComponent(project.slug);
-}
-
-function postHref(post: Pick<PublicPost, 'slug'>) {
-    return '/blog/' + encodeURIComponent(post.slug);
-}
-
-function isPoem(post: PublicPost) {
-    return post.type === 'POETRY' || post.categorySlug === 'poetry' || post.typeSlug === 'poetry';
-}
-
-function shortExcerpt(raw: string, limit: number) {
-    const source = raw.trim();
-    if (source.length <= limit) return source;
-    const clipped = source.slice(0, limit + 1).replace(/\s+\S*$/u, '').trimEnd();
-    return (clipped || source.slice(0, limit)) + '…';
-}
-
-function journalExcerpt(post: PublicPost) {
-    const html = post.content.html || '';
-    const lines = post.content.text
-        ? post.content.text.split(/\r?\n/)
-        : isPoem(post) ? html.split(/<br\s*\/?>|<\/p>/i).map(plainTextFromHtml) : [];
-    const verse = lines.map(line => line.trim()).filter(Boolean);
-    const quote = html.match(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/i)?.[1];
-    const raw = verse.length
-        ? verse.slice(0, 4).join('\n')
-        : (quote && plainTextFromHtml(quote)) || post.excerpt.trim() || plainTextFromHtml(html);
-    return shortExcerpt(raw, 320);
-}
-
 function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
     return <Link className={styles.textLink} href={href}>{children}</Link>;
 }
 
-function SectionHeading({ id, title, tone, action }: { id: string; title: string; tone: StudioHeadingTone; action?: React.ReactNode }) {
+function SectionHeading({ id, title, tone }: { id: string; title: string; tone: StudioHeadingTone }) {
     return <div className={styles.sectionHeader}>
         <div className={styles.sectionTitle}>
             <StudioHeading id={id} title={title} tone={tone} />
         </div>
-        {action}
     </div>;
 }
 
 export default function HomeClient({
-    content, identity, posts, aboutPoems = [], projects, galleryItems, locale = 'en', access = defaultAccess, enabledToolSlugs = [], links,
+    content, identity, aboutJourney = [], aboutProjects = [], galleryItems, locale = 'en', access = defaultAccess, links,
 }: Props) {
     const t = locale === 'bg' ? copy.bg : copy.en;
-    const projectList = access.projects && content.showProjects ? projects : [];
-    const works = projectList.map(project => {
-        const detail = project.slug === content.projectFeature.slug ? content.projectFeature : null;
-        const lang = locale === 'bg' ? 'Bg' : 'En';
-        const status: 'completed' | 'ongoing' = project.status === 'completed' ? 'completed' : 'ongoing';
-        return {
-            id: project.id, title: project.title, href: projectHref(project),
-            summary: shortExcerpt(plainTextFromHtml(project.description).replace(/\s+/gu, ' '), 190),
-            audience: detail?.[`audience${lang}`], problem: detail?.[`problem${lang}`], role: detail?.[`role${lang}`],
-            status: { kind: status, label: t[status] },
-            images: [...new Set([project.image, ...(project.galleryImages || [])].map(imageUrl).filter(Boolean))].slice(0, 4),
-        };
-    });
     const photos = access.gallery && content.showGallery
         ? galleryItems.filter(item => item.creativeType === 'photography' && item.type === 'image' && item.isVisible && !item.isNsfw && item.slug && imageUrl(item.thumbnailUrl || item.mediaUrl))
         : [];
-    const journal = access.blog && content.showBlogPosts ? posts.filter(post => post.slug && post.title) : [];
-    const poem = journal.find(isPoem);
-    const aboutPoetry = access.blog && content.showBlogPosts
-        ? aboutPoems.filter(({ title, slug }) => title && slug).slice(0, 3).map(({ title, slug }) => ({ title, href: postHref({ slug }) }))
-        : [];
-    const journalSelection = poem ? [poem, ...journal.filter(post => post !== poem)] : journal;
-    const books = journalSelection.map(post => ({
-        title: post.title, href: postHref(post), label: isPoem(post) ? t.poetry : post.category || post.typeLabel,
-        excerpt: journalExcerpt(post), verse: isPoem(post),
-    }));
     const postcards: LandingPhoto[] = photos.map(photo => ({
-            title: photo.title, tags: photo.tags, href: galleryItemHref(photo.slug), excerpt: shortExcerpt(photo.story, 390), alt: photo.altText || photo.title,
+            title: photo.title, category: photo.photoCategory, href: galleryItemHref(photo.slug), alt: photo.altText || photo.title,
             cover: imageUrl(photo.thumbnailUrl) || imageUrl(photo.mediaUrl),
             src: imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl),
         }));
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
     const hasBio = !content.about.enabled && content.showCapabilities && Boolean(content.profileDescription || identity.name);
-    const hasJournal = books.length > 0;
     const hasPhotography = postcards.length > 0;
-    const journalTitle = locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal;
     const hasLab = content.showServicesAndLab || content.showEngineering;
-    const sections = [
-        hasLab && 'lab', works.length > 0 && 'projects', hasJournal && 'journal', hasPhotography && 'photography',
-    ].filter(Boolean);
-    const hasBelowHero = sections.length > 0 || enabledToolSlugs.length > 0;
+    const hasBelowHero = content.about.enabled || hasLab || hasPhotography;
     const directory = [
         content.showServicesAndLab && { href: '/services', label: t.services, kind: 'services' as const },
         content.showServicesAndLab && { href: '/lab', label: t.exploreLab, kind: 'lab' as const },
@@ -172,32 +81,28 @@ export default function HomeClient({
         access.wiki && { href: '/wiki', label: t.wiki, kind: 'wiki' as const },
     ].filter(entry => entry !== false);
 
+    const practice = hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
+        <SectionHeading id="home-lab-title" tone="practice" title={t.technology} />
+        <PracticeMap entries={directory} locale={locale} />
+        <GoogleReviews links={content.googleReviews} locale={locale} />
+    </section>;
+
     return (
         <main className={styles.page} id="main-content">
             {content.showHero ? <HeroVisual
                 content={content}
                 identity={identity}
                 locale={locale}
-                scrollHref={hasBelowHero ? '#home-content' : content.about.enabled ? '#home-about' : undefined}
+                scrollHref={hasBelowHero ? '#home-content' : undefined}
                 canShowWorkspace={access.projects}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
-                {hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
-                    <SectionHeading id="home-lab-title" tone="practice" title={t.technology} />
-                    <PracticeMap entries={directory} locale={locale} />
-                    <GoogleReviews links={content.googleReviews} locale={locale} />
-                </section>}
+                {content.about.enabled ? <HomeAbout config={content.about} profileImage={profileImage} locale={locale}
+                    showWiki={access.wiki} projects={aboutProjects} journey={aboutJourney} socialLinks={[...content.profileSocialLinks,
+                        { label: 'GitHub', url: identity.githubUrl }, { label: 'Instagram', url: identity.instagramUrl },
+                        { label: 'LinkedIn', url: identity.linkedinUrl }, { label: 'Discord', url: identity.discordUrl },
+                    ]} /> : practice}
 
-                <LandingProjects projects={works} locale={locale} proofHref={content.projectFeature.proofEnabled ? '/lab#proof' : undefined} />
-
-                {enabledToolSlugs.length > 0 && <section id="home-tools" className={styles.section} aria-labelledby="home-tools-title">
-                    <LandingTools locale={locale} enabledToolSlugs={enabledToolSlugs} />
-                </section>}
-
-                {hasJournal && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
-                    <SectionHeading id="home-journal-title" tone="journal" title={journalTitle} action={<TextLink href="/blog">{t.allPosts}</TextLink>} />
-                    <JournalShelf books={books} locale={locale} />
-                </section>}
 
                 {hasPhotography && <section id="home-photography" className={styles.section} aria-labelledby="home-photography-title">
                     <LandingPhotography photos={postcards} locale={locale} archiveHref={photographyHref} />
@@ -214,11 +119,8 @@ export default function HomeClient({
                         </div>
                     </div>
                 </section>}
+                {content.about.enabled && practice}
             </div>
-            {content.about.enabled && <HomeAbout config={content.about} profileImage={profileImage} locale={locale} showWiki={access.wiki} projects={works} poetry={aboutPoetry} socialLinks={[...content.profileSocialLinks,
-                { label: 'GitHub', url: identity.githubUrl }, { label: 'Instagram', url: identity.instagramUrl },
-                { label: 'LinkedIn', url: identity.linkedinUrl }, { label: 'Discord', url: identity.discordUrl },
-            ]} />}
         </main>
     );
 }

@@ -75,6 +75,7 @@ function emptyItem(order: number): GalleryItemSetting {
     story: '',
     altText: '',
     creativeType: 'photography',
+    photoCategory: '',
     tags: [],
     type: 'image',
     isNsfw: false,
@@ -133,11 +134,14 @@ export function GalleryItemsEditor({ initialItems }: { initialItems: GalleryItem
   const serialized = useMemo(() => JSON.stringify(items.map((item, index) => ({ ...item, order: index }))), [items]);
   const selectedIndex = Math.max(0, items.findIndex((item) => item.id === selectedId));
   const selected = items[selectedIndex];
+  const photoCategories = useMemo(() => Array.from(new Map(items
+    .filter(item => item.creativeType === 'photography' && item.photoCategory.trim())
+    .map(item => [item.photoCategory.trim().toLowerCase(), item.photoCategory.trim()])).values()).sort(), [items]);
 
   const visibleItems = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle) return items;
-    return items.filter((item) => `${item.title} ${item.slug} ${galleryCreativeTypeLabel(item.creativeType)} ${item.tags.join(' ')}`.toLowerCase().includes(needle));
+    return items.filter((item) => `${item.title} ${item.slug} ${galleryCreativeTypeLabel(item.creativeType)} ${item.tags.join(' ')} ${item.photoCategory}`.toLowerCase().includes(needle));
   }, [items, query]);
 
   const addItem = () => {
@@ -467,6 +471,15 @@ export function GalleryItemsEditor({ initialItems }: { initialItems: GalleryItem
                 <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
                   <div className="space-y-4">
                     <label className="block text-xs text-muted-foreground">Creative type<select value={selected.creativeType} onChange={(event) => setCreativeType(selectedIndex, event.target.value as GalleryCreativeType)} className={input}>{galleryCreativeTypeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><span className="mt-1 block text-[10px] text-muted-foreground/60">The media kind and Work details are selected automatically from Creative Type.</span></label>
+                    {selected.creativeType === 'photography' && <label className="block text-xs text-muted-foreground">
+                      Photography category
+                      <input value={selected.photoCategory} list="gallery-photography-categories" maxLength={48} className={input}
+                        placeholder="e.g. Portraits" onChange={(event) => update(selectedIndex, { photoCategory: event.target.value })} />
+                      <datalist id="gallery-photography-categories">
+                        {photoCategories.map(category => <option key={category} value={category} />)}
+                      </datalist>
+                      <span className="mt-1 block text-[10px] text-muted-foreground/60">Used for Photography tabs on the homepage. Hashtags stay separate.</span>
+                    </label>}
                     <button
                       type="button"
                       role="switch"

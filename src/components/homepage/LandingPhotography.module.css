@@ -4,7 +4,8 @@
     --filter-selected: #111;
     --filter-selected-ink: white;
     min-width: 0;
-    padding-inline: clamp(.85rem, 1.55vw, 2rem);
+    inline-size: min(82.5rem, calc(100% - 2 * clamp(.85rem, 1.75vw, 1.5rem)));
+    margin-inline: auto;
 }
 :global(.dark) .gallery {
     --filter-rail: #242424;
@@ -18,16 +19,16 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: .75rem 1.5rem;
-    margin-block-end: clamp(1.05rem, 2.6vw, 2.25rem);
+    margin-block-end: clamp(1.05rem, 5vw, 5.5rem);
 }
 .header h2 {
     margin: 0;
-    font-size: clamp(2.4rem, 7vw, 7rem);
+    font-size: clamp(2.4rem, 6vw, 6rem);
     font-weight: 720;
     line-height: .96;
     letter-spacing: -.067em;
 }
-.header a, .caption a {
+.header a {
     text-underline-offset: .29em;
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -42,7 +43,7 @@
     background: var(--filter-rail);
     color: var(--filter-ink);
     scrollbar-width: none;
-    margin-block-end: clamp(1.6rem, 4.8vw, 3.2rem);
+    margin-block-end: clamp(1.6rem, 4.6vw, 4rem);
 }
 .filters button, .more {
     flex: none;
@@ -60,7 +61,7 @@
 .filters button:focus-visible, .more:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .more { display: block; margin: clamp(1.25rem, 3vw, 2.4rem) auto 0; }
 .tiles {
-    --photo-gap: clamp(.65rem, 1.8vw, 1.7rem);
+    --photo-gap: clamp(.65rem, 1.75vw, 1.5rem);
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: var(--photo-gap);
@@ -81,14 +82,14 @@
     border: 0;
     color: inherit;
     text-align: start;
-    cursor: zoom-in;
+    cursor: pointer;
 }
 .trigger:focus-visible { outline: none; }
 .trigger:focus-visible .print { outline: 2px solid currentColor; outline-offset: 3px; }
 .print {
     display: block;
     position: relative;
-    --photo-radius: clamp(.9rem, 2.2vw, 2.15rem);
+    --photo-radius: clamp(.9rem, 2.2vw, 2rem);
     isolation: isolate;
     overflow: hidden;
     border-radius: var(--photo-radius);
@@ -136,47 +137,6 @@
 .trigger:is(:hover, :focus-visible) :is(.details, .openIcon),
 .trigger:is(:hover, :focus-visible) .print::after { opacity: 1; }
 
-.viewer {
-    --photo-paper: #f7f3eb;
-    --photo-ink: #24211e;
-    position: relative;
-    max-height: 90dvh;
-    overflow: auto;
-    overscroll-behavior: contain;
-    color: var(--photo-ink);
-    scrollbar-width: thin;
-    padding-block-start: 50px;
-}
-:global(.dark) .viewer {
-    --photo-paper: #222021;
-    --photo-ink: #f5f0e9;
-}
-.viewer .close {
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    inset-inline-end: 0;
-}
-.figure { margin: 0; }
-.figure > img {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: min(58dvh, 60rem);
-    object-fit: contain;
-}
-.caption {
-    background-color: var(--photo-paper);
-    padding: clamp(.9rem, 2vw, 1.8rem);
-    margin-block-start: clamp(.55rem, 1.4vw, 1.2rem);
-}
-.caption h3 {
-    font-size: clamp(1.15rem, 3vw, 1.9rem);
-    line-height: 1.18;
-    font-weight: 650;
-}
-.caption p { max-width: 64ch; margin-block: .6rem 0; overflow-wrap: anywhere; }
-.caption a { display: inline-block; margin-block-start: .65rem; }
 @media (max-width: 720px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: no-preference) {
     .trigger[data-photo-seen] .print { animation: print-reveal 520ms cubic-bezier(.17,.75,.24,1) both; }
@@ -184,17 +144,11 @@
     .details { transform: translateY(10px); }
     .openIcon { transform: scale(.8); }
     .trigger:is(:hover, :focus-visible) :is(.details, .openIcon) { transform: none; }
-    .viewer { animation: viewer-reveal 310ms cubic-bezier(.17,.75,.24,1) both; }
 }
 @keyframes print-reveal {
     from { opacity: .55; transform: translateY(24px); clip-path: inset(14% 0 0 round var(--photo-radius)); }
     to { opacity: 1; transform: translateY(0); clip-path: inset(0 round var(--photo-radius)); }
 }
-@keyframes viewer-reveal {
-    from { opacity: 0; transform: translateY(10px) scale(.99); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
 @media (hover: none) {
     .details, .print::after { opacity: 1; transform: none; }
 }
