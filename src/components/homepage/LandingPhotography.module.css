@@ -1,25 +1,66 @@
-.gallery { min-width: 0; }
+.gallery {
+    --filter-rail: #f3f3f3;
+    --filter-ink: #171717;
+    --filter-selected: #111;
+    --filter-selected-ink: white;
+    min-width: 0;
+    padding-inline: clamp(.85rem, 1.55vw, 2rem);
+}
+:global(.dark) .gallery {
+    --filter-rail: #242424;
+    --filter-ink: #ececec;
+    --filter-selected: #f5f5f5;
+    --filter-selected-ink: #141414;
+}
 .header {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: .75rem 1.5rem;
-    margin-block: 0 clamp(1.05rem, 3vw, 2.4rem);
+    margin-block-end: clamp(1.05rem, 2.6vw, 2.25rem);
 }
-.header h3 {
-    font-size: clamp(1.45rem, 2.6vw, 2.8rem);
-    font-weight: 650;
-    line-height: 1.08;
-    letter-spacing: -.04em;
+.header h2 {
+    margin: 0;
+    font-size: clamp(2.4rem, 7vw, 7rem);
+    font-weight: 720;
+    line-height: .96;
+    letter-spacing: -.067em;
 }
 .header a, .caption a {
     text-underline-offset: .29em;
     text-decoration: underline;
     text-decoration-thickness: 1px;
 }
+.filters {
+    display: flex;
+    align-items: stretch;
+    inline-size: max-content;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border-radius: 999px;
+    background: var(--filter-rail);
+    color: var(--filter-ink);
+    scrollbar-width: none;
+    margin-block-end: clamp(1.6rem, 4.8vw, 3.2rem);
+}
+.filters button, .more {
+    flex: none;
+    min-block-size: 44px;
+    border: 0;
+    border-radius: 999px;
+    padding: .6rem clamp(.8rem, 1.55vw, 1.2rem);
+    font-size: .85rem;
+    font-weight: 550;
+    color: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.filters button[aria-pressed=true], .more { background: var(--filter-selected); color: var(--filter-selected-ink); }
+.filters button:focus-visible, .more:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.more { display: block; margin: clamp(1.25rem, 3vw, 2.4rem) auto 0; }
 .tiles {
-    --photo-gap: clamp(.55rem, 1.75vw, 1.75rem);
+    --photo-gap: clamp(.65rem, 1.8vw, 1.7rem);
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: var(--photo-gap);
@@ -44,27 +85,56 @@
 }
 .trigger:focus-visible { outline: none; }
 .trigger:focus-visible .print { outline: 2px solid currentColor; outline-offset: 3px; }
-.print { display: block; position: relative; }
+.print {
+    display: block;
+    position: relative;
+    --photo-radius: clamp(.9rem, 2.2vw, 2.15rem);
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--photo-radius);
+    background: var(--filter-rail);
+}
 .print img {
     display: block;
     width: 100%;
     height: auto;
-    /* Use the metadata once it is available, not an imposed cropped shape. */
     aspect-ratio: auto 4 / 3;
 }
-.label {
+.print::after {
+    content: "";
     position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgb(0 0 0 / .15), transparent 25%, rgb(0 0 0 / .78));
+}
+.details {
+    position: absolute;
+    z-index: 1;
     inset: auto 0 0;
-    padding: clamp(.45rem, 2vw, 1rem);
+    display: grid;
+    gap: .35rem;
+    padding: clamp(.55rem, 1.8vw, 1.6rem);
     color: white;
-    background: linear-gradient(transparent, rgb(0 0 0 / .8));
-    padding-top: 1.6em;
-    font-weight: 620;
     line-height: 1.12;
     overflow-wrap: anywhere;
-    opacity: 0;
 }
-.trigger:is(:hover, :focus-visible) .label { opacity: 1; }
+.details strong { font-size: clamp(.79rem, 1.5vw, 1.4rem); font-weight: 780; text-transform: uppercase; }
+.details span { font-size: clamp(.69rem, 1.1vw, .95rem); }
+.openIcon {
+    position: absolute;
+    z-index: 1;
+    inset: clamp(.48rem, 1.25vw, 1.15rem) clamp(.48rem, 1.25vw, 1.15rem) auto auto;
+    width: clamp(1.65rem, 3vw, 2.55rem);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #141414;
+    background: white;
+}
+.details, .openIcon, .print::after { opacity: 0; }
+.trigger:is(:hover, :focus-visible) :is(.details, .openIcon),
+.trigger:is(:hover, :focus-visible) .print::after { opacity: 1; }
 
 .viewer {
     --photo-paper: #f7f3eb;
@@ -110,14 +180,21 @@
 @media (max-width: 720px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: no-preference) {
     .trigger[data-photo-seen] .print { animation: print-reveal 520ms cubic-bezier(.17,.75,.24,1) both; }
-    .label { transition: opacity 180ms ease-out; }
+    .details, .openIcon, .print::after { transition: opacity 220ms ease-out, transform 315ms cubic-bezier(.17,.75,.24,1); }
+    .details { transform: translateY(10px); }
+    .openIcon { transform: scale(.8); }
+    .trigger:is(:hover, :focus-visible) :is(.details, .openIcon) { transform: none; }
     .viewer { animation: viewer-reveal 310ms cubic-bezier(.17,.75,.24,1) both; }
 }
 @keyframes print-reveal {
-    from { opacity: .48; transform: translateY(9px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: .55; transform: translateY(24px); clip-path: inset(14% 0 0 round var(--photo-radius)); }
+    to { opacity: 1; transform: translateY(0); clip-path: inset(0 round var(--photo-radius)); }
 }
 @keyframes viewer-reveal {
     from { opacity: 0; transform: translateY(10px) scale(.99); }
     to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (hover: none) {
+    .details, .print::after { opacity: 1; transform: none; }
 }

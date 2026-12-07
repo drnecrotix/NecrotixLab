@@ -14,8 +14,7 @@ import { StudioHeading, type StudioHeadingTone } from '@/components/homepage/Stu
 import { PracticeMap } from '@/components/homepage/PracticeMap';
 import { GoogleReviews } from '@/components/homepage/GoogleReviews';
 import { JournalShelf } from '@/components/homepage/JournalShelf';
-import type { JournalPhoto } from '@/components/homepage/JournalPostcard';
-import { LandingPhotography } from '@/components/homepage/LandingPhotography';
+import { LandingPhotography, type LandingPhoto } from '@/components/homepage/LandingPhotography';
 import { plainTextFromHtml } from '@/lib/reading-time';
 
 type Props = {
@@ -146,8 +145,8 @@ export default function HomeClient({
         title: post.title, href: postHref(post), label: isPoem(post) ? t.poetry : post.category || post.typeLabel,
         excerpt: journalExcerpt(post), verse: isPoem(post),
     }));
-    const postcards: JournalPhoto[] = photos.map(photo => ({
-            title: photo.title, href: galleryItemHref(photo.slug), excerpt: shortExcerpt(photo.story, 390), alt: photo.altText || photo.title,
+    const postcards: LandingPhoto[] = photos.map(photo => ({
+            title: photo.title, tags: photo.tags, href: galleryItemHref(photo.slug), excerpt: shortExcerpt(photo.story, 390), alt: photo.altText || photo.title,
             cover: imageUrl(photo.thumbnailUrl) || imageUrl(photo.mediaUrl),
             src: imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl),
         }));

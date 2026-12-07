@@ -69,7 +69,7 @@ export default async function HomePage() {
                 .filter(item => item.isVisible && !item.isNsfw && item.type === 'image' && item.creativeType === 'photography'
                     && Boolean(item.thumbnailUrl || item.mediaUrl) && Boolean(item.slug))
                 .sort((a, b) => a.order - b.order);
-            return (await protectGalleryMedia({ ...gallery, items: photos.slice(0, 6) })).items;
+            return (await protectGalleryMedia({ ...gallery, items: photos.slice(0, 36) })).items;
         })().catch(() => []) : [],
         showTools ? prisma.page.findUnique({ where: { slug: '__service-tools-config' }, select: { content: true } }).catch(() => null) : null,
     ]);

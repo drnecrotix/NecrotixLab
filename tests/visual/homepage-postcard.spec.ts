@@ -1,18 +1,19 @@
 import { expect, test } from '@playwright/test';
 import { Prisma, PrismaClient } from '@prisma/client';
 
-test('photography lays out uncropped prints and opens a dismissible lightbox', async ({ page }, testInfo) => {
+test('photography filters uncropped prints and opens a dismissible lightbox', async ({ page }, testInfo) => {
     test.skip(!process.env.DATABASE_URL, 'This test needs the isolated visual-test database');
     const prisma = new PrismaClient();
     const id = 'default';
     const original = await prisma.siteSettings.findUnique({ where: { id }, select: { galleryContent: true } });
     const title = 'Photography fixture: the quiet ridge';
     const story = 'Taken just before sunrise on a ridge above the valley.';
-    const shapes = [[160, 90], [90, 160], [120, 90], [160, 90], [90, 160]];
+    const shapes = [[160, 90], [90, 160], [120, 90], [160, 90], [90, 160], [120, 90], [160, 90], [90, 160]];
     const galleryContent = {
         items: shapes.map((_, index) => ({
             id: 'visual-photo-' + index, slug: 'visual-photo-' + index,
             title: index === 0 ? title : 'Photography fixture ' + index, story,
+            tags: index % 2 === 0 ? [index === 0 ? 'Nature' : 'nature'] : ['Portraits'],
             type: 'image', creativeType: 'photography', isVisible: true, mediaUrl: '/visual-photo-' + index + '.svg',
         })),
     };
@@ -32,9 +33,27 @@ test('photography lays out uncropped prints and opens a dismissible lightbox', a
 
         const grid = page.locator('[data-home-photo-grid]');
         const trigger = page.getByRole('button', { name: 'Open: ' + title });
-        await trigger.scrollIntoViewIfNeeded();
+        await expect(async () => trigger.scrollIntoViewIfNeeded({ timeout: 1500 })).toPass({ timeout: 8000 });
         await expect(grid).toHaveAttribute('data-masonry', 'true');
+        const filterGroup = page.getByRole('group', { name: 'Photography filters' });
+        const all = filterGroup.getByRole('button', { name: 'All categories' });
+        const nature = filterGroup.getByRole('button', { name: 'Nature', exact: true });
+        const portraits = filterGroup.getByRole('button', { name: 'Portraits', exact: true });
+        await expect(all).toHaveAttribute('aria-pressed', 'true');
+        await expect(filterGroup.getByRole('button')).toHaveCount(3);
+        await expect(grid.getByRole('button')).toHaveCount(7);
+        await nature.click();
+        await expect(nature).toHaveAttribute('aria-pressed', 'true');
+        await expect(nature).toBeFocused();
+        await expect(grid.getByRole('button')).toHaveCount(4);
+        await expect(trigger).toBeVisible();
+        await portraits.click();
+        await expect(grid.getByRole('button')).toHaveCount(4);
+        await expect(trigger).toHaveCount(0);
+        await all.click();
+        await page.getByRole('button', { name: 'Load more' }).click();
         await expect(grid.getByRole('button')).toHaveCount(shapes.length);
+        await expect(page.getByRole('button', { name: 'Load more' })).toHaveCount(0);
         const desktop = testInfo.project.name === 'desktop-chromium';
         await expect.poll(() => grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length))
             .toBe(desktop ? 3 : 2);
