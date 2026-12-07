@@ -31,30 +31,29 @@
 .scrollCue svg { animation: nudge-down 2.4s ease-in-out infinite; }
 @keyframes nudge-down { 0%, 62%, 100% { transform: translateY(0); } 80% { transform: translateY(.32rem); } }
 
-/* The tab and portrait card share the same inked brass jacket. */
+/* Use the landing page’s monochrome paper and cyan accent, with a matte grain. */
 :is(.profileTab, .profileCard) {
-    --profile-paper: #eee3c5;
-    --profile-paper-hi: #fbf2da;
-    --profile-ink: #322c27;
-    --profile-secondary: #514638;
-    --profile-edge: #645345;
-    --profile-brass: #a6794e;
-    --profile-sheet: #d3b88a;
-    --profile-accent: #356a62;
-    --profile-mist: #d4dfca;
-    --profile-shade: #39291d32;
+    --profile-paper: #fafafa;
+    --profile-paper-hi: #fff;
+    --profile-ink: #171717;
+    --profile-secondary: #525252;
+    --profile-edge: #ccc;
+    --profile-sheet: #ededed;
+    --profile-accent: #006492;
+    --profile-mist: #e8f4fa;
+    --profile-shade: rgb(18 25 29 / .15);
+    --profile-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='grain' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.095'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
 }
 :global(.dark) :is(.profileTab, .profileCard) {
-    --profile-paper: #28292a;
-    --profile-paper-hi: #373632;
-    --profile-ink: #fcf1d8;
-    --profile-secondary: #e2d2b4;
-    --profile-edge: #b79b70;
-    --profile-brass: #a9865b;
-    --profile-sheet: #39342e;
-    --profile-accent: #9dc9bc;
-    --profile-mist: #344540;
-    --profile-shade: #0007;
+    --profile-paper: #151515;
+    --profile-paper-hi: #202020;
+    --profile-ink: #f5f5f5;
+    --profile-secondary: #b8b8b8;
+    --profile-edge: #3a3a3a;
+    --profile-sheet: #282828;
+    --profile-accent: #72d6fc;
+    --profile-mist: #17333e;
+    --profile-shade: rgb(0 0 0 / .55);
 }
 
 .profileTab {
@@ -80,14 +79,12 @@
     min-height: 9rem;
     max-height: max(9rem, min(48svh, 15rem));
     padding: .8rem .2rem;
-    border: 1.5px solid var(--profile-edge);
+    border: 1px solid var(--profile-edge);
     border-inline-start: 0;
-    border-radius: 0 .48rem .7rem 0;
-    background:
-        repeating-linear-gradient(161deg, transparent 0 7px, color-mix(in srgb, var(--profile-edge) 8%, transparent) 7.7px 8.3px, transparent 9px 13px),
-        linear-gradient(90deg, var(--profile-sheet), var(--profile-paper-hi) 26% 77%, var(--profile-paper) 83%);
+    border-radius: 0 .58rem .58rem 0;
+    background: var(--profile-grain), linear-gradient(90deg, var(--profile-paper), var(--profile-paper-hi));
     color: var(--profile-ink);
-    box-shadow: inset -2px 0 var(--profile-brass), 2px 2px 0 var(--profile-shade);
+    box-shadow: .14rem .3rem .85rem var(--profile-shade);
     font-size: .625rem;
     font-weight: 900;
     text-transform: uppercase;
@@ -125,10 +122,10 @@
     overscroll-behavior: contain;
     padding: 0;
     border: 0;
-    border-radius: 0 .56rem .8rem 0;
+    border-radius: 0 .9rem .9rem 0;
     background: transparent;
     color: hsl(var(--foreground));
-    box-shadow: .3rem .42rem 1.3rem #0004;
+    box-shadow: none;
 }
 .profileDrawer::backdrop { background: rgb(0 0 0 / .46); }
 .profileDrawer[open] { animation: hero-profile-in 240ms cubic-bezier(.16, 1, .3, 1) both; }
@@ -139,21 +136,21 @@
 }
 .profileCard {
     display: grid;
-    gap: .55rem;
-    padding: clamp(.65rem, 2.8vw, 1.05rem);
-    border: 1.5px solid var(--profile-edge);
-    border-inline-start: .23rem solid var(--profile-brass);
-    border-radius: 0 .56rem .8rem 0;
+    gap: .6rem;
+    padding: clamp(.72rem, 2.8vw, 1.15rem);
+    border: 1px solid var(--profile-edge);
+    border-inline-start: 2px solid color-mix(in srgb, var(--profile-accent) 48%, var(--profile-edge));
+    border-radius: 0 .9rem .9rem 0;
     background:
-        linear-gradient(145deg, color-mix(in srgb, var(--profile-brass) 22%, transparent) 0 8%, transparent 8.35%),
-        repeating-linear-gradient(161deg, transparent 0 8px, color-mix(in srgb, var(--profile-edge) 6%, transparent) 8.5px 9px, transparent 9.5px 15px),
-        linear-gradient(123deg, var(--profile-paper-hi), var(--profile-paper));
+        var(--profile-grain),
+        radial-gradient(ellipse at 2% 0, color-mix(in srgb, var(--profile-accent) 8%, transparent), transparent 62%),
+        linear-gradient(145deg, var(--profile-paper-hi), var(--profile-paper) 72%);
     color: var(--profile-ink);
-    box-shadow: inset 0 0 0 1px var(--profile-sheet), inset -2px -2px var(--profile-brass);
+    box-shadow: inset 0 1px color-mix(in srgb, var(--profile-ink) 7%, transparent);
     overflow-wrap: anywhere;
 }
 .desktopProfileCard .profileCard {
-    box-shadow: inset 0 0 0 1px var(--profile-sheet), inset -2px -2px var(--profile-brass), 3px 4px 0 var(--profile-shade);
+    box-shadow: .2rem .65rem 1.85rem var(--profile-shade), inset 0 1px color-mix(in srgb, var(--profile-ink) 7%, transparent);
 }
 .profileHeading {
     display: grid;
@@ -165,16 +162,26 @@
 .profileAvatar {
     width: clamp(2.6rem, 12vw, 3.75rem);
     height: clamp(2.6rem, 12vw, 3.75rem);
-    border: 1.5px solid var(--profile-edge);
-    border-radius: .26rem .14rem .34rem .18rem;
-    object-fit: cover;
+    border: 1px solid var(--profile-edge);
+    border-radius: .56rem;
+    overflow: hidden;
     background: var(--profile-sheet);
-    box-shadow: 2px 2px var(--profile-brass);
+}
+.profileAvatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+}
+.profileAvatar img[data-avatar-ready] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+    .profileAvatar img { transition: opacity 140ms ease-out; }
 }
 .profileHeading h2 { font-size: clamp(1.03rem, 4vw, 1.35rem); font-weight: 780; line-height: 1.12; letter-spacing: -.025em; }
 .profileHeading p { margin-block-start: .23rem; color: var(--profile-secondary); font-size: .73rem; line-height: 1.25; }
 .profileBio { font-size: .86rem; line-height: 1.45; }
-.profileClose { align-self: start; border-radius: .22rem .1rem .3rem .14rem; }
+.profileClose { align-self: start; border-radius: 50%; }
 .profileClose, .profileSocials a {
     display: inline-grid;
     min-width: 44px;
@@ -187,14 +194,13 @@
     display: flex;
     flex-wrap: wrap;
     gap: .22rem .28rem;
-    border-block-start: 1px solid color-mix(in srgb, var(--profile-edge) 58%, transparent);
+    border-block-start: 1px solid var(--profile-edge);
     padding-block-start: .28rem;
 }
 .profileSocials a {
     color: var(--profile-accent);
-    border-block-end: 1px solid color-mix(in srgb, var(--profile-brass) 65%, transparent);
-    border-radius: .24rem .12rem .32rem .15rem;
-    background: color-mix(in srgb, var(--profile-paper-hi) 50%, transparent);
+    border-radius: 50%;
+    background: transparent;
 }
 .profileClose:hover, .profileSocials a:hover { color: var(--profile-ink); background: var(--profile-mist); }
 .profileCard :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }

@@ -79,6 +79,24 @@ export function HeroVisual({
       lightAmount.set(1);
     }
   };
+  const profileImage = content.profileImage || identity.avatar || '/dr-necrotix-mark.svg';
+  useEffect(() => {
+    if (!content.showCapabilities) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+    const warmPortrait = () => {
+      const portrait = new window.Image();
+      portrait.decoding = 'async';
+      portrait.fetchPriority = 'low';
+      portrait.src = profileImage;
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const idle = window.requestIdleCallback(warmPortrait, { timeout: 2400 });
+      return () => window.cancelIdleCallback(idle);
+    }
+    const timer = window.setTimeout(warmPortrait, 1200);
+    return () => window.clearTimeout(timer);
+  }, [content.showCapabilities, profileImage]);
   const [showProfile, setShowProfile] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
@@ -126,12 +144,19 @@ export function HeroVisual({
     entries.findIndex(entry => profileLinkKey(entry.url) === profileLinkKey(url)) === index);
   const profileCard = (mobile = false) => <div className={styles.profileCard} data-compact-profile>
     <div className={styles.profileHeading}>
-      {/* The CMS permits images on any HTTPS CDN, not just Next Image's configured domains. */}
-      <img src={content.profileImage || identity.avatar || '/dr-necrotix-mark.svg'} alt="" width={64} height={64}
-        className={styles.profileAvatar} draggable={false}
-        onError={event => {
-          if (!event.currentTarget.src.endsWith('/dr-necrotix-mark.svg')) event.currentTarget.src = '/dr-necrotix-mark.svg';
-        }} />
+      <div className={styles.profileAvatar}>
+        {/* The CMS permits public HTTPS images outside the Next Image allow-list. */}
+        <img key={profileImage} src={profileImage} alt="" width={64} height={64} draggable={false}
+          loading="lazy" decoding="async"
+          onLoad={async ({ currentTarget: image }) => {
+            const source = image.src;
+            try { await image.decode(); } catch { return; }
+            if (image.isConnected && image.src === source) image.dataset.avatarReady = '';
+          }}
+          onError={({ currentTarget: image }) => {
+            if (!image.src.endsWith('/dr-necrotix-mark.svg')) image.src = '/dr-necrotix-mark.svg';
+          }} />
+      </div>
       <div>
         <h2 id={mobile ? 'hero-profile-title' : undefined}>{identity.name}</h2>
         {content.profileTitle && <p>{content.profileTitle}</p>}
