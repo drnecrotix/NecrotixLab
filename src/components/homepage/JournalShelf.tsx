@@ -1,10 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import styles from './JournalShelf.module.css';
-import { HomeDialog } from './HomeDialog';
+import { HomeDialog, HomeDialogClose } from './HomeDialog';
 import { shelfCopies, useShelfLoop } from './useShelfLoop';
 
 export type JournalBook = { title: string; href: string; label: string; excerpt: string; verse?: boolean };
@@ -83,10 +82,10 @@ export function JournalShelf({ books, locale }: { books: JournalBook[]; locale: 
             trigger.current?.focus({ preventScroll: true });
         }}>
             {current && <article className={styles.spread} data-journal-pages key={current.href}>
+                <HomeDialogClose label={t.close} className={styles.close} onClick={() => dialog.current?.close()} />
                 <div className={styles.leaf}>
                     <header className={styles.pageHeader}>
                         <p className={styles.folio}>{current.label}</p>
-                        <button type="button" aria-label={t.close} onClick={() => dialog.current?.close()}><X size={16} aria-hidden="true" /></button>
                     </header>
                     <h3 id={uid + '-title'}>{current.title}</h3>
                     {!current.excerpt && source}

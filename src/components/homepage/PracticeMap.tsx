@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { PracticeRobotStage } from './PracticeRobot';
 import styles from './PracticeMap.module.css';
 
@@ -33,7 +32,6 @@ export function PracticeMap({ entries, locale }: { entries: PracticeEntry[]; loc
             {entries.map(({ href, label, kind }) => <li key={kind}>
                 <Link href={href} data-route={kind} className={styles.route}>
                     <span className={styles.copy}><strong>{label}</strong><span>{t[kind]}</span></span>
-                    <ArrowUpRight className={styles.arrow} size={18} strokeWidth={1.55} aria-hidden="true" />
                 </Link>
             </li>)}
         </ul>

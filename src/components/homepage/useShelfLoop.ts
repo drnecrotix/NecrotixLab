@@ -42,6 +42,8 @@ export function useShelfLoop(count: number) {
         let timer = 0;
         let width = 0;
         let touching = false;
+        let drag: { id: number; x: number; left: number; active: boolean } | null = null;
+        let suppressClick = false;
 
         const resize = () => {
             if (!rail.clientWidth || rail.clientWidth === width) return;
@@ -54,13 +56,13 @@ export function useShelfLoop(count: number) {
             else if (wasLooping) rail.scrollLeft = 0;
         };
         const normalize = () => {
-            if (touching || !rail.hasAttribute('data-shelf-loop')) return;
+            if (touching || drag?.active || !rail.hasAttribute('data-shelf-loop')) return;
             const index = nearestItem(rail);
             if (index < count || index >= count * 2) go(rail, count + index % count, 'instant');
         };
         const fallback = () => {
             window.clearTimeout(timer);
-            if (!touching) timer = window.setTimeout(normalize, 180);
+            if (!touching && !drag?.active) timer = window.setTimeout(normalize, 180);
         };
         const start = () => {
             touching = true;
@@ -70,6 +72,49 @@ export function useShelfLoop(count: number) {
             touching = false;
             fallback();
         };
+        const mouseDown = (event: PointerEvent) => {
+            if (drag) return;
+            suppressClick = false;
+            if (event.pointerType !== 'mouse' || event.button !== 0 || !rail.hasAttribute('data-shelf-loop')) return;
+            drag = { id: event.pointerId, x: event.clientX, left: rail.scrollLeft, active: false };
+        };
+        const mouseMove = (event: PointerEvent) => {
+            if (!drag || drag.id !== event.pointerId) return;
+            const delta = event.clientX - drag.x;
+            if (!drag.active) {
+                if (Math.abs(delta) < 6) return;
+                drag.active = true;
+                suppressClick = true;
+                window.clearTimeout(timer);
+                rail.setAttribute('data-shelf-drag', '');
+                rail.setPointerCapture(event.pointerId);
+            }
+            event.preventDefault();
+            rail.scrollLeft = drag.left - delta;
+        };
+        const endDrag = (event?: PointerEvent) => {
+            if (!drag || (event && drag.id !== event.pointerId)) return;
+            const { id, active } = drag;
+            drag = null;
+            if (!active) return;
+            const nearest = nearestItem(rail);
+            if (rail.hasPointerCapture(id)) rail.releasePointerCapture(id);
+            rail.removeAttribute('data-shelf-drag');
+            if (!rail.hasAttribute('data-shelf-loop')) return;
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            go(rail, reduced ? count + nearest % count : nearest, reduced ? 'instant' : 'smooth');
+            fallback();
+        };
+        const cancelDrag = () => endDrag();
+        const cancelNativeDrag = (event: DragEvent) => {
+            if (rail.hasAttribute('data-shelf-loop')) event.preventDefault();
+        };
+        const cancelDraggedClick = (event: MouseEvent) => {
+            if (!suppressClick || event.detail === 0) return;
+            suppressClick = false;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        };
         resize();
         const observer = new ResizeObserver(resize);
         observer.observe(rail);
@@ -78,6 +123,14 @@ export function useShelfLoop(count: number) {
         rail.addEventListener('touchstart', start, { passive: true });
         rail.addEventListener('touchend', end, { passive: true });
         rail.addEventListener('touchcancel', end, { passive: true });
+        rail.addEventListener('pointerdown', mouseDown);
+        rail.addEventListener('lostpointercapture', endDrag);
+        rail.addEventListener('click', cancelDraggedClick, true);
+        rail.addEventListener('dragstart', cancelNativeDrag);
+        window.addEventListener('pointermove', mouseMove);
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+        window.addEventListener('blur', cancelDrag);
         return () => {
             window.clearTimeout(timer);
             observer.disconnect();
@@ -86,6 +139,15 @@ export function useShelfLoop(count: number) {
             rail.removeEventListener('touchstart', start);
             rail.removeEventListener('touchend', end);
             rail.removeEventListener('touchcancel', end);
+            rail.removeEventListener('pointerdown', mouseDown);
+            rail.removeEventListener('lostpointercapture', endDrag);
+            rail.removeEventListener('click', cancelDraggedClick, true);
+            rail.removeEventListener('dragstart', cancelNativeDrag);
+            window.removeEventListener('pointermove', mouseMove);
+            window.removeEventListener('pointerup', endDrag);
+            window.removeEventListener('pointercancel', endDrag);
+            window.removeEventListener('blur', cancelDrag);
+            rail.removeAttribute('data-shelf-drag');
             rail.removeAttribute('data-shelf-loop');
         };
     }, [count]);

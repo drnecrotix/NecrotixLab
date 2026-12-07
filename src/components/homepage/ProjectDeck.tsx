@@ -11,6 +11,7 @@ export type DeckProject = {
     href: string;
     status: { kind: 'completed' | 'ongoing'; label: string };
     images: string[];
+    summary?: string;
 };
 
 export type ContactPhoto = {
@@ -168,12 +169,13 @@ export function ProjectDeck({ projects, locale }: { projects: DeckProject[]; loc
                 aria-hidden={index !== active || undefined}>
                 <Link href={project.href} className={styles.projectLink} prefetch={false}
                     aria-label={ui.open + ': ' + project.title} tabIndex={index === active ? 0 : -1}
+                    aria-describedby={project.summary ? hintId + '-summary-' + index : undefined}
                     onClick={event => {
                         if (index === active || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
                         event.preventDefault();
                         go(index);
                     }}>
-                    <ProjectConsole project={project} />
+                    <ProjectConsole project={project} summaryId={hintId + '-summary-' + index} />
                 </Link>
             </div>)}
         </div>

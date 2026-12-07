@@ -91,18 +91,20 @@ for (const theme of ['light', 'dark']) {
     });
 }
 
-test('the studio index stays below the opening slide', async ({ page }) => {
+test('Technical Practice is the first section below the opening slide', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const hero = page.locator('#home-hero');
     const studio = page.locator('#home-content');
     await expect(studio).not.toBeInViewport();
-    const directory = studio.locator('section[aria-labelledby="home-lab-title"]');
+    const directory = studio.locator(':scope > section').first();
+    await expect(directory).toHaveAttribute('aria-labelledby', 'home-lab-title');
     await directory.scrollIntoViewIfNeeded();
     await expect(directory.locator('a[href="/services"]')).toBeVisible();
     await expect(directory.locator('a[href="/wiki"]')).toBeVisible();
     await expect(directory.locator('a[href="/services"]')).toBeEnabled();
     await expect(directory.locator('[data-practice-stage] [data-practice-robot]')).toBeVisible();
     await expect(directory.locator('[data-practice-stage] + ul [data-route]')).toHaveCount(4);
+    await expect(directory.locator('a svg')).toHaveCount(0);
     await expect(hero.locator('a[href="/wiki"]')).toHaveCount(0);
 });
 

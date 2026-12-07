@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PrismaClient } from '@prisma/client';
+import { assertMouseDragOnShelf } from './helpers/shelf-drag';
 
 test('Journal books reveal their own published excerpts and source links', async ({ page }, testInfo) => {
     test.skip(!process.env.DATABASE_URL, 'This test needs the isolated visual-test database');
@@ -28,6 +29,9 @@ test('Journal books reveal their own published excerpts and source links', async
         await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
         await page.goto('/', { waitUntil: 'load' });
         await expect(page.locator('#home-journal')).toHaveCSS('border-top-width', '0px');
+        const publications = page.locator('#home-journal a[href="/blog"]');
+        await expect(publications).toHaveCount(1);
+        await expect(publications.locator('svg')).toHaveCount(0);
         const shelf = page.locator('[data-journal-library]');
         const poetryBook = shelf.getByRole('button', { name: /Journal shelf: poem/ });
         const thoughtBook = shelf.getByRole('button', { name: /Journal shelf: thought/ });
@@ -66,6 +70,7 @@ test('Journal books reveal their own published excerpts and source links', async
         await track.press('ArrowRight');
         await expect.poll(() => track.evaluate((node, at) => Math.abs(node.scrollLeft - at), beginning)).toBeLessThan(3);
 
+        if (testInfo.project.name === 'desktop-chromium') await assertMouseDragOnShelf(page, track);
         await poetryBook.click();
         const reader = page.getByRole('dialog', { name: poem.title });
         await expect(reader).toBeVisible();
@@ -81,7 +86,11 @@ test('Journal books reveal their own published excerpts and source links', async
         await expect(secondReader.locator('blockquote')).toHaveText(thought.quote);
         await expect(secondReader.getByRole('link', { name: 'Read more', exact: true })).toHaveAttribute('href', '/blog/' + thought.slug);
         await expect(pages).toHaveCSS('animation-name', 'none');
-        await secondReader.getByRole('button', { name: 'Close', exact: true }).click();
+        const close = secondReader.getByRole('button', { name: 'Close', exact: true });
+        await expect(close).toBeVisible();
+        await expect(close).toHaveCSS('width', '44px');
+        await close.click();
+        await expect(thoughtBook).toBeFocused();
         await expect(pages).toHaveCount(0);
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     } finally {

@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { Prisma, PrismaClient } from '@prisma/client';
+import { assertMouseDragOnShelf } from './helpers/shelf-drag';
 
-test('opened photography is transparent and the reverse uses the real title without clipping during the flip', async ({ page }) => {
+test('the postcard has a clear front and paper reverse, can flip, close and drag on the shelf', async ({ page }, testInfo) => {
     test.skip(!process.env.DATABASE_URL, 'This test needs the isolated visual-test database');
     const prisma = new PrismaClient();
     const id = 'default';
@@ -9,8 +10,11 @@ test('opened photography is transparent and the reverse uses the real title with
     const title = 'Postcard fixture: the quiet ridge';
     const story = 'Taken just before sunrise on a ridge above the valley.';
     const galleryContent = {
-        items: [{ id: 'visual-postcard', slug: 'visual-postcard', title, story, type: 'image',
-            creativeType: 'photography', isVisible: true, mediaUrl: '/grid.svg' }],
+        items: Array.from({ length: 5 }, (_, index) => ({
+            id: 'visual-postcard-' + index, slug: 'visual-postcard-' + index,
+            title: index === 0 ? title : 'Postcard fixture ' + index, story,
+            type: 'image', creativeType: 'photography', isVisible: true, mediaUrl: '/grid.svg',
+        })),
     };
     try {
         await prisma.siteSettings.upsert({ where: { id }, update: { galleryContent }, create: { id, galleryContent } });
@@ -18,6 +22,11 @@ test('opened photography is transparent and the reverse uses the real title with
         await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
         await page.goto('/', { waitUntil: 'domcontentloaded' });
 
+        if (testInfo.project.name === 'desktop-chromium') {
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await assertMouseDragOnShelf(page, page.locator('[data-photo-track]'));
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
+        }
         const trigger = page.getByRole('button', { name: 'Open: ' + title });
         for (const [width, height] of [page.viewportSize()!, { width: page.viewportSize()!.width, height: 600 }].map(size => [size.width, size.height])) {
             await page.setViewportSize({ width, height });
@@ -31,6 +40,9 @@ test('opened photography is transparent and the reverse uses the real title with
             await expect(dialog).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
             await expect(dialog).toHaveCSS('overflow', 'visible');
             await expect(face).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+            const close = dialog.getByRole('button', { name: 'Close', exact: true });
+            await expect(close).toBeInViewport();
+            await expect(close).toHaveCSS('width', '44px');
             await expect(dialog.getByRole('heading', { name: title })).toHaveCount(0);
             await expect.poll(() => face.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
             await face.press('+');
@@ -62,11 +74,15 @@ test('opened photography is transparent and the reverse uses the real title with
             expect(rotated).toBe(true);
             await expect(dialog.getByRole('heading', { name: title })).toBeVisible();
             await expect(dialog.getByText('About this work', { exact: true })).toHaveCount(0);
-            await expect(dialog.locator('blockquote')).toHaveText(story);
+            const quote = dialog.locator('blockquote');
+            await expect(quote).toHaveText(story);
+            await expect(quote.locator('..')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+            await expect(quote.locator('..')).toHaveCSS('background-image', /postcard-stock/);
             await expect(dialog.getByRole('button', { name: 'Turn back' })).toBeFocused();
             await dialog.getByRole('button', { name: 'Turn back' }).press('Enter');
             await expect(scene).toHaveAttribute('data-flipped', 'false');
-            await page.mouse.click(2, 2);
+            if (height === 600) await page.mouse.click(2, 2);
+            else await close.click();
             await expect(dialog).toBeHidden();
             await expect(trigger).toBeFocused();
         }

@@ -2,7 +2,7 @@ import Image from 'next/image';
 import type { DeckProject } from './ProjectDeck';
 import styles from './ProjectDeck.module.css';
 
-export function ProjectConsole({ project }: { project: DeckProject }) {
+export function ProjectConsole({ project, summaryId }: { project: DeckProject; summaryId: string }) {
     const tone = Array.from(project.id).reduce((hash, char) =>
         (Math.imul(hash, 31) + (char.codePointAt(0) ?? 0)) >>> 0, 0) % 3;
     return <figure className={styles.frame} data-project-console data-rig-tone={tone}>
@@ -28,6 +28,9 @@ export function ProjectConsole({ project }: { project: DeckProject }) {
         <figcaption className={styles.projectLabel}>
             <span className={styles.projectTitle} data-project-name>{project.title}</span>
             <span className={styles.projectStatus} data-project-status={project.status.kind}>{project.status.label}</span>
+            {project.summary && <p id={summaryId} className={styles.projectSummary} data-project-summary>
+                <span>{project.summary}</span>
+            </p>}
         </figcaption>
     </figure>;
 }

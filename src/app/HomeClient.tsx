@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { galleryItemHref, type GalleryItemSetting } from '@/lib/gallery-settings';
 import type { HomepageContent } from '@/lib/homepage-content';
 import type { PublicIdentity } from '@/lib/public-identity';
@@ -147,6 +146,7 @@ export default function HomeClient({
         const status: 'completed' | 'ongoing' = project.status === 'completed' ? 'completed' : 'ongoing';
         return {
             id: project.id, title: project.title, href: projectHref(project),
+            summary: shortExcerpt(plainTextFromHtml(project.description).replace(/\s+/gu, ' '), 128),
             status: { kind: status, label: t[status] },
             images: [...new Set([project.image, ...(project.galleryImages || [])].map(imageUrl).filter(Boolean))].slice(0, 4),
         };
@@ -177,7 +177,7 @@ export default function HomeClient({
         : hasPhotography ? t.photography : '';
     const hasLab = content.showServicesAndLab || content.showEngineering;
     const sections = [
-        works.length > 0 && 'projects', collectionTitle && 'journal', hasLab && 'lab',
+        hasLab && 'lab', works.length > 0 && 'projects', collectionTitle && 'journal',
     ].filter(Boolean);
     const hasBelowHero = sections.length > 0;
     const directory = [
@@ -197,13 +197,19 @@ export default function HomeClient({
                 canShowWorkspace={access.projects}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
+                {hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
+                    <SectionHeading id="home-lab-title" tone="practice" title={t.technology} />
+                    <PracticeMap entries={directory} locale={locale} />
+                    <GoogleReviews links={content.googleReviews} locale={locale} />
+                </section>}
+
                 <HomeStory projects={works} locale={locale} />
 
                 {collectionTitle && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
                     <SectionHeading id="home-journal-title" tone="journal" title={collectionTitle} action={
                         <div className={styles.collectionLinks}>
-                            {hasJournal && <TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>}
-                            {hasPhotography && <TextLink href={photographyHref}>{t.allPhotos}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>}
+                            {hasJournal && <TextLink href="/blog">{t.allPosts}</TextLink>}
+                            {hasPhotography && <TextLink href={photographyHref}>{t.allPhotos}</TextLink>}
                         </div>
                     } />
                     {hasJournal && <JournalShelf books={books} locale={locale} />}
@@ -220,12 +226,6 @@ export default function HomeClient({
                             {access.wiki && <TextLink href="/wiki">{t.wiki}</TextLink>}
                         </div>
                     </div>
-                </section>}
-
-                {hasLab && <section className={styles.section} aria-labelledby="home-lab-title">
-                    <SectionHeading id="home-lab-title" tone="practice" title={t.technology} />
-                    <PracticeMap entries={directory} locale={locale} />
-                    <GoogleReviews links={content.googleReviews} locale={locale} />
                 </section>}
             </div>
         </main>
