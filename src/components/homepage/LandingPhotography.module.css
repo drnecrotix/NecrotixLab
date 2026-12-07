@@ -152,23 +152,3 @@
 @media (hover: none) {
     .details, .print::after { opacity: 1; transform: none; }
 }
-
-.composition { position: relative; display: flow-root; }
-.verse {
-    margin: clamp(1.75rem, 4vw, 3.5rem) 0 0 auto;
-    inline-size: min(100%, 38ch);
-    color: #242323;
-    font: italic 400 clamp(1.2rem, 2.45vw, 2.35rem) / 1.28 Georgia, serif;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    text-wrap: pretty;
-}
-:global(.dark) .verse { color: #eeeae4; }
-@media (min-width: 721px) {
-    .verse { inline-size: min(59%, 38ch); margin-inline-end: 4%; }
-    .verse[data-in-masonry] {
-        position: absolute;
-        inset: var(--verse-top) 4% auto auto;
-        margin: 0;
-    }
-}

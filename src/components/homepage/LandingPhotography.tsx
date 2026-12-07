@@ -2,30 +2,40 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { JournalPhoto } from './JournalPostcard';
 import styles from './LandingPhotography.module.css';
 
 export type LandingPhoto = Pick<JournalPhoto, 'title' | 'href' | 'cover' | 'src' | 'alt'> & { category: string };
-const batchSize = 7;
+const mobileBatchSize = 7;
+const desktopBatchSize = 10;
+const desktopGrid = '(min-width: 721px)';
+function subscribeDesktopGrid(onChange: () => void) {
+    const media = window.matchMedia(desktopGrid);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+}
+const isDesktopGrid = () => window.matchMedia(desktopGrid).matches;
+const isServerDesktopGrid = () => false;
 const categoryKey = (category: string) => category.trim().normalize('NFC').toLowerCase();
 
 /**
  * Keep one row-major list in the DOM. Measure the actual image boxes, then let
  * grid lay them out on fine tracks, without moving items between DOM columns.
  */
-export function LandingPhotography({ photos, locale, archiveHref, verse }: {
+export function LandingPhotography({ photos, locale, archiveHref }: {
     photos: LandingPhoto[];
     locale: string;
     archiveHref: string;
-    verse?: string;
 }) {
     const uid = useId();
     const gallery = useRef<HTMLUListElement>(null);
-    const verseRef = useRef<HTMLParagraphElement>(null);
     const [selected, setSelected] = useState('');
-    const [limit, setLimit] = useState(batchSize);
+    const desktop = useSyncExternalStore(subscribeDesktopGrid, isDesktopGrid, isServerDesktopGrid);
+    const batchSize = desktop ? desktopBatchSize : mobileBatchSize;
+    const [batches, setBatches] = useState(1);
+    const limit = batches * batchSize;
     const categories = useMemo(() => {
         const labels = new Map<string, string>();
         photos.forEach(photo => {
@@ -52,35 +62,11 @@ export function LandingPhotography({ photos, locale, archiveHref, verse }: {
         };
         links.forEach(link => place(link, link.getBoundingClientRect().height));
         node.dataset.masonry = 'true';
-        const note = verseRef.current;
-        let frame = 0;
-        const fitVerse = () => {
-            if (!note) return;
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => {
-                const grid = node.getBoundingClientRect();
-                // Only use empty space shared by the last two columns. Never repack photos.
-                const right = links.map(link => link.getBoundingClientRect()).filter(box => box.left > grid.left + grid.width / 6);
-                const start = right.reduce((bottom, box) => Math.max(bottom, box.bottom), grid.top);
-                const inset = Math.min(24, Math.max(12, grid.width * .018));
-                if (window.matchMedia('(min-width: 721px)').matches && right.length > 0 && start + inset + note.offsetHeight <= grid.bottom) {
-                    note.style.setProperty('--verse-top', `${start - grid.top + inset}px`);
-                    note.dataset.inMasonry = 'true';
-                } else {
-                    delete note.dataset.inMasonry;
-                }
-            });
-        };
         const resize = new ResizeObserver(entries => {
             for (const { target, borderBoxSize } of entries) {
-                if (target === node || target === note) continue;
                 place(target as HTMLAnchorElement, borderBoxSize[0]?.blockSize ?? target.getBoundingClientRect().height);
             }
-            fitVerse();
         });
-        resize.observe(node);
-        if (note) resize.observe(note);
-        fitVerse();
         links.forEach(link => resize.observe(link, { box: 'border-box' }));
 
         const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
@@ -96,13 +82,11 @@ export function LandingPhotography({ photos, locale, archiveHref, verse }: {
             links.forEach(link => reveal?.observe(link));
         }
         return () => {
-            cancelAnimationFrame(frame);
             resize.disconnect();
-            if (note) delete note.dataset.inMasonry;
             reveal?.disconnect();
             delete node.dataset.masonry;
         };
-    }, [visible, verse]);
+    }, [visible]);
 
     if (!photos.length) return null;
 
@@ -115,11 +99,10 @@ export function LandingPhotography({ photos, locale, archiveHref, verse }: {
             {[['', t.all], ...categories].map(([key, label]) => <button key={key} type="button"
                 aria-pressed={filter === key} aria-controls={uid + '-grid'} onClick={() => {
                     setSelected(key);
-                    setLimit(batchSize);
+                    setBatches(1);
                 }}>{label}</button>)}
         </div>
         <p className="sr-only" aria-live="polite">{visible.length} / {filtered.length}</p>
-        <div className={styles.composition}>
         <ul id={uid + '-grid'} ref={gallery} className={styles.tiles} data-home-photo-grid>
             {visible.map(photo => <li key={photo.href} className={styles.tile}>
                 <Link href={photo.href} prefetch={false} className={styles.trigger} aria-label={t.open + ': ' + photo.title}>
@@ -135,9 +118,7 @@ export function LandingPhotography({ photos, locale, archiveHref, verse }: {
                 </Link>
             </li>)}
         </ul>
-        {verse && <p ref={verseRef} className={styles.verse} data-photography-verse>{verse}</p>}
-        </div>
         {visible.length < filtered.length && <button className={styles.more} type="button"
-            onClick={() => setLimit(count => count + batchSize)}>{t.more}</button>}
+            onClick={() => setBatches(count => count + 1)}>{t.more}</button>}
     </div>;
 }

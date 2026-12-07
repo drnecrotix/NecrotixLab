@@ -9,8 +9,6 @@ export type HomepageContent = {
     showCapabilities: boolean;
     showEngineering: boolean;
     showGallery: boolean;
-    photographyVerseBg: string;
-    photographyVerseEn: string;
     showServicesAndLab: boolean;
     googleReviews: GoogleReviewLinks;
     intro: string;
@@ -80,8 +78,6 @@ export const defaultHomepageContent: HomepageContent = {
     showCapabilities: true,
     showEngineering: true,
     showGallery: true,
-    photographyVerseBg: '',
-    photographyVerseEn: '',
     showServicesAndLab: true,
     googleReviews: { profileUrl: '', writeUrl: 'https://g.page/r/CfTtOGj7YUJiECE/review' },
     intro: "Hi, I'm Dr Necrotix. I build digital systems, creative projects and communities.",
@@ -156,8 +152,6 @@ export function normalizeHomepageContent(value: unknown): HomepageContent {
         showCapabilities: source.showCapabilities !== false,
         showEngineering: source.showEngineering !== false,
         showGallery: source.showGallery !== false,
-        photographyVerseBg: typeof source.photographyVerseBg === 'string' ? source.photographyVerseBg.trim().slice(0, 1000) : '',
-        photographyVerseEn: typeof source.photographyVerseEn === 'string' ? source.photographyVerseEn.trim().slice(0, 1000) : '',
         showServicesAndLab: source.showServicesAndLab !== false,
         googleReviews: normalizeGoogleReviewLinks(source.googleReviews ?? defaultHomepageContent.googleReviews),
         showBlogPosts: source.showBlogPosts !== false,

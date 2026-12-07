@@ -39,8 +39,6 @@ export async function updateHomepage(form: FormData) {
         showCapabilities: form.get('showCapabilities') === 'on',
         showEngineering: form.get('showEngineering') === 'on',
         showGallery: form.get('showGallery') === 'on',
-        photographyVerseBg: form.has('photographyVerseBg') ? getString(form, 'photographyVerseBg', 1000) : existing.photographyVerseBg,
-        photographyVerseEn: form.has('photographyVerseEn') ? getString(form, 'photographyVerseEn', 1000) : existing.photographyVerseEn,
         showServicesAndLab: form.get('showServicesAndLab') === 'on',
         googleReviews: readGoogleReviewLinks(form) ?? existing.googleReviews,
         intro: getString(form, 'intro', 320) || defaultHomepageContent.intro,
