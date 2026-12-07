@@ -103,18 +103,43 @@
 .logos span { font-size: .86rem; font-weight: 640; }
 .invite p { color: var(--about-muted); margin: 0 0 1.15rem; line-height: 1.52; }
 .contact {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 46px;
-    max-width: 100%;
-    padding: .6rem 1rem;
-    background: var(--about-ink);
-    color: var(--about-paper);
+    --contact-hover-fill: #101010;
+    --contact-hover-ink: #fff;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 45px;
+    padding: .58rem .95rem;
+    background: #97ea90;
+    color: #141414;
     font-weight: 670;
-    border-radius: 999px;
+    line-height: 1.28;
+    text-align: center;
+    border-radius: 40px;
 }
-.contact:hover { opacity: .84; }
+:global(.dark) .contact { --contact-hover-fill: #faf8f8; --contact-hover-ink: #141414; }
+.contact::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -35% -8%;
+    border-radius: 50% 50% 0 0;
+    background: var(--contact-hover-fill);
+    transform: translateY(100%);
+}
+.contactLabel { display: grid; overflow: hidden; }
+.contactLabel > span { grid-area: 1 / 1; }
+.contactLabel > span[aria-hidden] { transform: translateY(110%); color: var(--contact-hover-ink); }
+.contact:is(:hover, :focus-visible)::before { transform: translateY(0); border-radius: 0; }
+.contact:is(:hover, :focus-visible) .contactLabel > span:first-child { transform: translateY(-110%); }
+.contact:is(:hover, :focus-visible) .contactLabel > span[aria-hidden] { transform: translateY(0); }
+@media (prefers-reduced-motion: no-preference) {
+    .contact::before { transition: transform 360ms cubic-bezier(.15,.72,.26,1), border-radius 400ms ease; }
+    .contactLabel > span { transition: transform 360ms cubic-bezier(.15,.72,.26,1); }
+}
 .about a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 @media (min-width: 59rem) {

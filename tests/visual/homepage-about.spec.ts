@@ -13,6 +13,12 @@ test('About stays separate from the signature opening and has one clear contact 
     const contact = about.getByRole('link', { name: 'Tell me about your project' });
     await expect(contact).toHaveAttribute('href', '/contact');
     await expect(contact.locator('svg')).toHaveCount(0);
+    await expect(contact).toHaveCSS('border-radius', '40px');
+    await expect(contact).toHaveCSS('background-color', 'rgb(151, 234, 144)');
+    expect(await contact.evaluate(node => Math.abs(node.getBoundingClientRect().width - (node.parentElement!.clientWidth
+        - parseFloat(getComputedStyle(node.parentElement!).paddingLeft) - parseFloat(getComputedStyle(node.parentElement!).paddingRight))))).toBeLessThan(2);
+    await expect.poll(() => contact.locator('[aria-hidden="true"]').evaluate(node => parseFloat(getComputedStyle(node).transitionDuration))).toBeLessThan(.001);
+
     await expect(about.getByRole('link', { name: 'More about me' })).toHaveAttribute('href', '/wiki');
     await expect(about.getByRole('heading', { name: 'My background' })).toBeVisible();
     await expect(about.getByRole('heading', { name: /^GitHub(?: List)?$/ })).toHaveCount(0);

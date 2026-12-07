@@ -83,11 +83,7 @@ export function HomeAbout({ config, profileImage, locale, showWiki, projects, jo
                     <p className={styles.background}>{background}</p>
                     {showWiki && <Link className={styles.more} href="/wiki">{t.more}</Link>}
                 </div>
-                <div className={`${styles.panel} ${styles.invite}`} data-about-reveal>
-                    <h3 className={styles.label}>{t.collaborate}</h3>
-                    <p>{t.prompt}</p>
-                    <Link href="/contact" className={styles.contact}>{t.contact}</Link>
-                </div>
+
             </div>
 
             {(portrait || partners.length > 0) && <div className={styles.column}>
@@ -117,6 +113,16 @@ export function HomeAbout({ config, profileImage, locale, showWiki, projects, jo
                     {dateRows(projects)}
                     <Link href="/projects" className={styles.more}>{t.allProjects}</Link>
                 </div>}
+                <div className={`${styles.panel} ${styles.invite}`} data-about-reveal>
+                    <h3 className={styles.label}>{t.collaborate}</h3>
+                    <p>{t.prompt}</p>
+                    <Link href="/contact" className={styles.contact}>
+                        <span className={styles.contactLabel}>
+                            <span>{t.contact}</span>
+                            <span aria-hidden="true">{t.contact}</span>
+                        </span>
+                    </Link>
+                </div>
             </div>
         </div>
     </section>;
