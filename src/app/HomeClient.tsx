@@ -7,6 +7,7 @@ import type { PublicPost } from '@/lib/cms-posts';
 import type { Project } from '@/types';
 import styles from '@/components/homepage/EditorialHome.module.css';
 import { HeroVisual } from '@/components/sections/HeroVisual';
+import { HomeAbout } from '@/components/homepage/HomeAbout';
 import { HomeStory } from '@/components/homepage/HomeStory';
 import { StudioHeading, type StudioHeadingTone } from '@/components/homepage/StudioHeading';
 import { PracticeMap } from '@/components/homepage/PracticeMap';
@@ -168,7 +169,7 @@ export default function HomeClient({
         }));
     const photographyHref = internalLink(links?.photography, '/gallery?kind=photography');
     const profileImage = imageUrl(identity.avatar || content.profileImage);
-    const hasBio = content.showCapabilities && Boolean(content.profileDescription || identity.name);
+    const hasBio = !content.about.enabled && content.showCapabilities && Boolean(content.profileDescription || identity.name);
     const hasJournal = books.length > 0;
     const hasPhotography = postcards.length > 0;
     const journalTitle = locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal;
@@ -193,7 +194,7 @@ export default function HomeClient({
                 content={content}
                 identity={identity}
                 locale={locale}
-                scrollHref={hasBelowHero ? '#home-content' : undefined}
+                scrollHref={hasBelowHero ? '#home-content' : content.about.enabled ? '#home-about' : undefined}
                 canShowWorkspace={access.projects}
             /> : <h1 className={styles.srOnly}>NecrotixLab</h1>}
             <div className={styles.wrap} id="home-content" tabIndex={-1}>
@@ -228,6 +229,7 @@ export default function HomeClient({
                     </div>
                 </section>}
             </div>
+            {content.about.enabled && <HomeAbout config={content.about} profileImage={profileImage} locale={locale} showWiki={access.wiki} />}
         </main>
     );
 }

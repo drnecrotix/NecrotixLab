@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
+import { maxHomepagePartners } from '@/lib/home-about';
 import { normalizeHomepageContent } from '@/lib/homepage-content';
 import { MediaPicker } from '@/components/admin/MediaPicker';
 import { HomepageAdminTabs } from '@/components/admin/HomepageAdminTabs';
@@ -48,6 +49,27 @@ export default async function HomepageAdminPage() {
                         <label className="text-sm text-white/60">Google review request URL<input type="url" name="googleReviewsWriteUrl" maxLength={2048} defaultValue={content.googleReviews.writeUrl} className={input} /></label>
                     </section>
 
+                    <section className={`${section} grid gap-5 md:grid-cols-2`}>
+                        <div className="md:col-span-2">
+                            <Heading eyebrow="About" title="About and clients" description="Closing homepage section with your portrait, a short introduction, and a contact link. Add only clients and partners you have permission to show." />
+                            <input type="hidden" name="homepageAboutEdited" value="1" />
+                            <label className="flex items-center gap-3 text-sm text-white/70"><input type="checkbox" name="aboutEnabled" defaultChecked={content.about.enabled} className="size-4" /> Show About on homepage</label>
+                        </div>
+                        <label className="text-sm text-white/60">Introduction in English<textarea name="aboutCopyEn" maxLength={440} defaultValue={content.about.copyEn} placeholder="Leave blank to use the default introduction." rows={3} className={input} /></label>
+                        <label className="text-sm text-white/60">Introduction in Bulgarian<textarea name="aboutCopyBg" maxLength={440} defaultValue={content.about.copyBg} placeholder="Leave blank to use the default introduction." rows={3} className={input} /></label>
+                        <div className="md:col-span-2"><MediaPicker value={content.about.portrait} inputName="aboutPortrait" label="About portrait (optional, defaults to your profile photo)" /></div>
+                        <div className="md:col-span-2"><p className="text-sm text-white/65">Clients and partners are hidden until you add a name. Logos and links are optional.</p></div>
+                        {Array.from({ length: maxHomepagePartners }, (_, index) => {
+                            const partner = content.about.partners[index];
+                            return <fieldset key={index} className="grid gap-3 rounded-xl border border-white/10 p-4 md:col-span-2 md:grid-cols-2">
+                                <legend className="px-2 text-sm text-white/70">Entry {index + 1}</legend>
+                                <label className="text-sm text-white/60">Name<input name={`aboutPartnerName${index}`} maxLength={80} defaultValue={partner?.name ?? ''} className={input} /></label>
+                                <label className="text-sm text-white/60">Relationship<select name={`aboutPartnerKind${index}`} defaultValue={partner?.kind ?? 'client'} className={input}><option value="client">Client</option><option value="partner">Partner</option></select></label>
+                                <label className="text-sm text-white/60">Project or website link<input name={`aboutPartnerHref${index}`} maxLength={1024} defaultValue={partner?.href ?? ''} placeholder="/projects/example or https://…" className={input} /></label>
+                                <div><MediaPicker value={partner?.logo ?? ''} inputName={`aboutPartnerLogo${index}`} label="Approved logo (optional)" /></div>
+                            </fieldset>;
+                        })}
+                    </section>
                 </HomepageAdminTabs>
                 <div className="sticky bottom-4 z-30 mt-6 flex justify-end rounded-2xl border border-white/10 bg-black/85 p-3 backdrop-blur"><button className="rounded-xl bg-white px-5 py-3 font-semibold text-black">Save homepage</button></div>
             </form>

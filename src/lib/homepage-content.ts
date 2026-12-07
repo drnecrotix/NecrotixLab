@@ -1,8 +1,10 @@
+import { defaultHomepageAbout, normalizeHomepageAbout, type HomepageAbout } from './home-about';
 import { normalizeGoogleReviewLinks, type GoogleReviewLinks } from './google-review-links';
 import { normalizeProfileSocialLinks, type ProfileSocialLink } from './profile-social-links';
 
 export type HomepageContent = {
     showHero: boolean;
+    about: HomepageAbout;
     showCapabilities: boolean;
     showEngineering: boolean;
     showGallery: boolean;
@@ -70,6 +72,7 @@ export type CustomMetaTag = { attribute: 'name' | 'property' | 'http-equiv'; key
 
 export const defaultHomepageContent: HomepageContent = {
     showHero: true,
+    about: defaultHomepageAbout,
     showCapabilities: true,
     showEngineering: true,
     showGallery: true,
@@ -141,6 +144,7 @@ export function normalizeHomepageContent(value: unknown): HomepageContent {
         ...defaultHomepageContent,
         ...source,
         showHero: source.showHero !== false,
+        about: normalizeHomepageAbout(source.about),
         profileSocialLinks: normalizeProfileSocialLinks(source.profileSocialLinks),
         showCapabilities: source.showCapabilities !== false,
         showEngineering: source.showEngineering !== false,
