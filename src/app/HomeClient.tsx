@@ -104,7 +104,7 @@ export default function HomeClient({
                     ]} /> : practice}
 
 
-                {hasPhotography && <section id="home-photography" className={styles.section} aria-labelledby="home-photography-title">
+                {hasPhotography && <section id="home-photography" className={`${styles.section} ${styles.photographySection}`} aria-labelledby="home-photography-title">
                     <LandingPhotography photos={postcards} locale={locale} archiveHref={photographyHref} />
                 </section>}
 

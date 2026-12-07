@@ -120,6 +120,7 @@
     max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     overflow: auto;
     overscroll-behavior: contain;
+    touch-action: pan-y pinch-zoom;
     padding: 0;
     border: 0;
     border-radius: 0 .9rem .9rem 0;

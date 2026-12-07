@@ -102,6 +102,7 @@ export function HeroVisual({
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerTrigger = useRef<HTMLButtonElement>(null);
   const drawerClose = useRef<HTMLButtonElement>(null);
+  const drawerTouch = useRef<{ id: number; x: number; y: number } | null>(null);
   const desktopProfile = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!showProfile) return;
@@ -303,7 +304,21 @@ export function HeroVisual({
         <button type="button" ref={drawerTrigger} data-home-bio aria-haspopup="dialog" aria-expanded={drawerOpen} aria-controls="hero-profile-drawer"
           className={`${styles.profileTab} ${styles.mobileProfileTab}`} onClick={openDrawer}><span>{content.availabilityLabel}</span></button>
         <dialog ref={drawer} id="hero-profile-drawer" className={styles.profileDrawer} aria-labelledby="hero-profile-title"
-          onClose={() => { setDrawerOpen(false); if (drawerTrigger.current?.getClientRects().length) drawerTrigger.current.focus({ preventScroll: true }); }}
+          onClose={() => { drawerTouch.current = null; setDrawerOpen(false); if (drawerTrigger.current?.getClientRects().length) drawerTrigger.current.focus({ preventScroll: true }); }}
+          onTouchStart={event => {
+            const touch = event.touches.length === 1 ? event.touches[0] : undefined;
+            drawerTouch.current = touch ? { id: touch.identifier, x: touch.clientX, y: touch.clientY } : null;
+          }}
+          onTouchCancel={() => { drawerTouch.current = null; }}
+          onTouchEnd={event => {
+            const start = drawerTouch.current;
+            drawerTouch.current = null;
+            if (!start || event.touches.length > 0) return;
+            const touch = Array.from(event.changedTouches).find(candidate => candidate.identifier === start.id);
+            if (!touch) return;
+            const left = start.x - touch.clientX;
+            if (left >= 56 && left > 1.5 * Math.abs(touch.clientY - start.y)) event.currentTarget.close();
+          }}
           onClick={event => {
             if (event.target !== event.currentTarget) return;
             const bounds = event.currentTarget.getBoundingClientRect();
