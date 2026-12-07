@@ -64,6 +64,18 @@
 .socials a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
 .socials a:hover { background: var(--about-rule); }
 .background { margin: 0; color: var(--about-muted); line-height: 1.58; }
+.signature {
+    display: block;
+    margin-block-start: 1.15rem;
+    inline-size: min(100%, clamp(7rem, 11vw, 10.5rem));
+    block-size: auto;
+    max-block-size: 4.25rem;
+    object-fit: contain;
+    object-position: left center;
+    filter: brightness(0);
+    opacity: .84;
+}
+:global(.dark) .signature { filter: brightness(0) invert(1); }
 .activityList { list-style: none; margin: 0; padding: 0; }
 .activityList a {
     display: grid;

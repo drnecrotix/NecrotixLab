@@ -95,6 +95,8 @@ export function HomeAbout({ config, profileImage, locale, showWiki, projects, jo
                 <div className={`${styles.panel} ${styles.process}`} data-about-reveal>
                     <h3 className={styles.label}>{t.process}</h3>
                     <p className={styles.background}>{background}</p>
+                    {config.signature && <Image src={config.signature} alt="" width={320} height={112} unoptimized loading="lazy"
+                        className={styles.signature} data-home-signature />}
                     {showWiki && <Link className={styles.more} href="/wiki">{t.more}</Link>}
                 </div>
 
