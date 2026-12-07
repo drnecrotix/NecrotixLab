@@ -16,11 +16,6 @@ function getString(form: FormData, key: keyof HomepageContent, max: number) {
     return value;
 }
 
-function getLimit(form: FormData, key: 'homeBlogPostLimit' | 'homeProjectLimit', fallback: number) {
-    const value = Number(form.get(key));
-    return Number.isFinite(value) ? Math.max(1, Math.min(5, Math.round(value))) : fallback;
-}
-
 function safeLink(value: string, fallback: string) {
     const raw = value || fallback;
     if (!raw || /[\u0000-\u001f\u007f]/.test(raw)) throw new Error('Invalid homepage link.');
@@ -75,13 +70,13 @@ export async function updateHomepage(form: FormData) {
         capabilityThreeDescription: getString(form, 'capabilityThreeDescription', 360) || defaultHomepageContent.capabilityThreeDescription,
         capabilityThreeNote: getString(form, 'capabilityThreeNote', 160) || defaultHomepageContent.capabilityThreeNote,
         showBlogPosts: form.get('showBlogPosts') === 'on',
-        homeBlogTitle: getString(form, 'homeBlogTitle', 120) || defaultHomepageContent.homeBlogTitle,
-        homeBlogSubtitle: getString(form, 'homeBlogSubtitle', 240) || defaultHomepageContent.homeBlogSubtitle,
-        homeBlogPostLimit: getLimit(form, 'homeBlogPostLimit', defaultHomepageContent.homeBlogPostLimit),
+        homeBlogTitle: existing.homeBlogTitle,
+        homeBlogSubtitle: existing.homeBlogSubtitle,
+        homeBlogPostLimit: existing.homeBlogPostLimit,
         showProjects: form.get('showProjects') === 'on',
-        homeProjectsTitle: getString(form, 'homeProjectsTitle', 120) || defaultHomepageContent.homeProjectsTitle,
-        homeProjectsSubtitle: getString(form, 'homeProjectsSubtitle', 240) || defaultHomepageContent.homeProjectsSubtitle,
-        homeProjectLimit: getLimit(form, 'homeProjectLimit', defaultHomepageContent.homeProjectLimit),
+        homeProjectsTitle: existing.homeProjectsTitle,
+        homeProjectsSubtitle: existing.homeProjectsSubtitle,
+        homeProjectLimit: existing.homeProjectLimit,
         engineeringEyebrow: getString(form, 'engineeringEyebrow', 160) || defaultHomepageContent.engineeringEyebrow,
         engineeringTitle: getString(form, 'engineeringTitle', 180) || defaultHomepageContent.engineeringTitle,
         engineeringDescription: getString(form, 'engineeringDescription', 600) || defaultHomepageContent.engineeringDescription,
@@ -89,9 +84,9 @@ export async function updateHomepage(form: FormData) {
         engineeringButtonLabel: getString(form, 'engineeringButtonLabel', 100) || defaultHomepageContent.engineeringButtonLabel,
         engineeringButtonUrl: safeLink(getString(form, 'engineeringButtonUrl', 2048), defaultHomepageContent.engineeringButtonUrl),
         engineeringStatus: getString(form, 'engineeringStatus', 120) || defaultHomepageContent.engineeringStatus,
-        projectsEyebrow: getString(form, 'projectsEyebrow', 160) || defaultHomepageContent.projectsEyebrow,
-        projectsStatement: getString(form, 'projectsStatement', 160) || defaultHomepageContent.projectsStatement,
-        projectsDescription: getString(form, 'projectsDescription', 600) || defaultHomepageContent.projectsDescription,
+        projectsEyebrow: existing.projectsEyebrow,
+        projectsStatement: existing.projectsStatement,
+        projectsDescription: existing.projectsDescription,
         cloudEyebrow: existing.cloudEyebrow,
         cloudTitle: existing.cloudTitle,
         cloudDescription: existing.cloudDescription,

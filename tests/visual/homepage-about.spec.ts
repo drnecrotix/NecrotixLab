@@ -8,7 +8,7 @@ test('About stays separate from the signature opening and has one clear contact 
     const about = page.locator('#home-about');
     await expect(about).toHaveAttribute('aria-labelledby', 'home-about-title');
     await expect(page.locator('#home-hero [data-hero-line]')).toHaveCount(3);
-    await expect(page.locator('#home-content + #home-about')).toHaveCount(1);
+    await expect(page.locator('#home-content > #home-about:first-child')).toHaveCount(1);
     await expect(about.getByRole('heading', { name: 'About', exact: true })).toBeVisible();
     const contact = about.getByRole('link', { name: 'Tell me about your project' });
     await expect(contact).toHaveAttribute('href', '/contact');

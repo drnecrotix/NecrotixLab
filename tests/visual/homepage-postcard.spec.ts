@@ -33,6 +33,9 @@ test('photography filters uncropped prints and links directly to the photo page'
         await page.goto('/', { waitUntil: 'domcontentloaded' });
 
         if (testInfo.project.name === 'desktop-chromium') await page.setViewportSize({ width: 1900, height: 900 });
+        await expect(page.locator('#home-hero + #home-content > #home-about:first-child + #home-photography')).toHaveCount(1);
+        await expect(page.locator('#home-projects, #home-journal, #home-tools')).toHaveCount(0);
+        await expect(page.locator('#home-content > section:last-child')).toHaveAttribute('aria-labelledby', 'home-lab-title');
         const grid = page.locator('[data-home-photo-grid]');
         const trigger = grid.getByRole('link', { name: 'Open: ' + title });
         await expect(async () => trigger.scrollIntoViewIfNeeded({ timeout: 1500 })).toPass({ timeout: 8000 });

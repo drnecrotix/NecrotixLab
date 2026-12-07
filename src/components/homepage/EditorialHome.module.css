@@ -27,7 +27,7 @@
 }
 
 .wrap > * { grid-column: content; }
-.wrap > :is([id="home-projects"], [id="home-photography"]) { grid-column: full; }
+.wrap > :is([id="home-about"], [id="home-photography"]) { grid-column: full; }
 
 .page > header + .wrap { padding-block-start: 0; scroll-margin-block-start: 5rem; }
 
