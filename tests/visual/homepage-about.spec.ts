@@ -24,6 +24,9 @@ test('About stays separate from the signature opening and has one clear contact 
     await expect(about.getByRole('heading', { name: /^GitHub(?: List)?$/ })).toHaveCount(0);
     await expect(about.getByRole('heading', { name: /Experience|Education|Latest work/i })).toHaveCount(0);
     await expect(about.locator('[data-home-relationships]')).toHaveCount(0);
+    if (await about.getByRole('img', { name: 'Portrait of Nikola' }).count()) {
+        await expect(about.locator('[data-home-portrait-column] [data-home-invite]')).toHaveCount(1);
+    }
     await about.scrollIntoViewIfNeeded();
     await expect(about.locator('[data-in-view]')).toHaveCount(0);
     const size = await about.evaluate(node => ({ width: node.scrollWidth, viewport: innerWidth, height: node.getBoundingClientRect().height, viewportHeight: innerHeight }));

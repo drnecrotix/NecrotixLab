@@ -8,6 +8,7 @@ import { GalleryZoomViewer } from '@/components/sections/gallery/GalleryZoomView
 import { GalleryWorkEngagement } from '@/components/sections/gallery/GalleryWorkEngagement';
 import {
   galleryCreativeTypeLabel,
+  galleryWorkCategory,
   galleryItemHref,
   galleryItemImages,
   galleryTagHref,
@@ -213,9 +214,11 @@ export default async function GalleryWorkPage({ params }: { params: Promise<{ sl
   const copyrightHolder = item.copyrightHolder || creator;
   const description = descriptionFor(item);
   const creativeType = galleryCreativeTypeLabel(item.creativeType);
+  const category = galleryWorkCategory(item);
   const detailRows = typeSpecificDetails(item);
   const publicDetails = [
     { label: 'Creative Type', value: creativeType },
+    { label: 'Category', value: category !== creativeType ? category : '' },
     ...detailRows,
     { label: 'Copyright', value: item.copyrightHolder ? `© ${item.copyrightHolder}` : '' },
     { label: 'License', value: item.license },

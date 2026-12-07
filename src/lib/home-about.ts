@@ -1,8 +1,8 @@
 export type HomepagePartner = { name: string; kind: 'client' | 'partner'; href: string; logo: string };
-export type HomepageAbout = { enabled: boolean; copyBg: string; copyEn: string; backgroundBg: string; backgroundEn: string; portrait: string; partners: HomepagePartner[] };
+export type HomepageAbout = { enabled: boolean; copyBg: string; copyEn: string; backgroundBg: string; backgroundEn: string; portrait: string; signature: string; partners: HomepagePartner[] };
 
 export const maxHomepagePartners = 6;
-export const defaultHomepageAbout: HomepageAbout = { enabled: true, copyBg: '', copyEn: '', backgroundBg: '', backgroundEn: '', portrait: '', partners: [] };
+export const defaultHomepageAbout: HomepageAbout = { enabled: true, copyBg: '', copyEn: '', backgroundBg: '', backgroundEn: '', portrait: '', signature: '', partners: [] };
 
 const invalid = /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u;
 
@@ -49,6 +49,7 @@ export function normalizeHomepageAbout(value: unknown): HomepageAbout {
         backgroundBg: copy(source.backgroundBg),
         backgroundEn: copy(source.backgroundEn),
         portrait: safeAboutUrl(source.portrait),
+        signature: safeAboutUrl(source.signature),
         partners: normalizePartners(source.partners),
     };
 }
@@ -94,6 +95,7 @@ export function readHomepageAbout(form: FormData): HomepageAbout | undefined {
         backgroundBg: bio('aboutBackgroundBg'),
         backgroundEn: bio('aboutBackgroundEn'),
         portrait: url('aboutPortrait'),
+        signature: url('aboutSignature'),
         partners,
     });
 }

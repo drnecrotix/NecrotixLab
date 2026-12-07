@@ -4,7 +4,7 @@ import { StatusToast } from '@/components/admin/StatusToast';
 import { GalleryItemsEditor } from '@/components/admin/GalleryItemsEditor';
 import { GalleryAdminTabs, type GalleryAdminTabId } from '@/components/admin/GalleryAdminTabs';
 import { prisma } from '@/lib/prisma';
-import { galleryCreativeTypeLabel, normalizeGallerySettings } from '@/lib/gallery-settings';
+import { galleryCategoryOptions, galleryCreativeTypeLabel, normalizeGallerySettings } from '@/lib/gallery-settings';
 import { saveGallerySettings } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +13,7 @@ const area = `${input} min-h-28 resize-y`;
 const section = 'rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-4 sm:p-6';
 const label = 'text-sm text-muted-foreground';
 const helper = 'mt-1.5 block text-[10px] leading-4 text-muted-foreground/60';
-const galleryAdminTabs: GalleryAdminTabId[] = ['works', 'published', 'page', 'interface'];
+const galleryAdminTabs: GalleryAdminTabId[] = ['works', 'categories', 'published', 'page', 'interface'];
 
 type SearchParams = Promise<{ saved?: string; error?: string; tab?: string }>;
 
@@ -27,6 +27,18 @@ export default async function GalleryAdminPage({ searchParams }: { searchParams:
     searchParams,
   ]);
   const settings = normalizeGallerySettings(record?.galleryContent);
+  const categories = galleryCategoryOptions([...settings.workCategories,
+    ...settings.items.flatMap(item => [item.photoCategory, item.workCategory])]).sort((a, b) => a.localeCompare(b));
+  const categoriesPanel = <section className={section}>
+    <h3 className="text-lg font-semibold">Gallery categories</h3>
+    <p className="mt-1 text-xs text-muted-foreground">Create categories here, save, then assign them under Works. Digital Art and Traditional Art stay the default for those creative types. Hashtags are separate.</p>
+    <label className="mt-5 block text-sm">New categories (one per line)
+      <textarea name="newWorkCategories" rows={4} maxLength={5000} className="mt-2 w-full rounded-xl border border-foreground/10 bg-background px-3 py-2 text-sm" placeholder={'Portraits\nStreet Photography'} />
+    </label>
+    {categories.length > 0 && <ul aria-label="Existing gallery categories" className="mt-4 flex flex-wrap gap-2">
+      {categories.map(category => <li key={category} className="rounded-full border border-foreground/10 px-3 py-1 text-xs">{category}</li>)}
+    </ul>}
+  </section>;
   const publishedItems = settings.items.filter((item) => item.isVisible && item.mediaUrl);
   const initialTab = galleryAdminTab(params.tab);
   const sliderViewTitle = settings.infiniteViewTitle === 'Infinite Preview' ? 'Slider View' : settings.infiniteViewTitle;
@@ -97,13 +109,14 @@ export default async function GalleryAdminPage({ searchParams }: { searchParams:
       <div className="mb-7">
         <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">Content</p>
         <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Gallery</h2>
-        <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">A compact visual portfolio manager. Creative Type is the only public taxonomy; optional technical and creative metadata is shown only when filled in.</p>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">A compact visual portfolio manager. Use Creative Type for the medium and Categories to organise individual works.</p>
       </div>
 
       <form action={saveGallerySettings}>
         <GalleryAdminTabs
           initialTab={initialTab}
-          works={<section className={`${section} gallery-editor-shell`}><GalleryItemsEditor initialItems={settings.items} /></section>}
+          works={<section className={`${section} gallery-editor-shell`}><GalleryItemsEditor initialItems={settings.items} categories={categories} /></section>}
+          categories={categoriesPanel}
           published={published}
           page={pagePanel}
           interfacePanel={interfacePanel}

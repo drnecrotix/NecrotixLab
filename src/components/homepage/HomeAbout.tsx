@@ -55,12 +55,26 @@ export function HomeAbout({ config, profileImage, locale, showWiki, projects, jo
     }, []);
 
     const partners = config.partners.filter(partner => partner.kind === 'partner');
+    const inviteUnderPortrait = Boolean(portrait) && !partners.some(partner => Boolean(partner.logo));
+    const invite = <div className={`${styles.panel} ${styles.invite}`} data-home-invite data-about-reveal>
+        <h3 className={styles.label}>{t.collaborate}</h3>
+        <p>{t.prompt}</p>
+        <Link href="/contact" className={styles.contact}>
+            <span className={styles.contactLabel}>
+                <span>{t.contact}</span>
+                <span aria-hidden="true">{t.contact}</span>
+            </span>
+        </Link>
+    </div>;
     const dateFormat = new Intl.DateTimeFormat(bg ? 'bg-BG' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     const dateRows = (items: HomeActivityEntry[]) => <ul className={styles.activityList}>
         {items.map(item => <li key={item.href}>
             <Link href={item.href}>
                 <time dateTime={item.date}>{dateFormat.format(new Date(item.date))}</time>
-                <strong>{item.title}</strong>
+                <span className={styles.activityCopy}>
+                    <strong>{item.title}</strong>
+                    {item.category && <span className={styles.activityCategory}>{item.category}</span>}
+                </span>
             </Link>
         </li>)}
     </ul>;
@@ -81,16 +95,19 @@ export function HomeAbout({ config, profileImage, locale, showWiki, projects, jo
                 <div className={`${styles.panel} ${styles.process}`} data-about-reveal>
                     <h3 className={styles.label}>{t.process}</h3>
                     <p className={styles.background}>{background}</p>
+                    {config.signature && <Image src={config.signature} alt="" width={320} height={112} unoptimized loading="lazy"
+                        className={styles.signature} data-home-signature />}
                     {showWiki && <Link className={styles.more} href="/wiki">{t.more}</Link>}
                 </div>
 
             </div>
 
-            {(portrait || partners.length > 0) && <div className={styles.column}>
+            {(portrait || partners.length > 0) && <div className={styles.column} data-home-portrait-column>
                 {portrait && <figure className={styles.portrait} data-about-reveal>
                     <Image src={portrait} width={600} height={600} alt={t.portrait} unoptimized loading="lazy"
                         sizes="(max-width: 720px) 90vw, 33vw" />
                 </figure>}
+                {inviteUnderPortrait && invite}
                 {partners.length > 0 && <div className={`${styles.panel} ${styles.relationships}`} data-home-relationships data-about-reveal>
                     <h3 className={styles.label}>{t.partners}</h3>
                     <ul className={styles.logos}>
@@ -113,16 +130,7 @@ export function HomeAbout({ config, profileImage, locale, showWiki, projects, jo
                     {dateRows(projects)}
                     <Link href="/projects" className={styles.more}>{t.allProjects}</Link>
                 </div>}
-                <div className={`${styles.panel} ${styles.invite}`} data-about-reveal>
-                    <h3 className={styles.label}>{t.collaborate}</h3>
-                    <p>{t.prompt}</p>
-                    <Link href="/contact" className={styles.contact}>
-                        <span className={styles.contactLabel}>
-                            <span>{t.contact}</span>
-                            <span aria-hidden="true">{t.contact}</span>
-                        </span>
-                    </Link>
-                </div>
+                {!inviteUnderPortrait && invite}
             </div>
         </div>
     </section>;
