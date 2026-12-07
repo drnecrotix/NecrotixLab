@@ -1,6 +1,6 @@
 .about {
-    --about-paper: #fafafa;
-    --about-panel: #f0f0f0;
+    --about-paper: #fff;
+    --about-panel: #f5f5f5;
     --about-ink: #171717;
     --about-muted: #545454;
     --about-rule: #d3d3d3;
@@ -8,10 +8,10 @@
     color: var(--about-ink);
     background-color: var(--about-paper);
     display: grid;
-    align-items: center;
+    align-items: start;
     min-block-size: 100svh;
     scroll-margin-block-start: 5rem;
-    padding: clamp(5rem, 9svh, 8rem) max(clamp(1.1rem, 2.7vw, 3rem), calc((100% - 85rem) / 2));
+    padding: clamp(5rem, 8svh, 7rem) max(clamp(1.1rem, 3.9vw, 3.65rem), calc((100% - 86rem) / 2));
 }
 :global(.dark) .about {
     --about-paper: #0c0c0c;
@@ -60,6 +60,13 @@
     text-decoration: underline;
     text-underline-offset: .22em;
 }
+.socials { display: flex; flex-wrap: wrap; gap: .25rem .4rem; margin-block-start: 1.1rem; }
+.socials a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.socials a:hover { background: var(--about-rule); }
+.background { margin: 0; color: var(--about-muted); line-height: 1.58; }
+.work .timeline li { display: grid; grid-template-columns: minmax(5.1rem, 1fr) minmax(0, 1.7fr); gap: .75rem; border: 0; padding-block: .66rem; font-size: .94rem; }
+.timeline strong { font-weight: 680; color: var(--about-ink); }
+.timeline p { margin: .22rem 0 0; }
 .portrait {
     margin: 0;
     inline-size: 100%;
@@ -109,10 +116,10 @@
     .invite { order: 5; }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .about[data-in-view] .portrait img { animation: reveal-portrait 680ms cubic-bezier(.22,.72,.3,1) both; }
-    .about[data-in-view] .panel { animation: settle 480ms cubic-bezier(.22,.72,.3,1) both; }
-    .about[data-in-view] .column:nth-child(2) .panel { animation-delay: 65ms; }
-    .about[data-in-view] .column:nth-child(3) .panel { animation-delay: 120ms; }
+    .portrait[data-in-view] img { animation: reveal-portrait 680ms cubic-bezier(.22,.72,.3,1) both; }
+    .panel[data-in-view] { animation: settle 480ms cubic-bezier(.22,.72,.3,1) both; }
+    .column:nth-child(2) .panel[data-in-view] { animation-delay: 65ms; }
+    .column:nth-child(3) .panel[data-in-view] { animation-delay: 120ms; }
 }
 @keyframes reveal-portrait { from { clip-path: inset(14% 0 0); opacity: .6; transform: scale(1.04); } to { clip-path: inset(0); opacity: 1; transform: none; } }
 @keyframes settle { from { transform: translateY(12px); opacity: .58; } to { transform: none; opacity: 1; } }

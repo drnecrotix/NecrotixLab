@@ -1,3 +1,4 @@
+import { normalizeHomeProjectFeature, type HomeProjectFeature } from './home-project-feature';
 import { defaultHomepageAbout, normalizeHomepageAbout, type HomepageAbout } from './home-about';
 import { normalizeGoogleReviewLinks, type GoogleReviewLinks } from './google-review-links';
 import { normalizeProfileSocialLinks, type ProfileSocialLink } from './profile-social-links';
@@ -42,6 +43,7 @@ export type HomepageContent = {
     homeBlogTitle: string;
     homeBlogSubtitle: string;
     homeBlogPostLimit: number;
+    projectFeature: HomeProjectFeature;
     showProjects: boolean;
     homeProjectsTitle: string;
     homeProjectsSubtitle: string;
@@ -110,6 +112,7 @@ export const defaultHomepageContent: HomepageContent = {
     homeBlogTitle: 'Journal',
     homeBlogSubtitle: 'Recent publications, notes and ideas.',
     homeBlogPostLimit: 5,
+    projectFeature: normalizeHomeProjectFeature(null),
     showProjects: true,
     homeProjectsTitle: 'Selected projects',
     homeProjectsSubtitle: 'Current and completed work from the lab.',
@@ -153,6 +156,7 @@ export function normalizeHomepageContent(value: unknown): HomepageContent {
         googleReviews: normalizeGoogleReviewLinks(source.googleReviews ?? defaultHomepageContent.googleReviews),
         showBlogPosts: source.showBlogPosts !== false,
         homeBlogPostLimit: Number.isFinite(blogLimit) ? Math.max(1, Math.min(5, Math.round(blogLimit))) : defaultHomepageContent.homeBlogPostLimit,
+        projectFeature: normalizeHomeProjectFeature(source.projectFeature),
         showProjects: source.showProjects !== false,
         homeProjectLimit: Number.isFinite(projectLimit) ? Math.max(1, Math.min(5, Math.round(projectLimit))) : defaultHomepageContent.homeProjectLimit,
     };

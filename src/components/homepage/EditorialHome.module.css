@@ -305,3 +305,6 @@
         --rail-peek: 14%;
     }
 }
+
+/* Each homepage chapter has a full viewport of space; taller content grows naturally. */
+.wrap > .section { min-block-size: 100svh; align-content: center; }

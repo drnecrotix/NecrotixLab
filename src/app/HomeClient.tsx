@@ -7,17 +7,16 @@ import type { PublicPost } from '@/lib/cms-posts';
 import type { Project } from '@/types';
 import styles from '@/components/homepage/EditorialHome.module.css';
 import { HeroVisual } from '@/components/sections/HeroVisual';
-import { HomeAbout } from '@/components/homepage/HomeAbout';
-import { HomeStory } from '@/components/homepage/HomeStory';
+import { HomeAbout, type AboutBackgroundRows } from '@/components/homepage/HomeAbout';
+import { LandingProjects } from '@/components/homepage/LandingProjects';
+import { LandingTools } from '@/components/homepage/LandingTools';
 import { StudioHeading, type StudioHeadingTone } from '@/components/homepage/StudioHeading';
 import { PracticeMap } from '@/components/homepage/PracticeMap';
 import { GoogleReviews } from '@/components/homepage/GoogleReviews';
 import { JournalShelf } from '@/components/homepage/JournalShelf';
 import type { JournalPhoto } from '@/components/homepage/JournalPostcard';
-import { PhotographyShelf } from '@/components/homepage/PhotographyShelf';
+import { LandingPhotography } from '@/components/homepage/LandingPhotography';
 import { plainTextFromHtml } from '@/lib/reading-time';
-
-type ProjectKind = 'client' | 'product';
 
 type Props = {
     content: HomepageContent;
@@ -27,7 +26,8 @@ type Props = {
     galleryItems: GalleryItemSetting[];
     locale?: string;
     access?: { blog: boolean; gallery: boolean; wiki: boolean; projects: boolean };
-    projectKinds?: Record<string, ProjectKind>;
+    enabledToolSlugs?: string[];
+    backgroundRows?: AboutBackgroundRows;
     links?: { poetry?: string; photography?: string };
 };
 
@@ -75,15 +75,6 @@ function internalLink(value: string | undefined, fallback: string): string {
     return value?.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : fallback;
 }
 
-function kindFor(project: Project, kinds?: Props['projectKinds']): ProjectKind | undefined {
-    if (kinds?.[project.slug]) return kinds[project.slug];
-    const label = project.category?.trim().toLowerCase();
-    if (['client', 'client work', 'client project', 'freelance', 'клиентски проект'].includes(label || '')) return 'client';
-    if (['product', 'independent product', 'own products', 'собствен продукт'].includes(label || '')) return 'product';
-    if (project.slug === 'bg-gamer' || project.slug === 'quiz-cat') return 'product';
-    return undefined;
-}
-
 function projectHref(project: Project) {
     return '/projects/' + encodeURIComponent(project.slug);
 }
@@ -116,15 +107,6 @@ function journalExcerpt(post: PublicPost) {
     return shortExcerpt(raw, 320);
 }
 
-function selectWorks(projects: Project[], kinds?: Props['projectKinds']) {
-    const completed = projects.filter(project => project.status === 'completed' && project.slug && project.title);
-    const client = completed.find(project => kindFor(project, kinds) === 'client');
-    const product = completed.find(project => kindFor(project, kinds) === 'product');
-    const chosen = [client, product].filter((project): project is Project => Boolean(project));
-    const ongoing = projects.filter(project => project.status === 'ongoing' && project.slug && project.title);
-    return [...chosen, ...completed.filter(project => !chosen.includes(project)), ...ongoing].slice(0, 5);
-}
-
 function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
     return <Link className={styles.textLink} href={href}>{children}</Link>;
 }
@@ -139,15 +121,18 @@ function SectionHeading({ id, title, tone, action }: { id: string; title: string
 }
 
 export default function HomeClient({
-    content, identity, posts, projects, galleryItems, locale = 'en', access = defaultAccess, projectKinds, links,
+    content, identity, posts, projects, galleryItems, locale = 'en', access = defaultAccess, enabledToolSlugs = [], backgroundRows, links,
 }: Props) {
     const t = locale === 'bg' ? copy.bg : copy.en;
     const projectList = access.projects && content.showProjects ? projects : [];
-    const works = selectWorks(projectList, projectKinds).map(project => {
+    const works = projectList.map(project => {
+        const detail = project.slug === content.projectFeature.slug ? content.projectFeature : null;
+        const lang = locale === 'bg' ? 'Bg' : 'En';
         const status: 'completed' | 'ongoing' = project.status === 'completed' ? 'completed' : 'ongoing';
         return {
             id: project.id, title: project.title, href: projectHref(project),
-            summary: shortExcerpt(plainTextFromHtml(project.description).replace(/\s+/gu, ' '), 128),
+            summary: shortExcerpt(plainTextFromHtml(project.description).replace(/\s+/gu, ' '), 190),
+            audience: detail?.[`audience${lang}`], problem: detail?.[`problem${lang}`], role: detail?.[`role${lang}`],
             status: { kind: status, label: t[status] },
             images: [...new Set([project.image, ...(project.galleryImages || [])].map(imageUrl).filter(Boolean))].slice(0, 4),
         };
@@ -173,14 +158,11 @@ export default function HomeClient({
     const hasJournal = books.length > 0;
     const hasPhotography = postcards.length > 0;
     const journalTitle = locale === 'bg' ? t.journal : content.homeBlogTitle || t.journal;
-    const collectionTitle = hasJournal
-        ? hasPhotography ? journalTitle + (locale === 'bg' ? ' и ' : ' & ') + (locale === 'bg' ? 'фотография' : t.photography) : journalTitle
-        : hasPhotography ? t.photography : '';
     const hasLab = content.showServicesAndLab || content.showEngineering;
     const sections = [
-        hasLab && 'lab', works.length > 0 && 'projects', collectionTitle && 'journal',
+        hasLab && 'lab', works.length > 0 && 'projects', hasJournal && 'journal', hasPhotography && 'photography',
     ].filter(Boolean);
-    const hasBelowHero = sections.length > 0;
+    const hasBelowHero = sections.length > 0 || enabledToolSlugs.length > 0;
     const directory = [
         content.showServicesAndLab && { href: '/services', label: t.services, kind: 'services' as const },
         content.showServicesAndLab && { href: '/lab', label: t.exploreLab, kind: 'lab' as const },
@@ -204,17 +186,19 @@ export default function HomeClient({
                     <GoogleReviews links={content.googleReviews} locale={locale} />
                 </section>}
 
-                <HomeStory projects={works} locale={locale} />
+                <LandingProjects projects={works} locale={locale} proofHref={content.projectFeature.proofEnabled ? '/lab#proof' : undefined} />
 
-                {collectionTitle && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
-                    <SectionHeading id="home-journal-title" tone="journal" title={collectionTitle} action={
-                        <div className={styles.collectionLinks}>
-                            {hasJournal && <TextLink href="/blog">{t.allPosts}</TextLink>}
-                            {hasPhotography && <TextLink href={photographyHref}>{t.allPhotos}</TextLink>}
-                        </div>
-                    } />
-                    {hasJournal && <JournalShelf books={books} locale={locale} />}
-                    {hasPhotography && <PhotographyShelf photos={postcards} locale={locale} label={t.photography} />}
+                {enabledToolSlugs.length > 0 && <section id="home-tools" className={styles.section} aria-labelledby="home-tools-title">
+                    <LandingTools locale={locale} enabledToolSlugs={enabledToolSlugs} />
+                </section>}
+
+                {hasJournal && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
+                    <SectionHeading id="home-journal-title" tone="journal" title={journalTitle} action={<TextLink href="/blog">{t.allPosts}</TextLink>} />
+                    <JournalShelf books={books} locale={locale} />
+                </section>}
+
+                {hasPhotography && <section id="home-photography" className={styles.section} aria-labelledby="home-photography-title">
+                    <LandingPhotography photos={postcards} locale={locale} archiveHref={photographyHref} />
                 </section>}
 
                 {hasBio && !content.showHero && <section className={styles.section} aria-labelledby="home-about-title">
@@ -229,7 +213,10 @@ export default function HomeClient({
                     </div>
                 </section>}
             </div>
-            {content.about.enabled && <HomeAbout config={content.about} profileImage={profileImage} locale={locale} showWiki={access.wiki} />}
+            {content.about.enabled && <HomeAbout config={content.about} profileImage={profileImage} locale={locale} showWiki={access.wiki} background={backgroundRows} socialLinks={[...content.profileSocialLinks,
+                { label: 'GitHub', url: identity.githubUrl }, { label: 'Instagram', url: identity.instagramUrl },
+                { label: 'LinkedIn', url: identity.linkedinUrl }, { label: 'Discord', url: identity.discordUrl },
+            ]} />}
         </main>
     );
 }

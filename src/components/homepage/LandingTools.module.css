@@ -1,0 +1,91 @@
+.bench {
+    --ledger-line: hsl(var(--foreground) / .2);
+    --ledger-muted: hsl(var(--foreground) / .73);
+    --ledger-ink: #70512b;
+    --ledger-hilite: #916d2e10;
+    display: grid;
+    grid-template-columns: minmax(12rem, .68fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    width: min(100%, 70rem);
+    margin-inline: auto;
+    color: hsl(var(--foreground));
+}
+
+:global(.dark) .bench {
+    --ledger-ink: #e4c992;
+    --ledger-hilite: #e4c99210;
+}
+
+.intro p {
+    max-width: 24rem;
+    color: var(--ledger-muted);
+    font-size: clamp(1rem, 1.5vw, 1.18rem);
+    line-height: 1.6;
+}
+
+.ledger {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--ledger-line);
+}
+
+.ledger > li {
+    border-block-end: 1px solid var(--ledger-line);
+}
+
+.entry {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    align-items: baseline;
+    gap: .45rem clamp(1rem, 3vw, 2rem);
+    min-height: 48px;
+    padding: clamp(.85rem, 2vw, 1.45rem) .5rem;
+    color: var(--ledger-muted);
+    font-size: .95rem;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+.label {
+    color: hsl(var(--foreground));
+    font-size: clamp(1.02rem, 1.65vw, 1.25rem);
+    font-weight: 650;
+}
+
+.entry:hover,
+.entry:focus-visible {
+    background: var(--ledger-hilite);
+}
+
+.entry:hover .label,
+.entry:focus-visible .label,
+.catalog {
+    color: var(--ledger-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .27em;
+}
+
+.catalog {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block-start: .55rem;
+    font-weight: 650;
+}
+
+.entry:focus-visible,
+.catalog:focus-visible {
+    outline: 2px solid var(--ledger-ink);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .bench { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+    .intro p { margin-block-end: 0; }
+}
+
+@media (max-width: 460px) {
+    .entry { grid-template-columns: minmax(0, 1fr); gap: .2rem; }
+}

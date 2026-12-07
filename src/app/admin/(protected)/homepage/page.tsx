@@ -15,7 +15,14 @@ function Heading({ eyebrow, title, description }: { eyebrow: string; title: stri
 }
 
 export default async function HomepageAdminPage() {
-    const settings = await prisma.siteSettings.findUnique({ where: { id: 'default' } });
+    const [settings, projectOptions] = await Promise.all([
+        prisma.siteSettings.findUnique({ where: { id: 'default' } }),
+        prisma.project.findMany({
+            where: { status: { in: ['COMPLETED', 'ONGOING'] }, OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }] },
+            orderBy: { updatedAt: 'desc' },
+            select: { slug: true, title: true },
+        }).catch(() => []),
+    ]);
     const content = normalizeHomepageContent(settings?.homepageContent);
 
     return (
@@ -39,7 +46,28 @@ export default async function HomepageAdminPage() {
 
                     <section className={`${section} grid gap-5 md:grid-cols-2`}><div className="md:col-span-2"><Heading eyebrow="04 / Engineering" title="Engineering / CNC Lab" description="Copy, service list and action shown next to the animated toolpath preview." /><label className="flex items-center gap-3 text-sm text-white/70"><input type="checkbox" name="showEngineering" defaultChecked={content.showEngineering} className="size-4" /> Show Engineering on homepage</label></div><label className="text-sm text-white/60">Eyebrow<input name="engineeringEyebrow" defaultValue={content.engineeringEyebrow} className={input} /></label><label className="text-sm text-white/60">Heading<input name="engineeringTitle" defaultValue={content.engineeringTitle} className={input} /></label><label className="text-sm text-white/60 md:col-span-2">Description<textarea name="engineeringDescription" defaultValue={content.engineeringDescription} rows={3} className={input} /></label><label className="text-sm text-white/60 md:col-span-2">Services - one per line<textarea name="engineeringServices" defaultValue={content.engineeringServices} rows={7} className={`${input} font-mono`} /></label><label className="text-sm text-white/60">Button label<input name="engineeringButtonLabel" defaultValue={content.engineeringButtonLabel} className={input} /></label><label className="text-sm text-white/60">Button URL<input name="engineeringButtonUrl" defaultValue={content.engineeringButtonUrl} className={input} /></label><label className="text-sm text-white/60 md:col-span-2">Status label<input name="engineeringStatus" defaultValue={content.engineeringStatus} className={input} /></label></section>
 
-                    <section className={`${section} grid gap-5 md:grid-cols-2`}><div className="md:col-span-2"><Heading eyebrow="05 / Homepage projects" title="Selected work / Case studies" description="Edit the section label, headline and description shown on the homepage. Published projects are managed in Projects and up to three appear here." /><label className="flex items-center gap-3 text-sm text-white/70"><input type="checkbox" name="showProjects" defaultChecked={content.showProjects} className="size-4" /> Show selected work on homepage</label></div><label className="text-sm text-white/60">Section label<input name="projectsEyebrow" defaultValue={content.projectsEyebrow} className={input} /></label><label className="text-sm text-white/60">Headline<input name="projectsStatement" defaultValue={content.projectsStatement} className={input} /></label><label className="text-sm text-white/60 md:col-span-2">Description<textarea name="projectsDescription" defaultValue={content.projectsDescription} rows={3} className={input} /></label><input type="hidden" name="homeProjectsTitle" value={content.homeProjectsTitle} /><input type="hidden" name="homeProjectsSubtitle" value={content.homeProjectsSubtitle} /><label className="text-sm text-white/60">Projects to show<input type="number" min={1} max={3} name="homeProjectLimit" defaultValue={Math.min(3, content.homeProjectLimit)} className={input} /></label><div className="flex items-end"><Link href="/admin/projects" className="rounded-xl border border-white/10 px-4 py-3 text-sm text-white/70 hover:text-white">Manage projects</Link></div></section>
+                    <section className={`${section} grid gap-5 md:grid-cols-2`}><div className="md:col-span-2"><Heading eyebrow="05 / Homepage projects" title="Selected work / Case studies" description="Edit the section label, headline and description shown on the homepage. Published projects are managed in Projects and up to three appear here." /><label className="flex items-center gap-3 text-sm text-white/70"><input type="checkbox" name="showProjects" defaultChecked={content.showProjects} className="size-4" /> Show selected work on homepage</label></div><label className="text-sm text-white/60">Section label<input name="projectsEyebrow" defaultValue={content.projectsEyebrow} className={input} /></label><label className="text-sm text-white/60">Headline<input name="projectsStatement" defaultValue={content.projectsStatement} className={input} /></label><label className="text-sm text-white/60 md:col-span-2">Description<textarea name="projectsDescription" defaultValue={content.projectsDescription} rows={3} className={input} /></label><input type="hidden" name="homeProjectsTitle" value={content.homeProjectsTitle} /><input type="hidden" name="homeProjectsSubtitle" value={content.homeProjectsSubtitle} /><label className="text-sm text-white/60">Projects to show<input type="number" min={1} max={3} name="homeProjectLimit" defaultValue={Math.min(3, content.homeProjectLimit)} className={input} /></label><div className="flex items-end"><Link href="/admin/projects" className="rounded-xl border border-white/10 px-4 py-3 text-sm text-white/70 hover:text-white">Manage projects</Link></div>
+                        <div className="md:col-span-2 grid gap-4 md:grid-cols-2 border-t border-white/10 pt-5">
+                            <input type="hidden" name="homeProjectFeatureEdited" value="1" />
+                            <label className="text-sm text-white/60 md:col-span-2">Featured project
+                                <select name="homeFeaturedProjectSlug" defaultValue={content.projectFeature.slug} className={input}>
+                                    <option value="">Automatic: newest completed project</option>
+                                    {content.projectFeature.slug && !projectOptions.some(project => project.slug === content.projectFeature.slug)
+                                        && <option value={content.projectFeature.slug}>Selected project is not publicly visible</option>}
+                                    {projectOptions.map(project => <option key={project.slug} value={project.slug}>{project.title}</option>)}
+                                </select>
+                            </label>
+                            <p className="text-xs text-white/50 md:col-span-2">Story fields are used only for the selected project. Add accurate, public details.</p>
+                            {([
+                                ['audienceEn', 'For whom (EN)'], ['audienceBg', 'For whom (BG)'],
+                                ['problemEn', 'What it solves (EN)'], ['problemBg', 'What it solves (BG)'],
+                                ['roleEn', 'My role (EN)'], ['roleBg', 'My role (BG)'],
+                            ] as const).map(([field, label]) => <label key={field} className="text-sm text-white/60">{label}
+                                <input name={`homeFeature${field}`} defaultValue={content.projectFeature[field]} maxLength={190} className={input} />
+                            </label>)}
+                            <label className="md:col-span-2 flex items-center gap-3 text-sm text-white/70"><input type="checkbox" name="homeProjectsProofEnabled" defaultChecked={content.projectFeature.proofEnabled} className="size-4" /> Link to the public GitHub technology section in Lab</label>
+                        </div>
+                    </section>
 
                     <section className={section}><Heading eyebrow="06 / Gallery" title="Visual archive" description="Shows up to four visible, safe images from Gallery. Titles, order and media are managed in Gallery." /><label className="flex items-center gap-3 text-sm text-white/70"><input type="checkbox" name="showGallery" defaultChecked={content.showGallery} className="size-4" /> Show Gallery on homepage</label><Link href="/admin/gallery" className="mt-5 inline-flex rounded-xl border border-white/10 px-4 py-3 text-sm text-white/70 hover:text-white">Manage gallery</Link></section>
                     <section className={section}><Heading eyebrow="07 / Services & Lab" title="Services & Lab" description="Controls the closing service and lab section." /><label className="flex items-center gap-3 text-sm text-white/70"><input type="checkbox" name="showServicesAndLab" defaultChecked={content.showServicesAndLab} className="size-4" /> Show Services & Lab on homepage</label></section>

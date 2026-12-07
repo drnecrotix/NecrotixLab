@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { defaultHomepageContent, normalizeHomepageContent, type HomepageContent } from '@/lib/homepage-content';
 import { safeCmsMediaUrl } from '@/lib/sanitize-cms-html';
 import { readProfileSocialLinks } from '@/lib/profile-social-links';
+import { readHomeProjectFeature } from '@/lib/home-project-feature';
 import { readHomepageAbout } from '@/lib/home-about';
 import { readGoogleReviewLinks } from '@/lib/google-review-links';
 
@@ -38,6 +39,7 @@ export async function updateHomepage(form: FormData) {
 
     const homepageContent: HomepageContent = {
         showHero: form.get('showHero') === 'on',
+        projectFeature: readHomeProjectFeature(form) ?? existing.projectFeature,
         about: readHomepageAbout(form) ?? existing.about,
         showCapabilities: form.get('showCapabilities') === 'on',
         showEngineering: form.get('showEngineering') === 'on',
