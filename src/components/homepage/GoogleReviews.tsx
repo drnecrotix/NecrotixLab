@@ -1,6 +1,5 @@
 'use client';
 
-import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { GoogleReviewLinks } from '@/lib/google-review-links';
 import styles from './GoogleReviews.module.css';
@@ -62,9 +61,9 @@ export function GoogleReviews({ links, locale }: { links: GoogleReviewLinks; loc
         </div>
         <div className={styles.links}>
             {links.writeUrl &&
-                <a href={links.writeUrl} className={styles.primary}>{t.write}<ArrowUpRight size={15} aria-hidden="true" /></a>}
+                <a href={links.writeUrl} className={styles.primary}>{t.write}</a>}
             {links.profileUrl && links.profileUrl !== links.writeUrl &&
-                <a href={links.profileUrl} className={links.writeUrl ? styles.secondary : styles.primary}>{t.read}<ArrowUpRight size={15} aria-hidden="true" /></a>}
+                <a href={links.profileUrl} className={links.writeUrl ? styles.secondary : styles.primary}>{t.read}</a>}
         </div>
     </section>;
 }

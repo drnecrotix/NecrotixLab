@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
 import { galleryItemHref, type GalleryItemSetting } from '@/lib/gallery-settings';
 import type { HomepageContent } from '@/lib/homepage-content';
 import type { PublicIdentity } from '@/lib/public-identity';
@@ -209,8 +208,8 @@ export default function HomeClient({
                 {collectionTitle && <section id="home-journal" tabIndex={-1} className={styles.section} aria-labelledby="home-journal-title">
                     <SectionHeading id="home-journal-title" tone="journal" title={collectionTitle} action={
                         <div className={styles.collectionLinks}>
-                            {hasJournal && <TextLink href="/blog">{t.allPosts}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>}
-                            {hasPhotography && <TextLink href={photographyHref}>{t.allPhotos}<ArrowUpRight size={16} aria-hidden="true" /></TextLink>}
+                            {hasJournal && <TextLink href="/blog">{t.allPosts}</TextLink>}
+                            {hasPhotography && <TextLink href={photographyHref}>{t.allPhotos}</TextLink>}
                         </div>
                     } />
                     {hasJournal && <JournalShelf books={books} locale={locale} />}

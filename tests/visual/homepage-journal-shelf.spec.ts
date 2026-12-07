@@ -29,6 +29,9 @@ test('Journal books reveal their own published excerpts and source links', async
         await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
         await page.goto('/', { waitUntil: 'load' });
         await expect(page.locator('#home-journal')).toHaveCSS('border-top-width', '0px');
+        const publications = page.locator('#home-journal a[href="/blog"]');
+        await expect(publications).toHaveCount(1);
+        await expect(publications.locator('svg')).toHaveCount(0);
         const shelf = page.locator('[data-journal-library]');
         const poetryBook = shelf.getByRole('button', { name: /Journal shelf: poem/ });
         const thoughtBook = shelf.getByRole('button', { name: /Journal shelf: thought/ });

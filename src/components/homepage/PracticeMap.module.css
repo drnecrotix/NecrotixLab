@@ -94,7 +94,7 @@
 }
 .route {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: clamp(.52rem, 2vw, .95rem);
     min-height: 48px;
@@ -128,13 +128,11 @@
     box-shadow: inset 0 1px var(--plaque-bevel), inset 0 -1px color-mix(in srgb, var(--plaque-base) 70%, transparent);
 }
 .route:focus-visible { outline: 2px solid var(--indicator); outline-offset: 2px; }
-.route:is(:hover, :focus-visible) .arrow { color: var(--indicator); }
 .route:is(:hover, :focus-visible) strong {
     text-decoration: underline;
     text-underline-offset: .17em;
     text-decoration-thickness: 1px;
 }
-.arrow { align-self: center; color: var(--plaque-mark); }
 .copy { display: grid; align-items: baseline; min-width: 0; gap: .18rem; overflow-wrap: anywhere; }
 .copy strong { font-size: clamp(.93rem, 2.2vw, 1.17rem); font-weight: 720; line-height: 1.12; }
 .copy > span { color: var(--plaque-muted); font-size: .79rem; line-height: 1.35; }
@@ -155,8 +153,6 @@
     .stage:hover .robotHead, .board:has(.route:is(:hover, :focus-visible)) .robotHead { transform: rotate(-3deg) translateY(-1px); }
     .route { transition: transform 180ms ease; }
     .route:is(:hover, :focus-visible) { transform: translateY(-2px); }
-    .arrow { transition: transform 180ms ease; }
-    .route:is(:hover, :focus-visible) .arrow { transform: translate(.15rem, -.15rem); }
 }
 
 .stage[data-awake=true] .telemetry { opacity: 1; }

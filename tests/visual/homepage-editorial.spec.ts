@@ -104,6 +104,7 @@ test('Technical Practice is the first section below the opening slide', async ({
     await expect(directory.locator('a[href="/services"]')).toBeEnabled();
     await expect(directory.locator('[data-practice-stage] [data-practice-robot]')).toBeVisible();
     await expect(directory.locator('[data-practice-stage] + ul [data-route]')).toHaveCount(4);
+    await expect(directory.locator('a svg')).toHaveCount(0);
     await expect(hero.locator('a[href="/wiki"]')).toHaveCount(0);
 });
 
