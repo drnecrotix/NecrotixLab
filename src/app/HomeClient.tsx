@@ -7,7 +7,7 @@ import type { PublicPost } from '@/lib/cms-posts';
 import type { Project } from '@/types';
 import styles from '@/components/homepage/EditorialHome.module.css';
 import { HeroVisual } from '@/components/sections/HeroVisual';
-import { HomeAbout, type AboutBackgroundRows } from '@/components/homepage/HomeAbout';
+import { HomeAbout } from '@/components/homepage/HomeAbout';
 import { LandingProjects } from '@/components/homepage/LandingProjects';
 import { LandingTools } from '@/components/homepage/LandingTools';
 import { StudioHeading, type StudioHeadingTone } from '@/components/homepage/StudioHeading';
@@ -27,7 +27,6 @@ type Props = {
     locale?: string;
     access?: { blog: boolean; gallery: boolean; wiki: boolean; projects: boolean };
     enabledToolSlugs?: string[];
-    backgroundRows?: AboutBackgroundRows;
     links?: { poetry?: string; photography?: string };
 };
 
@@ -121,7 +120,7 @@ function SectionHeading({ id, title, tone, action }: { id: string; title: string
 }
 
 export default function HomeClient({
-    content, identity, posts, projects, galleryItems, locale = 'en', access = defaultAccess, enabledToolSlugs = [], backgroundRows, links,
+    content, identity, posts, projects, galleryItems, locale = 'en', access = defaultAccess, enabledToolSlugs = [], links,
 }: Props) {
     const t = locale === 'bg' ? copy.bg : copy.en;
     const projectList = access.projects && content.showProjects ? projects : [];
@@ -213,7 +212,7 @@ export default function HomeClient({
                     </div>
                 </section>}
             </div>
-            {content.about.enabled && <HomeAbout config={content.about} profileImage={profileImage} locale={locale} showWiki={access.wiki} background={backgroundRows} socialLinks={[...content.profileSocialLinks,
+            {content.about.enabled && <HomeAbout config={content.about} profileImage={profileImage} locale={locale} showWiki={access.wiki} projects={works} socialLinks={[...content.profileSocialLinks,
                 { label: 'GitHub', url: identity.githubUrl }, { label: 'Instagram', url: identity.instagramUrl },
                 { label: 'LinkedIn', url: identity.linkedinUrl }, { label: 'Discord', url: identity.discordUrl },
             ]} />}

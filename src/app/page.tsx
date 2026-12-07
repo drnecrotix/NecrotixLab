@@ -7,7 +7,7 @@ import { cmsPostToPublicPost } from '@/lib/cms-posts';
 import { cmsProjectToPortfolioProject } from '@/lib/cms-projects';
 import { getManagedPageAccessSettings, isManagedPagePublic } from '@/lib/page-access';
 import { normalizeGallerySettings } from '@/lib/gallery-settings';
-import { publicHomepageBackground, visibleHomepageToolSlugs } from '@/lib/home-landing-data';
+import { visibleHomepageToolSlugs } from '@/lib/home-landing-data';
 import { selectFeaturedProjects } from '@/lib/home-project-feature';
 import { protectGalleryMedia } from '@/lib/blog-media-protection';
 import HomeClient from './HomeClient';
@@ -48,8 +48,7 @@ export default async function HomePage() {
     const showProjects = access.projects && homepage.showProjects;
     const projectVisibility: Prisma.ProjectWhereInput = { status: { in: ['COMPLETED', 'ONGOING'] }, OR: [{ publishedAt: null }, { publishedAt: { lte: now } }] };
     const showTools = homepage.showServicesAndLab;
-    const showBackground = homepage.about.enabled && isManagedPagePublic(availability, 'journey');
-    const [poetry, recentPosts, cmsProjects, pinnedProject, galleryItems, toolsConfig, backgroundConfig] = await Promise.all([
+    const [poetry, recentPosts, cmsProjects, pinnedProject, galleryItems, toolsConfig] = await Promise.all([
         showPosts ? prisma.post.findMany({
             ...publicPostQuery,
             where: { ...publicPostQuery.where, type: 'POETRY' },
@@ -73,10 +72,6 @@ export default async function HomePage() {
             return (await protectGalleryMedia({ ...gallery, items: photos.slice(0, 6) })).items;
         })().catch(() => []) : [],
         showTools ? prisma.page.findUnique({ where: { slug: '__service-tools-config' }, select: { content: true } }).catch(() => null) : null,
-        showBackground ? prisma.page.findMany({
-            where: { slug: { in: ['__experience-config', '__journey-entry-state'] } },
-            select: { slug: true, content: true },
-        }).catch(() => []) : [],
     ]);
 
     const candidates = [...cmsProjects];
@@ -90,11 +85,6 @@ export default async function HomePage() {
     if (pinnedProject && !candidates.some(project => project.slug === pinnedProject.slug)) candidates.push(pinnedProject);
     candidates.sort((a, b) => (b.publishedAt ?? b.createdAt).getTime() - (a.publishedAt ?? a.createdAt).getTime());
     const projects = selectFeaturedProjects(candidates.map(cmsProjectToPortfolioProject), homepage.projectFeature.slug, homepage.homeProjectLimit);
-    const backgroundRows = publicHomepageBackground(
-        backgroundConfig.find(page => page.slug === '__experience-config')?.content,
-        backgroundConfig.find(page => page.slug === '__journey-entry-state')?.content,
-    );
-
     const posts = [...poetry, ...recentPosts.filter(post => post.id !== poetry[0]?.id)].slice(0, postLimit);
 
     return (
@@ -107,7 +97,6 @@ export default async function HomePage() {
             projects={projects}
             galleryItems={galleryItems}
             enabledToolSlugs={visibleHomepageToolSlugs(toolsConfig?.content)}
-            backgroundRows={backgroundRows}
         />
     );
 }

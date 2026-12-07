@@ -15,7 +15,10 @@ test('About stays separate from the signature opening and has one clear contact 
     await expect(contact.locator('svg')).toHaveCount(0);
     await expect(about.getByRole('link', { name: 'More about me' })).toHaveAttribute('href', '/wiki');
     await expect(about.getByRole('heading', { name: 'My background' })).toBeVisible();
-    await expect(about.getByRole('heading', { name: 'What I build' })).toBeVisible();
+    await expect(about.getByRole('heading', { name: 'GitHub', exact: true })).toBeVisible();
+    await expect(about.getByRole('link', { name: /BG-GAMER Discord/ })).toHaveAttribute('href', 'https://github.com/drnecrotix/bggamer-discord');
+    await expect(about.getByRole('link', { name: 'All GitHub repositories' })).toHaveAttribute('href', 'https://github.com/drnecrotix?tab=repositories');
+    await expect(about.getByRole('heading', { name: /Experience|Education|Latest work/i })).toHaveCount(0);
     await expect(about.locator('[data-home-relationships]')).toHaveCount(0);
     await about.scrollIntoViewIfNeeded();
     await expect(about.locator('[data-in-view]')).toHaveCount(0);

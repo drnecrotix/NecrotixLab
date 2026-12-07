@@ -64,9 +64,13 @@
 .socials a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
 .socials a:hover { background: var(--about-rule); }
 .background { margin: 0; color: var(--about-muted); line-height: 1.58; }
-.work .timeline li { display: grid; grid-template-columns: minmax(5.1rem, 1fr) minmax(0, 1.7fr); gap: .75rem; border: 0; padding-block: .66rem; font-size: .94rem; }
-.timeline strong { font-weight: 680; color: var(--about-ink); }
-.timeline p { margin: .22rem 0 0; }
+.repoList a { display: grid; align-content: center; gap: .25rem; min-block-size: 44px; }
+.repoList strong { color: var(--about-ink); }
+.repoList span { font-size: .88rem; line-height: 1.4; }
+.repoList a:hover strong, .projectList a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.projectList { display: grid; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+.projectList a { display: flex; align-items: center; gap: .75rem; min-block-size: 48px; }
+.projectList img { flex: 0 0 3rem; width: 3rem; height: 3rem; border-radius: .65rem; object-fit: cover; }
 .portrait {
     margin: 0;
     inline-size: 100%;
@@ -112,8 +116,9 @@
     .portrait { order: 1; }
     .relationships { order: 3; }
     .process { order: 2; }
-    .work { order: 4; }
-    .invite { order: 5; }
+    .projectPanel { order: 4; }
+    .work { order: 5; }
+    .invite { order: 6; }
 }
 @media (prefers-reduced-motion: no-preference) {
     .portrait[data-in-view] img { animation: reveal-portrait 680ms cubic-bezier(.22,.72,.3,1) both; }
