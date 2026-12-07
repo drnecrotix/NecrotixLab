@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { normalizeHomepageContent } from '@/lib/homepage-content';
 import { buildPublicIdentity } from '@/lib/public-identity';
 import { getManagedPageAccessSettings, isManagedPagePublic } from '@/lib/page-access';
-import { normalizeGallerySettings } from '@/lib/gallery-settings';
+import { compareHomePhotoRecency, normalizeGallerySettings } from '@/lib/gallery-settings';
 import { protectGalleryMedia } from '@/lib/blog-media-protection';
 import { selectRecentHomeEntries } from '@/lib/home-activity';
 import { homePartnerLogos } from '@/lib/home-about';
@@ -39,7 +39,7 @@ export default async function HomePage() {
             const photos = gallery.items
                 .filter(item => item.isVisible && !item.isNsfw && item.type === 'image' && item.creativeType === 'photography'
                     && Boolean(item.thumbnailUrl || item.mediaUrl) && Boolean(item.slug))
-                .sort((a, b) => a.order - b.order);
+                .sort(compareHomePhotoRecency);
             return (await protectGalleryMedia({ ...gallery, items: photos.slice(0, 36) })).items;
         })().catch(() => []) : [],
         aboutPosts ? prisma.post.findMany({

@@ -15,13 +15,15 @@ const categoryKey = (category: string) => category.trim().normalize('NFC').toLow
  * Keep one row-major list in the DOM. Measure the actual image boxes, then let
  * grid lay them out on fine tracks, without moving items between DOM columns.
  */
-export function LandingPhotography({ photos, locale, archiveHref }: {
+export function LandingPhotography({ photos, locale, archiveHref, verse }: {
     photos: LandingPhoto[];
     locale: string;
     archiveHref: string;
+    verse?: string;
 }) {
     const uid = useId();
     const gallery = useRef<HTMLUListElement>(null);
+    const verseRef = useRef<HTMLParagraphElement>(null);
     const [selected, setSelected] = useState('');
     const [limit, setLimit] = useState(batchSize);
     const categories = useMemo(() => {
@@ -50,11 +52,35 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
         };
         links.forEach(link => place(link, link.getBoundingClientRect().height));
         node.dataset.masonry = 'true';
+        const note = verseRef.current;
+        let frame = 0;
+        const fitVerse = () => {
+            if (!note) return;
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                const grid = node.getBoundingClientRect();
+                // Only use empty space shared by the last two columns. Never repack photos.
+                const right = links.map(link => link.getBoundingClientRect()).filter(box => box.left > grid.left + grid.width / 6);
+                const start = right.reduce((bottom, box) => Math.max(bottom, box.bottom), grid.top);
+                const inset = Math.min(24, Math.max(12, grid.width * .018));
+                if (window.matchMedia('(min-width: 721px)').matches && right.length > 0 && start + inset + note.offsetHeight <= grid.bottom) {
+                    note.style.setProperty('--verse-top', `${start - grid.top + inset}px`);
+                    note.dataset.inMasonry = 'true';
+                } else {
+                    delete note.dataset.inMasonry;
+                }
+            });
+        };
         const resize = new ResizeObserver(entries => {
             for (const { target, borderBoxSize } of entries) {
+                if (target === node || target === note) continue;
                 place(target as HTMLAnchorElement, borderBoxSize[0]?.blockSize ?? target.getBoundingClientRect().height);
             }
+            fitVerse();
         });
+        resize.observe(node);
+        if (note) resize.observe(note);
+        fitVerse();
         links.forEach(link => resize.observe(link, { box: 'border-box' }));
 
         const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
@@ -70,11 +96,13 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
             links.forEach(link => reveal?.observe(link));
         }
         return () => {
+            cancelAnimationFrame(frame);
             resize.disconnect();
+            if (note) delete note.dataset.inMasonry;
             reveal?.disconnect();
             delete node.dataset.masonry;
         };
-    }, [visible]);
+    }, [visible, verse]);
 
     if (!photos.length) return null;
 
@@ -91,6 +119,7 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
                 }}>{label}</button>)}
         </div>
         <p className="sr-only" aria-live="polite">{visible.length} / {filtered.length}</p>
+        <div className={styles.composition}>
         <ul id={uid + '-grid'} ref={gallery} className={styles.tiles} data-home-photo-grid>
             {visible.map(photo => <li key={photo.href} className={styles.tile}>
                 <Link href={photo.href} prefetch={false} className={styles.trigger} aria-label={t.open + ': ' + photo.title}>
@@ -106,6 +135,8 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
                 </Link>
             </li>)}
         </ul>
+        {verse && <p ref={verseRef} className={styles.verse} data-photography-verse>{verse}</p>}
+        </div>
         {visible.length < filtered.length && <button className={styles.more} type="button"
             onClick={() => setLimit(count => count + batchSize)}>{t.more}</button>}
     </div>;

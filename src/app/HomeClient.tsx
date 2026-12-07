@@ -105,7 +105,8 @@ export default function HomeClient({
 
 
                 {hasPhotography && <section id="home-photography" className={styles.section} aria-labelledby="home-photography-title">
-                    <LandingPhotography photos={postcards} locale={locale} archiveHref={photographyHref} />
+                    <LandingPhotography photos={postcards} locale={locale} archiveHref={photographyHref}
+                        verse={locale === 'bg' ? content.photographyVerseBg || content.photographyVerseEn : content.photographyVerseEn || content.photographyVerseBg} />
                 </section>}
 
                 {hasBio && !content.showHero && <section className={styles.section} aria-labelledby="home-about-title">

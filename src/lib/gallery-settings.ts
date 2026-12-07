@@ -482,3 +482,9 @@ export function normalizeGallerySettings(value: unknown): GallerySettings {
     items: normalizeItems(source.items),
   };
 }
+
+/** Editor IDs carry the gallery entry's creation time. Legacy entries keep their manual order. */
+export function compareHomePhotoRecency(a: Pick<GalleryItemSetting, 'id' | 'order'>, b: Pick<GalleryItemSetting, 'id' | 'order'>) {
+  const createdTime = (id: string) => Number(/^gallery-(\d{13})-[a-z0-9]+$/i.exec(id)?.[1] ?? 0);
+  return createdTime(b.id) - createdTime(a.id) || a.order - b.order;
+}
