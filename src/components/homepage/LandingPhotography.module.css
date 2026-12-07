@@ -82,8 +82,9 @@
     border: 0;
     color: inherit;
     text-align: start;
-    cursor: zoom-in;
+    cursor: pointer;
 }
+@media (max-width: 1023px) { .trigger { cursor: zoom-in; } }
 .trigger:focus-visible { outline: none; }
 .trigger:focus-visible .print { outline: 2px solid currentColor; outline-offset: 3px; }
 .print {

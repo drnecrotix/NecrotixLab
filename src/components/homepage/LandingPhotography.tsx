@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { HomeDialog, HomeDialogClose } from './HomeDialog';
 import type { JournalPhoto } from './JournalPostcard';
@@ -10,6 +10,15 @@ import styles from './LandingPhotography.module.css';
 
 export type LandingPhoto = JournalPhoto & { category: string };
 const batchSize = 7;
+const compactViewport = '(max-width: 1023px)';
+const isCompact = () => window.matchMedia(compactViewport).matches;
+const isCompactOnServer = () => false;
+function watchCompactViewport(onChange: () => void) {
+    const query = window.matchMedia(compactViewport);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+}
+
 const categoryKey = (category: string) => category.trim().normalize('NFC').toLowerCase();
 
 /**
@@ -24,7 +33,8 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
     const uid = useId();
     const gallery = useRef<HTMLUListElement>(null);
     const dialog = useRef<HTMLDialogElement>(null);
-    const origin = useRef<HTMLButtonElement>(null);
+    const origin = useRef<HTMLAnchorElement>(null);
+    const compact = useSyncExternalStore(watchCompactViewport, isCompact, isCompactOnServer);
     const [active, setActive] = useState<LandingPhoto | null>(null);
     const [selected, setSelected] = useState('');
     const [limit, setLimit] = useState(batchSize);
@@ -47,19 +57,19 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
     useEffect(() => {
         const node = gallery.current;
         if (!node || typeof ResizeObserver === 'undefined') return;
-        const buttons = Array.from(node.querySelectorAll<HTMLButtonElement>('li > button'));
-        const place = (button: HTMLButtonElement, height: number) => {
+        const links = Array.from(node.querySelectorAll<HTMLAnchorElement>('li > a'));
+        const place = (link: HTMLAnchorElement, height: number) => {
             if (height <= 0) return;
-            button.parentElement?.style.setProperty('--photo-span', String(Math.ceil(height / 2)));
+            link.parentElement?.style.setProperty('--photo-span', String(Math.ceil(height / 2)));
         };
-        buttons.forEach(button => place(button, button.getBoundingClientRect().height));
+        links.forEach(link => place(link, link.getBoundingClientRect().height));
         node.dataset.masonry = 'true';
         const resize = new ResizeObserver(entries => {
             for (const { target, borderBoxSize } of entries) {
-                place(target as HTMLButtonElement, borderBoxSize[0]?.blockSize ?? target.getBoundingClientRect().height);
+                place(target as HTMLAnchorElement, borderBoxSize[0]?.blockSize ?? target.getBoundingClientRect().height);
             }
         });
-        buttons.forEach(button => resize.observe(button, { box: 'border-box' }));
+        links.forEach(link => resize.observe(link, { box: 'border-box' }));
 
         const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
         let reveal: IntersectionObserver | undefined;
@@ -71,7 +81,7 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
                     reveal?.unobserve(target);
                 }
             }, { threshold: .12 });
-            buttons.forEach(button => reveal?.observe(button));
+            links.forEach(link => reveal?.observe(link));
         }
         return () => {
             resize.disconnect();
@@ -81,8 +91,11 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
     }, [visible]);
 
     useEffect(() => {
-        if (active && dialog.current && !dialog.current.open) dialog.current.showModal();
-    }, [active]);
+        const panel = dialog.current;
+        if (!panel) return;
+        if (!compact && panel.open) panel.close();
+        if (compact && active && !panel.open) panel.showModal();
+    }, [active, compact]);
 
     if (!photos.length) return null;
 
@@ -101,8 +114,11 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
         <p className="sr-only" aria-live="polite">{visible.length} / {filtered.length}</p>
         <ul id={uid + '-grid'} ref={gallery} className={styles.tiles} data-home-photo-grid>
             {visible.map(photo => <li key={photo.href} className={styles.tile}>
-                <button type="button" className={styles.trigger} aria-haspopup="dialog" aria-controls={uid}
+                <Link href={photo.href} prefetch={false} className={styles.trigger}
+                    aria-haspopup={compact ? 'dialog' : undefined} aria-controls={compact ? uid : undefined}
                     aria-label={t.open + ': ' + photo.title} onClick={event => {
+                        if (!isCompact() || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                        event.preventDefault();
                         origin.current = event.currentTarget;
                         setActive(photo);
                     }}>
@@ -115,7 +131,7 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
                         </span>
                         <span className={styles.openIcon} aria-hidden="true"><ArrowUpRight size={17} /></span>
                     </span>
-                </button>
+                </Link>
             </li>)}
         </ul>
         {visible.length < filtered.length && <button className={styles.more} type="button"

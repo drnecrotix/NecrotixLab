@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { Prisma, PrismaClient } from '@prisma/client';
 
-test('photography filters uncropped prints and opens a dismissible lightbox', async ({ page }, testInfo) => {
+test('photography filters uncropped prints, with desktop photo pages and a compact lightbox', async ({ page }, testInfo) => {
     test.skip(!process.env.DATABASE_URL, 'This test needs the isolated visual-test database');
     const prisma = new PrismaClient();
     const id = 'default';
@@ -34,7 +34,7 @@ test('photography filters uncropped prints and opens a dismissible lightbox', as
 
         if (testInfo.project.name === 'desktop-chromium') await page.setViewportSize({ width: 1900, height: 900 });
         const grid = page.locator('[data-home-photo-grid]');
-        const trigger = page.getByRole('button', { name: 'Open: ' + title });
+        const trigger = grid.getByRole('link', { name: 'Open: ' + title });
         await expect(async () => trigger.scrollIntoViewIfNeeded({ timeout: 1500 })).toPass({ timeout: 8000 });
         await expect(grid).toHaveAttribute('data-masonry', 'true');
         const filterGroup = page.getByRole('group', { name: 'Photography filters' });
@@ -44,19 +44,19 @@ test('photography filters uncropped prints and opens a dismissible lightbox', as
         await expect(all).toHaveAttribute('aria-pressed', 'true');
         await expect(filterGroup.getByRole('button')).toHaveCount(3);
         await expect(filterGroup.getByRole('button', { name: /hashtag-only|not-a-category/ })).toHaveCount(0);
-        await expect(grid.getByRole('button')).toHaveCount(7);
+        await expect(grid.getByRole('link')).toHaveCount(7);
         await nature.click();
         await expect(nature).toHaveAttribute('aria-pressed', 'true');
         await expect(nature).toBeFocused();
-        await expect(grid.getByRole('button')).toHaveCount(4);
+        await expect(grid.getByRole('link')).toHaveCount(4);
         await expect(trigger).toBeVisible();
         await portraits.click();
-        await expect(grid.getByRole('button')).toHaveCount(3);
+        await expect(grid.getByRole('link')).toHaveCount(3);
         await expect(trigger).toHaveCount(0);
         await all.click();
         await page.getByRole('button', { name: 'Load more' }).click();
-        await expect(grid.getByRole('button')).toHaveCount(shapes.length);
-        await expect(grid.getByRole('button', { name: 'Open: Photography fixture 7' })).toBeVisible();
+        await expect(grid.getByRole('link')).toHaveCount(shapes.length);
+        await expect(grid.getByRole('link', { name: 'Open: Photography fixture 7' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Load more' })).toHaveCount(0);
         const desktop = testInfo.project.name === 'desktop-chromium';
         await expect.poll(() => grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length))
@@ -82,6 +82,17 @@ test('photography filters uncropped prints and opens a dismissible lightbox', as
         }
 
         const dialog = page.getByRole('dialog', { name: title });
+        if (desktop) {
+            await expect(trigger).not.toHaveAttribute('aria-haspopup', 'dialog');
+            await expect(trigger).toHaveAttribute('href', '/gallery/visual-photo-0');
+            await trigger.click();
+            await expect(page).toHaveURL(/\/gallery\/visual-photo-0$/);
+            await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+            await expect(dialog).toHaveCount(0);
+            return;
+        }
+        await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+
         const close = dialog.getByRole('button', { name: 'Close', exact: true });
         for (const method of ['button', 'backdrop', 'escape'] as const) {
             if (method === 'escape') {
