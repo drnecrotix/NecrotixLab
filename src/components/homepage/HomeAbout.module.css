@@ -77,6 +77,8 @@
     font-size: .99rem;
     line-height: 1.3;
 }
+.activityCopy { display: grid; align-content: center; gap: .22rem; min-inline-size: 0; }
+.activityCategory { color: var(--about-muted); font-size: .79rem; font-weight: 400; line-height: 1.3; }
 .activityList time { font-size: .88rem; color: var(--about-muted); }
 .activityList a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
 .portrait {
@@ -154,7 +156,7 @@
     .layout[data-has-portrait=true] .activityList {
         display: grid;
         flex: 1;
-        grid-auto-rows: 1fr;
+        grid-auto-rows: minmax(max-content, 1fr);
     }
     .layout[data-has-portrait=true] .activityList li { min-block-size: 0; }
 
@@ -164,7 +166,8 @@
     .story { order: 0; }
     .portrait { order: 1; }
     .relationships { order: 3; }
-    .process { order: 2; }
+    .process { order: 3; }
+    .portrait + .invite { order: 2; }
     .journey { order: 4; }
     .work { order: 5; }
     .invite { order: 6; }

@@ -33,6 +33,7 @@ export default async function HomePage() {
     const aboutPosts = access.blog && homepage.showBlogPosts && homepage.about.enabled;
     const showAboutProjects = access.projects && homepage.showProjects && homepage.about.enabled;
     const aboutPostFields = { id: true, slug: true, title: true, publishedAt: true, createdAt: true } as const;
+    const aboutJourneyFields = { ...aboutPostFields, category: true, categoryRef: { select: { name: true } } } as const;
     const [galleryItems, datedJourney, undatedJourney, journeyConfig, datedProjects, undatedProjects] = await Promise.all([
         access.gallery && homepage.showGallery ? (async () => {
             const gallery = normalizeGallerySettings(settings?.galleryContent);
@@ -43,11 +44,11 @@ export default async function HomePage() {
             return (await protectGalleryMedia({ ...gallery, items: photos.slice(0, 36) })).items;
         })().catch(() => []) : [],
         aboutPosts ? prisma.post.findMany({
-            where: { status: 'PUBLISHED', publishedAt: { lte: now } }, select: aboutPostFields,
+            where: { status: 'PUBLISHED', publishedAt: { lte: now } }, select: aboutJourneyFields,
             orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }], take: 5,
         }).catch(() => []) : [],
         aboutPosts ? prisma.post.findMany({
-            where: { status: 'PUBLISHED', publishedAt: null }, select: aboutPostFields,
+            where: { status: 'PUBLISHED', publishedAt: null }, select: aboutJourneyFields,
             orderBy: { createdAt: 'desc' }, take: 5,
         }).catch(() => []) : [],
         homepage.about.enabled && isManagedPagePublic(availability, 'journey')
@@ -64,6 +65,7 @@ export default async function HomePage() {
 
     const aboutJourney = selectRecentHomeEntries([...datedJourney, ...undatedJourney], 5).map(post => ({
         title: post.title, href: '/blog/' + encodeURIComponent(post.slug), date: (post.publishedAt ?? post.createdAt).toISOString(),
+        category: post.categoryRef?.name.trim() || post.category?.trim() || '',
     }));
     const aboutProjects = selectRecentHomeEntries([...datedProjects, ...undatedProjects], 4).map(project => ({
         title: project.title, href: '/projects/' + encodeURIComponent(project.slug),
