@@ -65,11 +65,13 @@
 .socials a:hover { background: var(--about-rule); }
 .background { margin: 0; color: var(--about-muted); line-height: 1.58; }
 .poemList { list-style: none; margin: 0; padding: 0; }
-.poemList li + li { border-block-start: 1px solid var(--about-rule); }
+.poemList li + li, .work .repoList li + li { border-block-start: 1px solid var(--about-rule); }
+.work .repoList li { border-block-end: 0; }
 .poemList a {
     display: flex;
     align-items: center;
     min-block-size: 44px;
+    block-size: 100%;
     padding-block: .5rem;
     color: var(--about-ink);
     font-family: Georgia, serif;
@@ -122,6 +124,19 @@
 @media (min-width: 59rem) {
     .layout[data-has-center=true] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .layout[data-has-center=false] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Match the portrait and the first right-hand panel; their next panels start level. */
+    .layout[data-has-portrait=true] .poetry {
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .layout[data-has-portrait=true] .poemList {
+        display: grid;
+        flex: 1;
+        grid-auto-rows: 1fr;
+    }
+    .layout[data-has-portrait=true] .poemList li { min-block-size: 0; }
+
 }
 @media (max-width: 58.99rem) {
     .column { display: contents; }

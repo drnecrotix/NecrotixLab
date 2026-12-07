@@ -63,7 +63,7 @@ export function HomeAbout({ config, profileImage, locale, showWiki, projects, po
         { kind: 'client', label: t.clients }, { kind: 'partner', label: t.partners },
     ];
     return <section id="home-about" className={styles.about} aria-labelledby="home-about-title" ref={section}>
-        <div className={styles.layout} data-has-center={Boolean(portrait || config.partners.length || projects.length)}>
+        <div className={styles.layout} data-has-center={Boolean(portrait || config.partners.length || projects.length)} data-has-portrait={Boolean(portrait)}>
             <div className={styles.column}>
                 <div className={`${styles.panel} ${styles.story}`} data-about-reveal>
                     <h2 id="home-about-title" className={styles.label}>{t.label}</h2>
