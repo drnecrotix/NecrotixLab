@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import { safeAboutUrl, type HomepageAbout, type HomepagePartner } from '@/lib/home-about';
 import styles from './HomeAbout.module.css';
 
+type AboutPoem = { title: string; href: string };
 type AboutProject = { title: string; href: string; images: string[] };
 const githubProfile = 'https://github.com/drnecrotix?tab=repositories';
 const repositories = [
@@ -18,20 +19,20 @@ const copy = {
     bg: {
         label: 'За мен',
         intro: 'Аз съм Никола. Проектирам и изграждам сайтове и дигитални инструменти. Работиш директно с мен, от първия разговор до готовия продукт.',
-        process: 'Моят опит', background: 'Работата ми събира уеб разработка, техническа практика и дизайн. Започвам от задачата, която искаш да решиш, а не от готов шаблон.', projects: 'Проекти', allRepos: 'Всички хранилища в GitHub', collaborate: 'Да работим заедно', prompt: 'Не е нужно да имаш готово задание. Достатъчно е да ми кажеш какво искаш да постигнеш.',
+        process: 'Моят опит', background: 'Работата ми събира уеб разработка, техническа практика и дизайн. Започвам от задачата, която искаш да решиш, а не от готов шаблон.', projects: 'Проекти', poetry: 'Стихове от Дневника', allRepos: 'Всички хранилища в GitHub', collaborate: 'Да работим заедно', prompt: 'Не е нужно да имаш готово задание. Достатъчно е да ми кажеш какво искаш да постигнеш.',
         contact: 'Разкажи ми за проекта си', clients: 'Клиенти', partners: 'Партньори', more: 'Повече за мен', portrait: 'Портрет на Никола',
     },
     en: {
         label: 'About',
         intro: 'I’m Nikola. I design and build websites and digital tools. You work directly with me, from the first conversation to the finished product.',
-        process: 'My background', background: 'My work brings together web development, technical practice and design. I start with the problem you want to solve, rather than a ready-made template.', projects: 'Projects', allRepos: 'All GitHub repositories', collaborate: 'Let’s work together', prompt: 'You don’t need a finished brief. Start by telling me what you want to achieve.',
+        process: 'My background', background: 'My work brings together web development, technical practice and design. I start with the problem you want to solve, rather than a ready-made template.', projects: 'Projects', poetry: 'Poetry from the Journal', allRepos: 'All GitHub repositories', collaborate: 'Let’s work together', prompt: 'You don’t need a finished brief. Start by telling me what you want to achieve.',
         contact: 'Tell me about your project', clients: 'Clients', partners: 'Partners', more: 'More about me', portrait: 'Portrait of Nikola',
     },
 } as const;
 
-export function HomeAbout({ config, profileImage, locale, showWiki, projects, socialLinks = [] }: {
+export function HomeAbout({ config, profileImage, locale, showWiki, projects, poetry, socialLinks = [] }: {
     config: HomepageAbout; profileImage: string; locale: string; showWiki: boolean;
-    projects: AboutProject[]; socialLinks?: { label: string; url: string }[];
+    projects: AboutProject[]; poetry: AboutPoem[]; socialLinks?: { label: string; url: string }[];
 }) {
     const section = useRef<HTMLElement>(null);
     const bg = locale === 'bg';
@@ -117,6 +118,12 @@ export function HomeAbout({ config, profileImage, locale, showWiki, projects, so
             </div>}
 
             <div className={styles.column}>
+                {poetry.length > 0 && <div className={`${styles.panel} ${styles.poetry}`} data-about-reveal data-home-poetry>
+                    <h3 className={styles.label}>{t.poetry}</h3>
+                    <ul className={styles.poemList}>
+                        {poetry.map(poem => <li key={poem.href}><Link href={poem.href}>{poem.title}</Link></li>)}
+                    </ul>
+                </div>}
                 <div className={`${styles.panel} ${styles.work}`} data-about-reveal>
                     <h3 className={styles.label}>GitHub</h3>
                     <ul className={styles.repoList}>

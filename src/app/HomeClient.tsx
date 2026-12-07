@@ -21,6 +21,7 @@ type Props = {
     content: HomepageContent;
     identity: PublicIdentity;
     posts: PublicPost[];
+    aboutPoems?: { title: string; slug: string }[];
     projects: Project[];
     galleryItems: GalleryItemSetting[];
     locale?: string;
@@ -77,7 +78,7 @@ function projectHref(project: Project) {
     return '/projects/' + encodeURIComponent(project.slug);
 }
 
-function postHref(post: PublicPost) {
+function postHref(post: Pick<PublicPost, 'slug'>) {
     return '/blog/' + encodeURIComponent(post.slug);
 }
 
@@ -119,7 +120,7 @@ function SectionHeading({ id, title, tone, action }: { id: string; title: string
 }
 
 export default function HomeClient({
-    content, identity, posts, projects, galleryItems, locale = 'en', access = defaultAccess, enabledToolSlugs = [], links,
+    content, identity, posts, aboutPoems = [], projects, galleryItems, locale = 'en', access = defaultAccess, enabledToolSlugs = [], links,
 }: Props) {
     const t = locale === 'bg' ? copy.bg : copy.en;
     const projectList = access.projects && content.showProjects ? projects : [];
@@ -140,6 +141,9 @@ export default function HomeClient({
         : [];
     const journal = access.blog && content.showBlogPosts ? posts.filter(post => post.slug && post.title) : [];
     const poem = journal.find(isPoem);
+    const aboutPoetry = access.blog && content.showBlogPosts
+        ? aboutPoems.filter(({ title, slug }) => title && slug).slice(0, 3).map(({ title, slug }) => ({ title, href: postHref({ slug }) }))
+        : [];
     const journalSelection = poem ? [poem, ...journal.filter(post => post !== poem)] : journal;
     const books = journalSelection.map(post => ({
         title: post.title, href: postHref(post), label: isPoem(post) ? t.poetry : post.category || post.typeLabel,
@@ -211,7 +215,7 @@ export default function HomeClient({
                     </div>
                 </section>}
             </div>
-            {content.about.enabled && <HomeAbout config={content.about} profileImage={profileImage} locale={locale} showWiki={access.wiki} projects={works} socialLinks={[...content.profileSocialLinks,
+            {content.about.enabled && <HomeAbout config={content.about} profileImage={profileImage} locale={locale} showWiki={access.wiki} projects={works} poetry={aboutPoetry} socialLinks={[...content.profileSocialLinks,
                 { label: 'GitHub', url: identity.githubUrl }, { label: 'Instagram', url: identity.instagramUrl },
                 { label: 'LinkedIn', url: identity.linkedinUrl }, { label: 'Discord', url: identity.discordUrl },
             ]} />}

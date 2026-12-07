@@ -52,7 +52,7 @@ export default async function HomePage() {
         showPosts ? prisma.post.findMany({
             ...publicPostQuery,
             where: { ...publicPostQuery.where, type: 'POETRY' },
-            take: 1,
+            take: homepage.about.enabled ? 3 : 1,
         }).catch(() => []) : [],
         showPosts ? prisma.post.findMany({ ...publicPostQuery, take: postLimit }).catch(() => []) : [],
         showProjects ? prisma.project.findMany({
@@ -85,7 +85,7 @@ export default async function HomePage() {
     if (pinnedProject && !candidates.some(project => project.slug === pinnedProject.slug)) candidates.push(pinnedProject);
     candidates.sort((a, b) => (b.publishedAt ?? b.createdAt).getTime() - (a.publishedAt ?? a.createdAt).getTime());
     const projects = selectFeaturedProjects(candidates.map(cmsProjectToPortfolioProject), homepage.projectFeature.slug, homepage.homeProjectLimit);
-    const posts = [...poetry, ...recentPosts.filter(post => post.id !== poetry[0]?.id)].slice(0, postLimit);
+    const posts = [...poetry.slice(0, 1), ...recentPosts.filter(post => post.id !== poetry[0]?.id)].slice(0, postLimit);
 
     return (
         <HomeClient
@@ -94,6 +94,7 @@ export default async function HomePage() {
             locale={locale}
             access={access}
             posts={posts.map(post => cmsPostToPublicPost(post, locale))}
+            aboutPoems={homepage.about.enabled ? poetry.map(({ title, slug }) => ({ title, slug })) : []}
             projects={projects}
             galleryItems={galleryItems}
             enabledToolSlugs={visibleHomepageToolSlugs(toolsConfig?.content)}

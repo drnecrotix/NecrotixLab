@@ -23,7 +23,7 @@ test('Journal books reveal their own published excerpts and source links', async
             { slug: poem.slug, title: poem.title, authorName: 'Visual fixture', status: 'PUBLISHED', type: 'POETRY', content: { text: poem.quote } },
             { slug: thought.slug, title: thought.title, publishedAt: new Date('2026-01-05'), authorName: 'Visual fixture', status: 'PUBLISHED', type: 'THOUGHT', content: { html: '<blockquote><p>' + thought.quote + '</p></blockquote>' } },
             ...extras,
-            { slug: draft.slug, title: draft.title, authorName: 'Visual fixture', status: 'DRAFT', type: 'THOUGHT', content: { html: '<p>Draft content.</p>' } },
+            { slug: draft.slug, title: draft.title, authorName: 'Visual fixture', status: 'DRAFT', type: 'POETRY', content: { html: '<p>Draft content.</p>' } },
         ] });
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
@@ -32,6 +32,14 @@ test('Journal books reveal their own published excerpts and source links', async
         const publications = page.locator('#home-journal a[href="/blog"]');
         await expect(publications).toHaveCount(1);
         await expect(publications.locator('svg')).toHaveCount(0);
+        const about = page.locator('#home-about');
+        const verse = about.locator('[data-home-poetry]');
+        await expect(verse.getByRole('heading', { name: 'Poetry from the Journal' })).toBeVisible();
+        await expect(verse.getByRole('link', { name: poem.title })).toHaveAttribute('href', '/blog/' + poem.slug);
+        await expect(verse.getByRole('link')).toHaveCount(1);
+        await expect(verse).not.toContainText(poem.quote);
+        await expect(verse).not.toContainText(draft.title);
+        await expect(about.locator('[data-home-poetry] + div').getByRole('heading', { name: 'GitHub' })).toBeVisible();
         const shelf = page.locator('[data-journal-library]');
         const poetryBook = shelf.getByRole('button', { name: /Journal shelf: poem/ });
         const thoughtBook = shelf.getByRole('button', { name: /Journal shelf: thought/ });
