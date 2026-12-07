@@ -139,10 +139,8 @@
     position: absolute;
     z-index: 2;
     inset: -2.95rem 0 auto auto;
-    color: #faf4ea;
     pointer-events: auto;
 }
-.viewer .close:hover { background: #faebd626; }
 
 /* Inked edges and flat facets borrow from the workshop illustrations.
    The artwork is on the mount and card stock, not on the photograph. */

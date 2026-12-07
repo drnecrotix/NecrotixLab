@@ -39,10 +39,12 @@ test('the postcard has a clear front and paper reverse, can flip, close and drag
             const face = dialog.getByRole('button', { name: 'About this work' });
             await expect(dialog).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
             await expect(dialog).toHaveCSS('overflow', 'visible');
+            await expect.poll(() => dialog.evaluate(element => getComputedStyle(element, '::backdrop').backdropFilter)).toBe('blur(14px)');
             await expect(face).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
             const close = dialog.getByRole('button', { name: 'Close', exact: true });
             await expect(close).toBeInViewport();
             await expect(close).toHaveCSS('width', '44px');
+            await expect(close).toHaveCSS('border-radius', '50%');
             await expect(dialog.getByRole('heading', { name: title })).toHaveCount(0);
             await expect.poll(() => face.locator('img').evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
             await face.press('+');
