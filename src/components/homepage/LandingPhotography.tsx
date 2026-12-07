@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { type CSSProperties, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { JournalPhoto } from './JournalPostcard';
 import styles from './LandingPhotography.module.css';
@@ -32,6 +32,7 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
     const uid = useId();
     const gallery = useRef<HTMLUListElement>(null);
     const [selected, setSelected] = useState('');
+    const [hasFiltered, setHasFiltered] = useState(false);
     const desktop = useSyncExternalStore(subscribeDesktopGrid, isDesktopGrid, isServerDesktopGrid);
     const batchSize = desktop ? desktopBatchSize : mobileBatchSize;
     const [batches, setBatches] = useState(1);
@@ -98,13 +99,16 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
         <div className={styles.filters} role="group" aria-label={t.filters}>
             {[['', t.all], ...categories].map(([key, label]) => <button key={key} type="button"
                 aria-pressed={filter === key} aria-controls={uid + '-grid'} onClick={() => {
+                    if (key !== filter) setHasFiltered(true);
                     setSelected(key);
                     setBatches(1);
                 }}>{label}</button>)}
         </div>
         <p className="sr-only" aria-live="polite">{visible.length} / {filtered.length}</p>
-        <ul id={uid + '-grid'} ref={gallery} className={styles.tiles} data-home-photo-grid>
-            {visible.map(photo => <li key={photo.href} className={styles.tile}>
+        <ul key={filter} id={uid + '-grid'} ref={gallery} className={styles.tiles} data-home-photo-grid
+            data-photo-filter-motion={hasFiltered || undefined}>
+            {visible.map((photo, index) => <li key={photo.href} className={styles.tile}
+                style={{ '--photo-filter-delay': `${Math.min(index, 4) * 28}ms` } as CSSProperties}>
                 <Link href={photo.href} prefetch={false} className={styles.trigger} aria-label={t.open + ': ' + photo.title}>
                     <span className={styles.print}>
                         <Image src={photo.src || photo.cover} alt={photo.alt} width={640} height={480} unoptimized loading="lazy"
