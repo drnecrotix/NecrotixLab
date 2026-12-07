@@ -1,0 +1,159 @@
+.about {
+    --about-paper: #fff;
+    --about-panel: #f5f5f5;
+    --about-ink: #171717;
+    --about-muted: #545454;
+    --about-rule: #d3d3d3;
+    --about-radius: clamp(1.15rem, 2.3vw, 2rem);
+    color: var(--about-ink);
+    background-color: var(--about-paper);
+    display: grid;
+    align-items: start;
+    min-block-size: 100svh;
+    scroll-margin-block-start: 5rem;
+    padding: clamp(5rem, 8svh, 7rem) max(clamp(1.1rem, 3.9vw, 3.65rem), calc((100% - 86rem) / 2));
+}
+:global(.dark) .about {
+    --about-paper: #0c0c0c;
+    --about-panel: #1b1b1b;
+    --about-ink: #f5f2ed;
+    --about-muted: #bfbab3;
+    --about-rule: #3b3b3b;
+}
+.layout {
+    display: grid;
+    align-items: start;
+    gap: clamp(.85rem, 2vw, 1.65rem);
+    min-inline-size: 0;
+}
+.column {
+    display: grid;
+    align-content: start;
+    gap: clamp(.85rem, 1.45vw, 1.3rem);
+    min-inline-size: 0;
+}
+.panel {
+    padding: clamp(1.15rem, 2.25vw, 2.05rem);
+    background: var(--about-panel);
+    border-radius: var(--about-radius);
+    overflow-wrap: anywhere;
+}
+.label {
+    margin: 0 0 .95rem;
+    font-size: clamp(.85rem, 1.26vw, 1.12rem);
+    font-weight: 720;
+    letter-spacing: -.025em;
+    text-transform: uppercase;
+}
+.bio {
+    margin: 0;
+    max-inline-size: 40ch;
+    font-size: clamp(1rem, 1.4vw, 1.2rem);
+    line-height: 1.53;
+}
+.more {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block-start: .45rem;
+    font-weight: 640;
+    text-decoration: underline;
+    text-underline-offset: .22em;
+}
+.socials { display: flex; flex-wrap: wrap; gap: .25rem .4rem; margin-block-start: 1.1rem; }
+.socials a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.socials a:hover { background: var(--about-rule); }
+.background { margin: 0; color: var(--about-muted); line-height: 1.58; }
+.poemList { list-style: none; margin: 0; padding: 0; }
+.poemList li + li, .work .repoList li + li { border-block-start: 1px solid var(--about-rule); }
+.work .repoList li { border-block-end: 0; }
+.poemList a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    block-size: 100%;
+    padding-block: .5rem;
+    color: var(--about-ink);
+    font-family: Georgia, serif;
+    font-size: clamp(1.05rem, 1.65vw, 1.35rem);
+    line-height: 1.3;
+}
+.poemList a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.repoList a { display: grid; align-content: center; gap: .25rem; min-block-size: 44px; }
+.repoList strong { color: var(--about-ink); }
+.repoList span { font-size: .88rem; line-height: 1.4; }
+.repoList a:hover strong, .projectList a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+.projectList { display: grid; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+.projectList a { display: flex; align-items: center; gap: .75rem; min-block-size: 48px; }
+.projectList img { flex: 0 0 3rem; width: 3rem; height: 3rem; border-radius: .65rem; object-fit: cover; }
+.portrait {
+    margin: 0;
+    inline-size: 100%;
+    border-radius: var(--about-radius);
+    overflow: hidden;
+    background: var(--about-panel);
+    aspect-ratio: 1;
+}
+.portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 45%; }
+.process ol, .work ul, .group ul { list-style: none; margin: 0; padding: 0; }
+.process li, .work li { color: var(--about-muted); padding-block: .52rem; border-bottom: 1px solid var(--about-rule); }
+.process li:first-child, .work li:first-child { padding-block-start: 0; }
+.process li:last-child, .work li:last-child { padding-block-end: 0; border: 0; }
+.group + .group { margin-top: 1rem; }
+.group ul { display: flex; flex-wrap: wrap; gap: .36rem .9rem; }
+.group li { min-width: 0; max-width: 100%; }
+.group li > :is(a, span) { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 650; }
+.group li > a { text-decoration: underline; text-underline-offset: .18em; }
+.group li img { width: auto; height: auto; max-width: 4.5rem; max-height: 1.65rem; object-fit: contain; }
+.invite p { color: var(--about-muted); margin: 0 0 1.15rem; line-height: 1.52; }
+.contact {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    max-width: 100%;
+    padding: .6rem 1rem;
+    background: var(--about-ink);
+    color: var(--about-paper);
+    font-weight: 670;
+    border-radius: 999px;
+}
+.contact:hover { opacity: .84; }
+.about a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+@media (min-width: 59rem) {
+    .layout[data-has-center=true] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .layout[data-has-center=false] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Match the portrait and the first right-hand panel; their next panels start level. */
+    .layout[data-has-portrait=true] .poetry {
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .layout[data-has-portrait=true] .poemList {
+        display: grid;
+        flex: 1;
+        grid-auto-rows: 1fr;
+    }
+    .layout[data-has-portrait=true] .poemList li { min-block-size: 0; }
+
+}
+@media (max-width: 58.99rem) {
+    .column { display: contents; }
+    .story { order: 0; }
+    .portrait { order: 1; }
+    .relationships { order: 3; }
+    .process { order: 2; }
+    .projectPanel { order: 4; }
+    .poetry { order: 5; }
+    .work { order: 6; }
+    .invite { order: 7; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .portrait[data-in-view] img { animation: reveal-portrait 680ms cubic-bezier(.22,.72,.3,1) both; }
+    .panel[data-in-view] { animation: settle 480ms cubic-bezier(.22,.72,.3,1) both; }
+    .column:nth-child(2) .panel[data-in-view] { animation-delay: 65ms; }
+    .column:nth-child(3) .panel[data-in-view] { animation-delay: 120ms; }
+}
+@keyframes reveal-portrait { from { clip-path: inset(14% 0 0); opacity: .6; transform: scale(1.04); } to { clip-path: inset(0); opacity: 1; transform: none; } }
+@keyframes settle { from { transform: translateY(12px); opacity: .58; } to { transform: none; opacity: 1; } }

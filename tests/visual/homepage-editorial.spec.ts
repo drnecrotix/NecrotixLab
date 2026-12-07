@@ -40,6 +40,12 @@ for (const theme of ['light', 'dark']) {
             expect(strip?.height).toBeGreaterThanOrEqual(144);
             await profile.tap();
             await expect(panel.getByRole('heading', { level: 2 })).toBeVisible();
+            const card = hero.locator('[data-compact-profile]');
+            await expect(card).toHaveCSS('--profile-paper', theme === 'dark' ? '#151515' : '#fafafa');
+            await expect(card).toHaveCSS('background-image', /feTurbulence/);
+            await expect(card.locator('img')).toHaveAttribute('decoding', 'async');
+            await expect(card.locator('img')).toHaveAttribute('loading', 'lazy');
+            await expect(card.locator('img')).toHaveAttribute('data-avatar-ready', '');
             await expect(panel.locator('a[href="/wiki"]')).toHaveCount(0);
             await expect.poll(async () => panel.evaluate(element => {
                 const bounds = element.getBoundingClientRect();
@@ -57,6 +63,12 @@ for (const theme of ['light', 'dark']) {
             const profile = hero.locator('[data-desktop-profile]');
             await profile.press('Enter');
             await expect(profile).toHaveAttribute('aria-expanded', 'true');
+            const card = hero.locator('[data-compact-profile]');
+            await expect(card).toHaveCSS('--profile-paper', theme === 'dark' ? '#151515' : '#fafafa');
+            await expect(card).toHaveCSS('background-image', /feTurbulence/);
+            await expect(card.locator('img')).toHaveAttribute('decoding', 'async');
+            await expect(card.locator('img')).toHaveAttribute('loading', 'lazy');
+            await expect(card.locator('img')).toHaveAttribute('data-avatar-ready', '');
             await expect(hero.locator('a[href="/wiki"]')).toHaveCount(0);
             await profile.press('Escape');
             await expect(profile).toHaveAttribute('aria-expanded', 'false');

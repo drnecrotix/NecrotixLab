@@ -7,6 +7,8 @@ import { cmsPostToPublicPost } from '@/lib/cms-posts';
 import { cmsProjectToPortfolioProject } from '@/lib/cms-projects';
 import { getManagedPageAccessSettings, isManagedPagePublic } from '@/lib/page-access';
 import { normalizeGallerySettings } from '@/lib/gallery-settings';
+import { visibleHomepageToolSlugs } from '@/lib/home-landing-data';
+import { selectFeaturedProjects } from '@/lib/home-project-feature';
 import { protectGalleryMedia } from '@/lib/blog-media-protection';
 import HomeClient from './HomeClient';
 
@@ -43,37 +45,47 @@ export default async function HomePage() {
     } satisfies Prisma.PostFindManyArgs;
     const showPosts = access.blog && homepage.showBlogPosts;
     const postLimit = Math.min(HOME_SECTION_LIMIT, homepage.homeBlogPostLimit);
-    const [poetry, recentPosts, cmsProjects, galleryItems] = await Promise.all([
+    const showProjects = access.projects && homepage.showProjects;
+    const projectVisibility: Prisma.ProjectWhereInput = { status: { in: ['COMPLETED', 'ONGOING'] }, OR: [{ publishedAt: null }, { publishedAt: { lte: now } }] };
+    const showTools = homepage.showServicesAndLab;
+    const [poetry, recentPosts, cmsProjects, pinnedProject, galleryItems, toolsConfig] = await Promise.all([
         showPosts ? prisma.post.findMany({
             ...publicPostQuery,
             where: { ...publicPostQuery.where, type: 'POETRY' },
-            take: 1,
+            take: homepage.about.enabled ? 3 : 1,
         }).catch(() => []) : [],
         showPosts ? prisma.post.findMany({ ...publicPostQuery, take: postLimit }).catch(() => []) : [],
-        access.projects && homepage.showProjects ? prisma.project.findMany({
-            where: { status: { in: ['COMPLETED', 'ONGOING'] }, OR: [{ publishedAt: null }, { publishedAt: { lte: now } }] },
-            orderBy: [{ status: 'desc' }, { sortOrder: 'asc' }, { createdAt: 'desc' }],
-            // Look past the display limit so a real image can lead the page
-            // even when an earlier project has no artwork.
-            take: 16,
+        showProjects ? prisma.project.findMany({
+            where: projectVisibility,
+            orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
+            take: 18,
         }).catch(() => []) : [],
+        showProjects && homepage.projectFeature.slug ? prisma.project.findFirst({
+            where: { ...projectVisibility, slug: homepage.projectFeature.slug },
+        }).catch(() => null) : null,
         access.gallery && homepage.showGallery ? (async () => {
             const gallery = normalizeGallerySettings(settings?.galleryContent);
             const photos = gallery.items
                 .filter(item => item.isVisible && !item.isNsfw && item.type === 'image' && item.creativeType === 'photography'
                     && Boolean(item.thumbnailUrl || item.mediaUrl) && Boolean(item.slug))
                 .sort((a, b) => a.order - b.order);
-            const postcards = [...photos.filter(photo => photo.story.trim()), ...photos.filter(photo => !photo.story.trim())].slice(0, 10);
-            return (await protectGalleryMedia({ ...gallery, items: postcards })).items;
+            return (await protectGalleryMedia({ ...gallery, items: photos.slice(0, 36) })).items;
         })().catch(() => []) : [],
+        showTools ? prisma.page.findUnique({ where: { slug: '__service-tools-config' }, select: { content: true } }).catch(() => null) : null,
     ]);
 
-    const projects = cmsProjects.map(cmsProjectToPortfolioProject)
-        .sort((a, b) => Number(b.status === 'completed') - Number(a.status === 'completed')
-            || Number(Boolean(b.image || b.galleryImages?.length)) - Number(Boolean(a.image || a.galleryImages?.length)))
-        .slice(0, Math.min(HOME_SECTION_LIMIT, homepage.homeProjectLimit));
-
-    const posts = [...poetry, ...recentPosts.filter(post => post.id !== poetry[0]?.id)].slice(0, postLimit);
+    const candidates = [...cmsProjects];
+    if (showProjects && !candidates.some(project => project.status === 'COMPLETED')) {
+        const lastCompleted = await prisma.project.findFirst({
+            where: { ...projectVisibility, status: 'COMPLETED' },
+            orderBy: [{ publishedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
+        }).catch(() => null);
+        if (lastCompleted) candidates.push(lastCompleted);
+    }
+    if (pinnedProject && !candidates.some(project => project.slug === pinnedProject.slug)) candidates.push(pinnedProject);
+    candidates.sort((a, b) => (b.publishedAt ?? b.createdAt).getTime() - (a.publishedAt ?? a.createdAt).getTime());
+    const projects = selectFeaturedProjects(candidates.map(cmsProjectToPortfolioProject), homepage.projectFeature.slug, homepage.homeProjectLimit);
+    const posts = [...poetry.slice(0, 1), ...recentPosts.filter(post => post.id !== poetry[0]?.id)].slice(0, postLimit);
 
     return (
         <HomeClient
@@ -82,8 +94,10 @@ export default async function HomePage() {
             locale={locale}
             access={access}
             posts={posts.map(post => cmsPostToPublicPost(post, locale))}
+            aboutPoems={homepage.about.enabled ? poetry.map(({ title, slug }) => ({ title, slug })) : []}
             projects={projects}
             galleryItems={galleryItems}
+            enabledToolSlugs={visibleHomepageToolSlugs(toolsConfig?.content)}
         />
     );
 }

@@ -240,8 +240,7 @@
     border-radius: .08rem .23rem .08rem .14rem;
 }
 .pageHeader { padding-inline-end: 2.5rem; }
-.spread .close { position: absolute; z-index: 1; inset: .35rem .45rem auto auto; color: var(--leaf-accent); }
-.spread .close:hover { background: var(--leaf-fiber); }
+.spread .close { position: absolute; z-index: 1; inset: .35rem .45rem auto auto; }
 .quotePage { min-width: 0; }
 .folio, .pageNumber {
     font: 650 .71rem/1.3 Georgia, serif; color: var(--leaf-accent);

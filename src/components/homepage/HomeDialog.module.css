@@ -13,10 +13,18 @@
 }
 :global(.dark) .dialog {
     --home-dialog-line: #5e4d48;
+    --home-dialog-overlay: rgb(12 12 13 / .72);
     --home-dialog-bg: #211b1e;
     --home-dialog-text: #f5e8d7;
 }
-.dialog::backdrop { background: rgb(9 7 11 / .72); }
+.dialog::backdrop {
+    background: var(--home-dialog-overlay, rgb(208 208 208 / .74));
+    backdrop-filter: blur(14px);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .dialog[open]::backdrop { animation: uncover-backdrop 240ms ease-out both; }
+}
+@keyframes uncover-backdrop { from { opacity: 0; } to { opacity: 1; } }
 :global(body):has(.dialog[open]) { overflow: hidden; }
 .dialog :is(button,a):focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 
@@ -30,7 +38,6 @@
     box-shadow: none;
     color: #faf4ea;
 }
-.postcard::backdrop { background: rgb(12 10 14 / .94); }
 
 .close {
     display: grid;
@@ -39,5 +46,8 @@
     height: 44px;
     padding: 0;
     border-radius: 50%;
+    color: #fff;
+    background: #171717;
     cursor: pointer;
 }
+.close:hover { background: #333; }

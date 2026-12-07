@@ -1,0 +1,28 @@
+import { expect, test } from '@playwright/test';
+
+test('About stays separate from the signature opening and has one clear contact action', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const about = page.locator('#home-about');
+    await expect(about).toHaveAttribute('aria-labelledby', 'home-about-title');
+    await expect(page.locator('#home-hero [data-hero-line]')).toHaveCount(3);
+    await expect(page.locator('#home-content + #home-about')).toHaveCount(1);
+    await expect(about.getByRole('heading', { name: 'About', exact: true })).toBeVisible();
+    const contact = about.getByRole('link', { name: 'Tell me about your project' });
+    await expect(contact).toHaveAttribute('href', '/contact');
+    await expect(contact.locator('svg')).toHaveCount(0);
+    await expect(about.getByRole('link', { name: 'More about me' })).toHaveAttribute('href', '/wiki');
+    await expect(about.getByRole('heading', { name: 'My background' })).toBeVisible();
+    await expect(about.getByRole('heading', { name: 'GitHub', exact: true })).toBeVisible();
+    await expect(about.getByRole('link', { name: /BG-GAMER Discord/ })).toHaveAttribute('href', 'https://github.com/drnecrotix/bggamer-discord');
+    await expect(about.getByRole('link', { name: 'All GitHub repositories' })).toHaveAttribute('href', 'https://github.com/drnecrotix?tab=repositories');
+    await expect(about.getByRole('heading', { name: /Experience|Education|Latest work/i })).toHaveCount(0);
+    await expect(about.locator('[data-home-relationships]')).toHaveCount(0);
+    await about.scrollIntoViewIfNeeded();
+    await expect(about.locator('[data-in-view]')).toHaveCount(0);
+    const size = await about.evaluate(node => ({ width: node.scrollWidth, viewport: innerWidth, height: node.getBoundingClientRect().height, viewportHeight: innerHeight }));
+    expect(size.width).toBeLessThanOrEqual(size.viewport + 1);
+    expect(size.height).toBeGreaterThanOrEqual(size.viewportHeight - 2);
+});
