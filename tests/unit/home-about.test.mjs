@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { normalizeHomepageAbout, readHomepageAbout, safeAboutUrl } from '../../src/lib/home-about.ts';
 
 test('legacy settings show About with no invented collaborations', () => {
-    assert.deepEqual(normalizeHomepageAbout(undefined), { enabled: true, copyBg: '', copyEn: '', backgroundBg: '', backgroundEn: '', portrait: '', partners: [] });
+    assert.deepEqual(normalizeHomepageAbout(undefined), { enabled: true, copyBg: '', copyEn: '', backgroundBg: '', backgroundEn: '', portrait: '', signature: '', partners: [] });
 });
 
 test('accepts named clients and partners, but removes duplicate and unsafe data', () => {
