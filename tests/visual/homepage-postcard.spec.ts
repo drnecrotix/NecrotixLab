@@ -8,20 +8,20 @@ test('photography filters uncropped prints and links directly to the photo page'
     const original = await prisma.siteSettings.findUnique({ where: { id }, select: { galleryContent: true } });
     const title = 'Photography fixture: the quiet ridge';
     const story = 'Taken just before sunrise on a ridge above the valley.';
-    const shapes = [[160, 90], [90, 160], [120, 90], [160, 90], [90, 160], [120, 90], [160, 90], [90, 160]];
+    const shapes = [[160, 90], [90, 160], [120, 90], [160, 90], [90, 160], [120, 90], [160, 90], [90, 160], [120, 90], [160, 90], [90, 160]];
     const galleryContent = {
         items: shapes.map((_, index) => ({
             id: 'visual-photo-' + index, slug: 'visual-photo-' + index,
             title: index === 0 ? title : 'Photography fixture ' + index, story,
-            photoCategory: index === 7 ? '' : index % 2 === 0 ? (index === 0 ? 'Nature' : 'nature') : 'Portraits',
+            photoCategory: index >= 7 ? '' : index % 2 === 0 ? (index === 0 ? 'Nature' : 'nature') : 'Portraits',
             tags: ['hashtag-only', 'not-a-category-' + index],
             type: 'image', creativeType: 'photography', isVisible: true, mediaUrl: '/visual-photo-' + index + '.svg',
         })),
     };
     try {
         await prisma.siteSettings.upsert({ where: { id }, update: { galleryContent }, create: { id, galleryContent } });
-        await page.route(/\/visual-photo-\d\.svg$/, async route => {
-            const index = Number(route.request().url().match(/visual-photo-(\d)/)?.[1]);
+        await page.route(/\/visual-photo-\d+\.svg$/, async route => {
+            const index = Number(route.request().url().match(/visual-photo-(\d+)\.svg$/)?.[1]);
             const [width, height] = shapes[index];
             await route.fulfill({
                 contentType: 'image/svg+xml',
@@ -32,7 +32,8 @@ test('photography filters uncropped prints and links directly to the photo page'
         await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
         await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-        if (testInfo.project.name === 'desktop-chromium') await page.setViewportSize({ width: 1900, height: 900 });
+        const desktop = testInfo.project.name === 'desktop-chromium';
+        if (desktop) await page.setViewportSize({ width: 1900, height: 900 });
         await expect(page.locator('#home-hero + #home-content > #home-about:first-child + #home-photography')).toHaveCount(1);
         await expect(page.locator('#home-projects, #home-journal, #home-tools')).toHaveCount(0);
         await expect(page.locator('#home-content > section:last-child')).toHaveAttribute('aria-labelledby', 'home-lab-title');
@@ -47,8 +48,9 @@ test('photography filters uncropped prints and links directly to the photo page'
         await expect(all).toHaveAttribute('aria-pressed', 'true');
         await expect(filterGroup.getByRole('button')).toHaveCount(3);
         await expect(filterGroup.getByRole('button', { name: /hashtag-only|not-a-category/ })).toHaveCount(0);
-        await expect(grid.getByRole('link')).toHaveCount(7);
+        await expect(grid.getByRole('link')).toHaveCount(desktop ? 10 : 7);
         await nature.click();
+        await expect(grid).toHaveAttribute('data-photo-filter-motion', 'true');
         await expect(nature).toHaveAttribute('aria-pressed', 'true');
         await expect(nature).toBeFocused();
         await expect(grid.getByRole('link')).toHaveCount(4);
@@ -57,11 +59,11 @@ test('photography filters uncropped prints and links directly to the photo page'
         await expect(grid.getByRole('link')).toHaveCount(3);
         await expect(trigger).toHaveCount(0);
         await all.click();
+        await expect(grid.getByRole('link')).toHaveCount(desktop ? 10 : 7);
         await page.getByRole('button', { name: 'Load more' }).click();
         await expect(grid.getByRole('link')).toHaveCount(shapes.length);
-        await expect(grid.getByRole('link', { name: 'Open: Photography fixture 7' })).toBeVisible();
+        await expect(grid.getByRole('link', { name: 'Open: Photography fixture 10' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Load more' })).toHaveCount(0);
-        const desktop = testInfo.project.name === 'desktop-chromium';
         await expect.poll(() => grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length))
             .toBe(desktop ? 3 : 2);
         if (desktop) {
