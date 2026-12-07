@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { HomeDialog } from './HomeDialog';
+import { HomeDialog, HomeDialogClose } from './HomeDialog';
 import styles from './JournalPostcard.module.css';
 
 export type JournalPhoto = { title: string; href: string; excerpt: string; src: string; cover: string; alt: string };
@@ -108,12 +108,12 @@ export function JournalPostcard({ photo, locale, index, onPreviewSelect }: {
             aria-haspopup="dialog" aria-controls={onPreviewSelect ? undefined : uid} tabIndex={onPreviewSelect ? -1 : undefined}
             onClick={onPreviewSelect || (() => setOpened(true))}>
             <span className={styles.print}><span className={styles.mount}>
-                <Image src={photo.cover} alt="" width={560} height={420} unoptimized loading="lazy" />
+                <Image src={photo.cover} alt="" width={560} height={420} draggable={false} unoptimized loading="lazy" />
             </span></span>
             <span className={styles.caption}><span>{photo.title}</span><span className={styles.plate} aria-hidden="true">{plate}</span></span>
         </button>
         {!onPreviewSelect && <HomeDialog dialogRef={dialog} id={uid} labelId={uid + '-title'} onClose={close} variant="postcard">
-            {opened && <div className={styles.viewer} data-photo-viewer>
+            {opened && <div className={styles.viewer} style={{ '--photo-ratio': ratio } as CSSProperties} data-photo-viewer>
                 <span id={uid + '-title'} className="sr-only">{photo.title}</span>
                 <span id={uid + '-hint'} className="sr-only">{t.hint}</span>
                 <div className={styles.scene} data-flipped={back} data-turned={turned}>
@@ -131,7 +131,7 @@ export function JournalPostcard({ photo, locale, index, onPreviewSelect }: {
                             onClick={event => {
                                 if (!pinched.current || event.detail === 0) flip(true, event.detail === 0);
                             }}>
-                            <span className={styles.zoomFrame} style={{ aspectRatio: ratio, '--photo-ratio': ratio } as CSSProperties}>
+                            <span className={styles.zoomFrame} style={{ aspectRatio: ratio }}>
                                 <Image src={photo.src} alt={photo.alt} width={1100} height={800} unoptimized style={transform}
                                     onLoad={event => {
                                         const image = event.currentTarget;
@@ -151,7 +151,7 @@ export function JournalPostcard({ photo, locale, index, onPreviewSelect }: {
                         </div>
                     </div>
                 </div>
-                <button className={styles.quietClose} type="button" onClick={() => dialog.current?.close()}>{t.close}</button>
+                <HomeDialogClose label={t.close} className={styles.close} onClick={() => dialog.current?.close()} />
             </div>}
         </HomeDialog>}
     </article>;

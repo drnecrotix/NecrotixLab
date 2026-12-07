@@ -78,7 +78,7 @@
 }
 .postscript {
     display: flex; justify-content: flex-end; align-items: center;
-    border-block-start: 1px solid #faebd652;
+    border-block-start: 1px solid color-mix(in srgb, var(--edition-ink) 43%, transparent);
 }
 .postscript a {
     position: relative; z-index: 1;
@@ -114,11 +114,18 @@
     .scene[data-flipped=true] .viewerFace, .scene[data-flipped=false] .back { visibility: hidden; }
 }
 
-.viewer { position: relative; --photo-max-height: min(67dvh, 37rem); }
-.viewerFace { cursor: pointer; touch-action: none; }
+.viewer { position: relative; --photo-max-height: min(65dvh, 37rem); pointer-events: none; }
+.viewerFace {
+    width: min(100%, calc(var(--photo-max-height) * var(--photo-ratio, 1.3333)));
+    justify-self: center;
+    align-self: center;
+    cursor: pointer;
+    touch-action: none;
+    pointer-events: auto;
+}
 .zoomFrame {
     display: block; position: relative; overflow: hidden; min-width: 0;
-    width: min(100%, calc(var(--photo-max-height) * var(--photo-ratio, 1.3333)));
+    width: 100%;
     max-height: var(--photo-max-height);
     align-self: center;
 }
@@ -128,15 +135,14 @@
     transform: scale(var(--zoom));
 }
 
-.quietClose {
-    position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip-path: inset(50%); white-space: nowrap;
+.viewer .close {
+    position: absolute;
+    z-index: 2;
+    inset: -2.95rem 0 auto auto;
+    color: #faf4ea;
+    pointer-events: auto;
 }
-.quietClose:focus-visible {
-    z-index: 1; inset: .65rem .65rem auto auto; width: auto; height: auto;
-    clip-path: none; background: #19161b; color: inherit;
-    min-height: 44px; padding: .3rem .6rem;
-}
+.viewer .close:hover { background: #faebd626; }
 
 /* Inked edges and flat facets borrow from the workshop illustrations.
    The artwork is on the mount and card stock, not on the photograph. */
@@ -195,11 +201,19 @@
     width: min(100%, 38rem);
     justify-self: center;
     align-self: center;
-    padding: .65rem clamp(.25rem, 2vw, 1rem);
+    padding: clamp(.85rem, 3vw, 2rem);
+    color: var(--ink);
+    background-color: var(--stock);
+    background-image: var(--stock-grain), linear-gradient(140deg, #fff8e83b, #af8d6618);
+    background-size: 104px 104px, cover;
+    border: 1px solid color-mix(in srgb, var(--edition-ink) 57%, var(--stock));
+    border-radius: .18rem;
+    box-shadow: var(--stock-depth);
+    pointer-events: auto;
 }
 .printHeader {
     padding-block-end: .55rem;
-    border-block-end: 1px solid #faebd652;
+    border-block-end: 1px solid color-mix(in srgb, var(--edition-ink) 43%, transparent);
 }
 .head {
     font: 550 clamp(1.28rem, 3.1vw, 2.15rem)/1.16 Georgia, serif;
@@ -211,7 +225,7 @@
     font: 400 clamp(.95rem, 2vw, 1.13rem)/1.5 Georgia, serif;
 }
 .postscript a {
-    color: #f2cfac;
+    color: var(--edition-ink);
     font: 600 .82rem/1.2 Georgia, serif;
     text-decoration-thickness: 1px;
 }

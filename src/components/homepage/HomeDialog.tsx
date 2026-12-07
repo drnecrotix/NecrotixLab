@@ -1,5 +1,6 @@
 'use client';
 
+import { X } from 'lucide-react';
 import type { ReactNode, RefObject } from 'react';
 import styles from './HomeDialog.module.css';
 
@@ -15,10 +16,16 @@ export function HomeDialog({ dialogRef, id, labelId, onClose, variant, children 
         onClose={onClose} onClick={event => {
             if (event.target !== event.currentTarget) return;
             const box = event.currentTarget.getBoundingClientRect();
-            if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) {
+            if (variant === 'postcard' || event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) {
                 event.currentTarget.close();
             }
         }}>
         {children}
     </dialog>;
+}
+
+export function HomeDialogClose({ label, onClick, className }: { label: string; onClick: () => void; className?: string }) {
+    return <button type="button" className={className ? styles.close + ' ' + className : styles.close} aria-label={label} onClick={onClick}>
+        <X size={16} aria-hidden="true" />
+    </button>;
 }
