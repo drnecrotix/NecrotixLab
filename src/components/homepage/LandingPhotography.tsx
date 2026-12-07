@@ -8,9 +8,9 @@ import { HomeDialog, HomeDialogClose } from './HomeDialog';
 import type { JournalPhoto } from './JournalPostcard';
 import styles from './LandingPhotography.module.css';
 
-export type LandingPhoto = JournalPhoto & { tags: string[] };
+export type LandingPhoto = JournalPhoto & { category: string };
 const batchSize = 7;
-const tagKey = (tag: string) => tag.trim().normalize('NFC').toLowerCase();
+const categoryKey = (category: string) => category.trim().normalize('NFC').toLowerCase();
 
 /**
  * Keep one row-major list in the DOM. Measure the actual image boxes, then let
@@ -30,15 +30,15 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
     const [limit, setLimit] = useState(batchSize);
     const categories = useMemo(() => {
         const labels = new Map<string, string>();
-        photos.forEach(photo => photo.tags.forEach(tag => {
-            const key = tagKey(tag);
-            if (key && !labels.has(key)) labels.set(key, tag.trim());
-        }));
+        photos.forEach(photo => {
+            const key = categoryKey(photo.category);
+            if (key && !labels.has(key)) labels.set(key, photo.category.trim());
+        });
         return [...labels.entries()].sort((a, b) => a[1].localeCompare(b[1], locale));
     }, [photos, locale]);
     const filter = categories.some(([key]) => key === selected) ? selected : '';
     const filterLabel = categories.find(([key]) => key === filter)?.[1];
-    const filtered = useMemo(() => filter ? photos.filter(photo => photo.tags.some(tag => tagKey(tag) === filter)) : photos, [filter, photos]);
+    const filtered = useMemo(() => filter ? photos.filter(photo => categoryKey(photo.category) === filter) : photos, [filter, photos]);
     const visible = useMemo(() => filtered.slice(0, limit), [filtered, limit]);
     const t = locale === 'bg'
         ? { title: 'Фотография', archive: 'Всички снимки', all: 'Всички категории', filters: 'Филтри за снимки', more: 'Още снимки', open: 'Отвори', close: 'Затвори', work: 'Към снимката' }
@@ -108,10 +108,10 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
                     }}>
                     <span className={styles.print}>
                         <Image src={photo.src || photo.cover} alt={photo.alt} width={640} height={480} unoptimized loading="lazy"
-                            sizes="(max-width: 720px) 48vw, 33vw" />
+                            sizes="(max-width: 720px) 48vw, (max-width: 1368px) 32vw, 424px" />
                         <span className={styles.details} aria-hidden="true">
                             <strong>{photo.title}</strong>
-                            {(filterLabel || photo.tags[0]) && <span>{filterLabel || photo.tags[0]}</span>}
+                            {(filterLabel || photo.category) && <span>{filterLabel || photo.category}</span>}
                         </span>
                         <span className={styles.openIcon} aria-hidden="true"><ArrowUpRight size={17} /></span>
                     </span>

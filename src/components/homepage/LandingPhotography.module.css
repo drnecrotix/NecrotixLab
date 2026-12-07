@@ -4,7 +4,8 @@
     --filter-selected: #111;
     --filter-selected-ink: white;
     min-width: 0;
-    padding-inline: clamp(.85rem, 1.55vw, 2rem);
+    inline-size: min(82.5rem, calc(100% - 2 * clamp(.85rem, 1.75vw, 1.5rem)));
+    margin-inline: auto;
 }
 :global(.dark) .gallery {
     --filter-rail: #242424;
@@ -18,11 +19,11 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: .75rem 1.5rem;
-    margin-block-end: clamp(1.05rem, 2.6vw, 2.25rem);
+    margin-block-end: clamp(1.05rem, 5vw, 5.5rem);
 }
 .header h2 {
     margin: 0;
-    font-size: clamp(2.4rem, 7vw, 7rem);
+    font-size: clamp(2.4rem, 6vw, 6rem);
     font-weight: 720;
     line-height: .96;
     letter-spacing: -.067em;
@@ -42,7 +43,7 @@
     background: var(--filter-rail);
     color: var(--filter-ink);
     scrollbar-width: none;
-    margin-block-end: clamp(1.6rem, 4.8vw, 3.2rem);
+    margin-block-end: clamp(1.6rem, 4.6vw, 4rem);
 }
 .filters button, .more {
     flex: none;
@@ -60,7 +61,7 @@
 .filters button:focus-visible, .more:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
 .more { display: block; margin: clamp(1.25rem, 3vw, 2.4rem) auto 0; }
 .tiles {
-    --photo-gap: clamp(.65rem, 1.8vw, 1.7rem);
+    --photo-gap: clamp(.65rem, 1.75vw, 1.5rem);
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: var(--photo-gap);
@@ -88,7 +89,7 @@
 .print {
     display: block;
     position: relative;
-    --photo-radius: clamp(.9rem, 2.2vw, 2.15rem);
+    --photo-radius: clamp(.9rem, 2.2vw, 2rem);
     isolation: isolate;
     overflow: hidden;
     border-radius: var(--photo-radius);

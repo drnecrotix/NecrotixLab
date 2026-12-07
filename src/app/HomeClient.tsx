@@ -150,7 +150,7 @@ export default function HomeClient({
         excerpt: journalExcerpt(post), verse: isPoem(post),
     }));
     const postcards: LandingPhoto[] = photos.map(photo => ({
-            title: photo.title, tags: photo.tags, href: galleryItemHref(photo.slug), excerpt: shortExcerpt(photo.story, 390), alt: photo.altText || photo.title,
+            title: photo.title, category: photo.photoCategory, href: galleryItemHref(photo.slug), excerpt: shortExcerpt(photo.story, 390), alt: photo.altText || photo.title,
             cover: imageUrl(photo.thumbnailUrl) || imageUrl(photo.mediaUrl),
             src: imageUrl(photo.mediaUrl) || imageUrl(photo.thumbnailUrl),
         }));

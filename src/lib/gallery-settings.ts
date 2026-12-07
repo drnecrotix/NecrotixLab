@@ -20,6 +20,7 @@ export type GalleryItemSetting = {
   story: string;
   altText: string;
   creativeType: GalleryCreativeType;
+  photoCategory: string;
   tags: string[];
   type: 'image' | 'video';
   isNsfw: boolean;
@@ -400,6 +401,7 @@ function normalizeItems(value: unknown): GalleryItemSetting[] {
       story: optionalText(raw.story ?? raw.about, 12000),
       altText: text(raw.altText, title, 280),
       creativeType,
+      photoCategory: creativeType === 'photography' ? optionalText(raw.photoCategory, 48).replace(/^#+\s*/u, '').replace(/\s+/gu, ' ') : '',
       tags: normalizeTags(raw.tags),
       type,
       isNsfw: raw.isNsfw === true || raw.nsfw === true,

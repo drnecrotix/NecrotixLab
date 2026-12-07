@@ -13,7 +13,8 @@ test('photography filters uncropped prints and opens a dismissible lightbox', as
         items: shapes.map((_, index) => ({
             id: 'visual-photo-' + index, slug: 'visual-photo-' + index,
             title: index === 0 ? title : 'Photography fixture ' + index, story,
-            tags: index % 2 === 0 ? [index === 0 ? 'Nature' : 'nature'] : ['Portraits'],
+            photoCategory: index === 7 ? '' : index % 2 === 0 ? (index === 0 ? 'Nature' : 'nature') : 'Portraits',
+            tags: ['hashtag-only', 'not-a-category-' + index],
             type: 'image', creativeType: 'photography', isVisible: true, mediaUrl: '/visual-photo-' + index + '.svg',
         })),
     };
@@ -31,6 +32,7 @@ test('photography filters uncropped prints and opens a dismissible lightbox', as
         await page.addInitScript(() => sessionStorage.setItem('portfolioLoaded', 'true'));
         await page.goto('/', { waitUntil: 'domcontentloaded' });
 
+        if (testInfo.project.name === 'desktop-chromium') await page.setViewportSize({ width: 1900, height: 900 });
         const grid = page.locator('[data-home-photo-grid]');
         const trigger = page.getByRole('button', { name: 'Open: ' + title });
         await expect(async () => trigger.scrollIntoViewIfNeeded({ timeout: 1500 })).toPass({ timeout: 8000 });
@@ -41,6 +43,7 @@ test('photography filters uncropped prints and opens a dismissible lightbox', as
         const portraits = filterGroup.getByRole('button', { name: 'Portraits', exact: true });
         await expect(all).toHaveAttribute('aria-pressed', 'true');
         await expect(filterGroup.getByRole('button')).toHaveCount(3);
+        await expect(filterGroup.getByRole('button', { name: /hashtag-only|not-a-category/ })).toHaveCount(0);
         await expect(grid.getByRole('button')).toHaveCount(7);
         await nature.click();
         await expect(nature).toHaveAttribute('aria-pressed', 'true');
@@ -48,15 +51,22 @@ test('photography filters uncropped prints and opens a dismissible lightbox', as
         await expect(grid.getByRole('button')).toHaveCount(4);
         await expect(trigger).toBeVisible();
         await portraits.click();
-        await expect(grid.getByRole('button')).toHaveCount(4);
+        await expect(grid.getByRole('button')).toHaveCount(3);
         await expect(trigger).toHaveCount(0);
         await all.click();
         await page.getByRole('button', { name: 'Load more' }).click();
         await expect(grid.getByRole('button')).toHaveCount(shapes.length);
+        await expect(grid.getByRole('button', { name: 'Open: Photography fixture 7' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Load more' })).toHaveCount(0);
         const desktop = testInfo.project.name === 'desktop-chromium';
         await expect.poll(() => grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length))
             .toBe(desktop ? 3 : 2);
+        if (desktop) {
+            const bounds = await grid.evaluate(node => ({ width: node.getBoundingClientRect().width, left: node.getBoundingClientRect().left, viewport: innerWidth }));
+            expect(bounds.width).toBeCloseTo(1320, 0);
+            expect(bounds.left).toBeCloseTo((bounds.viewport - bounds.width) / 2, 0);
+            expect((await trigger.boundingBox())?.width).toBeCloseTo(424, 0);
+        }
         // Test an uncropped landscape, portrait and 4:3 image, even on a small phone.
         for (const [index, [width, height]] of shapes.entries()) {
             const image = grid.locator('img').nth(index);
