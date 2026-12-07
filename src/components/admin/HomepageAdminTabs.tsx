@@ -12,7 +12,7 @@ const tabs = [
     { id: 'gallery', label: 'Gallery', hint: 'Selected visual work', icon: Image },
     { id: 'services', label: 'Services & Lab', hint: 'Technical Practice', icon: Wrench },
     { id: 'reviews', label: 'Google Reviews', hint: 'Review links', icon: Star },
-    { id: 'about', label: 'About & clients', hint: 'Portrait, collaborators and contact', icon: UserRound },
+    { id: 'about', label: 'About & partners', hint: 'Portrait, collaborators and contact', icon: UserRound },
 ] as const;
 
 export function HomepageAdminTabs({ children }: { children: ReactNode }) {

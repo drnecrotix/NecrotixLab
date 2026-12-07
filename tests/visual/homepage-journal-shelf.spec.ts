@@ -33,13 +33,12 @@ test('Journal books reveal their own published excerpts and source links', async
         await expect(publications).toHaveCount(1);
         await expect(publications.locator('svg')).toHaveCount(0);
         const about = page.locator('#home-about');
-        const verse = about.locator('[data-home-poetry]');
-        await expect(verse.getByRole('heading', { name: 'Poetry from the Journal' })).toBeVisible();
-        await expect(verse.getByRole('link', { name: poem.title })).toHaveAttribute('href', '/blog/' + poem.slug);
-        await expect(verse.getByRole('link')).toHaveCount(1);
+        const verse = about.locator('[data-home-journey]');
+        await expect(verse.getByRole('heading', { name: 'Journey' })).toBeVisible();
+        await expect(verse.getByRole('link', { name: new RegExp(poem.title) })).toHaveAttribute('href', '/blog/' + poem.slug);
+        await expect(verse.getByRole('link')).toHaveCount(5);
         await expect(verse).not.toContainText(poem.quote);
         await expect(verse).not.toContainText(draft.title);
-        await expect(about.locator('[data-home-poetry] + div').getByRole('heading', { name: 'GitHub' })).toBeVisible();
         const shelf = page.locator('[data-journal-library]');
         const poetryBook = shelf.getByRole('button', { name: /Journal shelf: poem/ });
         const thoughtBook = shelf.getByRole('button', { name: /Journal shelf: thought/ });
@@ -80,7 +79,7 @@ test('Journal books reveal their own published excerpts and source links', async
 
         if (testInfo.project.name === 'desktop-chromium') await assertMouseDragOnShelf(page, track);
         await poetryBook.click();
-        const reader = page.getByRole('dialog', { name: poem.title });
+        const reader = page.getByRole('dialog', { name: new RegExp(poem.title) });
         await expect(reader).toBeVisible();
         await expect(reader.locator('blockquote')).toHaveText(poem.quote);
         await expect(reader.getByRole('link', { name: 'Read more', exact: true })).toHaveAttribute('href', '/blog/' + poem.slug);
