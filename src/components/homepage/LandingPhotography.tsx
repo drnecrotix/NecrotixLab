@@ -3,11 +3,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { type CSSProperties, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { galleryImageUrl, homepageGallerySrcSet } from '@/lib/gallery-image';
 import { ArrowUpRight } from 'lucide-react';
 import type { JournalPhoto } from './JournalPostcard';
 import styles from './LandingPhotography.module.css';
 
 export type LandingPhoto = Pick<JournalPhoto, 'title' | 'href' | 'cover' | 'src' | 'alt'> & { category: string };
+const photoSizes = '(max-width: 720px) 48vw, (max-width: 1368px) 32vw, 424px';
 const mobileBatchSize = 7;
 const desktopBatchSize = 10;
 const desktopGrid = '(min-width: 721px)';
@@ -24,6 +26,17 @@ const categoryKey = (category: string) => category.trim().normalize('NFC').toLow
  * Keep one row-major list in the DOM. Measure the actual image boxes, then let
  * grid lay them out on fine tracks, without moving items between DOM columns.
  */
+function PhotographyImage({ photo }: { photo: LandingPhoto }) {
+    const source = photo.src || photo.cover;
+    const srcSet = homepageGallerySrcSet(source);
+    if (!srcSet) return <Image src={source} alt={photo.alt} width={640} height={480} unoptimized loading="lazy"
+        sizes={photoSizes} />;
+    // The protected endpoint already resizes, encodes and watermarks each candidate.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={galleryImageUrl(source, 640)} srcSet={srcSet} sizes={photoSizes}
+        alt={photo.alt} width={640} height={480} loading="lazy" decoding="async" />;
+}
+
 export function LandingPhotography({ photos, locale, archiveHref }: {
     photos: LandingPhoto[];
     locale: string;
@@ -111,8 +124,7 @@ export function LandingPhotography({ photos, locale, archiveHref }: {
                 style={{ '--photo-filter-delay': `${Math.min(index, 4) * 28}ms` } as CSSProperties}>
                 <Link href={photo.href} prefetch={false} className={styles.trigger} aria-label={t.open + ': ' + photo.title}>
                     <span className={styles.print}>
-                        <Image src={photo.src || photo.cover} alt={photo.alt} width={640} height={480} unoptimized loading="lazy"
-                            sizes="(max-width: 720px) 48vw, (max-width: 1368px) 32vw, 424px" />
+                        <PhotographyImage photo={photo} />
                         <span className={styles.details} aria-hidden="true">
                             <strong>{photo.title}</strong>
                             {(filterLabel || photo.category) && <span>{filterLabel || photo.category}</span>}

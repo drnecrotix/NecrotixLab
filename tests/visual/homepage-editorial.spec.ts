@@ -59,6 +59,21 @@ for (const theme of ['light', 'dark']) {
             await expect(panel).toBeVisible();
             await page.mouse.click((page.viewportSize()?.width ?? 390) - 6, 40);
             await expect(panel).toBeHidden();
+            await profile.tap();
+            await expect(panel).toBeVisible();
+            await panel.evaluate(target => {
+                const swipe = (x: number, y: number) => {
+                    const touch = new Touch({ identifier: 1, target, clientX: 115, clientY: 75 });
+                    const end = new Touch({ identifier: 1, target, clientX: x, clientY: y });
+                    target.dispatchEvent(new TouchEvent('touchstart', { touches: [touch], bubbles: true }));
+                    target.dispatchEvent(new TouchEvent('touchend', { changedTouches: [end], bubbles: true }));
+                };
+                swipe(110, 150);
+                if (!(target as HTMLDialogElement).open) throw new Error('Vertical scrolling closed the profile');
+                swipe(40, 78);
+            });
+            await expect(panel).toBeHidden();
+            await expect(profile).toBeFocused();
         } else {
             const profile = hero.locator('[data-desktop-profile]');
             await profile.press('Enter');
