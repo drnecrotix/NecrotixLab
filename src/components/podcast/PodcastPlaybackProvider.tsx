@@ -289,7 +289,7 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
             {active && dock && (
                 <section
                     aria-label="Podcast mini player"
-                    className="fixed inset-x-2 z-[138] mx-auto flex max-w-xl items-center gap-1 overflow-hidden rounded-2xl border border-white/15 bg-[#1a1523] px-2 py-1.5 text-white shadow-2xl sm:inset-x-5"
+                    className="fixed inset-x-2 z-[138] mx-auto flex max-w-xl items-center gap-1 overflow-hidden rounded-2xl border border-white/15 bg-[#20202a] px-2 py-1.5 text-white shadow-2xl sm:inset-x-5"
                     style={{ bottom: 'calc(max(var(--pwa-tabbar-offset, 0px), env(safe-area-inset-bottom, 0px)) + .5rem)' }}
                 >
                     <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-violet-300" style={{ transform: 'scaleX(' + progress + ')' }} />
@@ -301,7 +301,7 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
                         </span>
                         <ChevronUp aria-hidden="true" className="mr-1 size-4 shrink-0 text-zinc-300" />
                     </button>
-                    <button type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={() => toggle(active)} className={CONTROL + ' bg-violet-200 text-[#211629] hover:bg-white'}>
+                    <button type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={() => toggle(active)} className={CONTROL + ' bg-[#7824d0] text-white hover:bg-[#6a20b8]'}>
                         {playing ? <Pause aria-hidden="true" className="size-5" /> : <Play aria-hidden="true" className="size-5" />}
                     </button>
                 </section>
@@ -310,7 +310,7 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
                 <dialog
                     ref={dialog}
                     aria-labelledby="podcast-now-playing-title"
-                    className="fixed inset-x-0 bottom-0 top-auto mx-auto my-0 max-h-[100dvh] w-full max-w-xl overflow-y-auto rounded-t-[2rem] border border-white/15 bg-[#1a1523] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] text-white shadow-2xl backdrop:bg-black/65 sm:inset-y-0 sm:my-auto sm:max-h-[calc(100dvh-3rem)] sm:rounded-[2rem] sm:p-8"
+                    className="fixed inset-x-0 bottom-0 top-auto mx-auto my-0 max-h-[100dvh] w-full max-w-xl overflow-y-auto rounded-t-[2rem] border border-white/15 bg-[#181821] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] text-white shadow-2xl backdrop:bg-black/65 sm:inset-y-0 sm:my-auto sm:max-h-[calc(100dvh-3rem)] sm:rounded-[2rem] sm:p-8"
                 >
                     <div className="flex items-center justify-between gap-2">
                         <p className="text-xs font-semibold uppercase tracking-widest text-violet-200">Now playing</p>
@@ -336,7 +336,7 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
                     </div>
                     <div className="mt-4 flex items-center justify-center gap-4">
                         <button type="button" aria-label="Back 15 seconds" disabled={!duration} onClick={() => skip(-SKIP_SECONDS)} className={CONTROL + ' border border-white/20 hover:bg-white/10 disabled:opacity-40'}><RotateCcw aria-hidden="true" className="size-5" /></button>
-                        <button type="button" aria-label={playing ? 'Pause episode' : 'Play episode'} onClick={() => toggle(active)} className={CONTROL + ' size-14 bg-violet-200 text-[#211629] hover:bg-white'}>
+                        <button type="button" aria-label={playing ? 'Pause episode' : 'Play episode'} onClick={() => toggle(active)} className={CONTROL + ' size-14 bg-[#7824d0] text-white hover:bg-[#6a20b8]'}>
                             {playing ? <Pause aria-hidden="true" className="size-6" /> : <Play aria-hidden="true" className="size-6" />}
                         </button>
                         <button type="button" aria-label="Forward 15 seconds" disabled={!duration} onClick={() => skip(SKIP_SECONDS)} className={CONTROL + ' border border-white/20 hover:bg-white/10 disabled:opacity-40'}><RotateCw aria-hidden="true" className="size-5" /></button>

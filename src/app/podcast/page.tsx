@@ -6,10 +6,11 @@ import { FeatureInDevelopment } from '@/components/layout/FeatureInDevelopment';
 import { loadPodcastSettings, loadPodcastEpisodes } from '@/lib/podcast-server';
 import { DEFAULT_PODCAST_TITLE } from '@/lib/podcast-content';
 import { getPublicSiteUrl } from '@/lib/social-metadata';
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronRight, Clock3, Headphones, MessageSquare, Search } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronRight, Clock3, Headphones, Search } from 'lucide-react';
 import { PodcastPlayer } from '@/components/podcast/PodcastPlayer';
 import { PodcastEpisodePlayButton } from '@/components/podcast/PodcastEpisodePlayButton';
 import styles from './podcast.module.css';
+import { PodcastLaunchPreview } from './PodcastLaunchPreview';
 
 export const dynamic = 'force-dynamic';
 
@@ -128,7 +129,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                 {latest ? <section id="featured" aria-labelledby="featured-title" className={styles.featured + " scroll-mt-24"}>
                     <div className="grid items-start gap-4 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-7">
                         {featuredCover ? <Image src={featuredCover} alt="" width={224} height={224} unoptimized className="aspect-square w-20 rounded-xl object-cover sm:w-28" /> :
-                            <div aria-hidden="true" className="grid aspect-square w-20 place-items-center rounded-xl bg-foreground/[0.07] text-muted-foreground sm:w-28"><Headphones className="h-7 w-7" /></div>}
+                            <div aria-hidden="true" className={styles.coverFallback + " aspect-square w-20 rounded-xl sm:w-28"} />}
                         <div className="min-w-0 space-y-4">
                             <div>
                                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{latest.featured ? 'Featured episode' : 'Latest episode'}</p>
@@ -136,24 +137,22 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                                 <EpisodeMeta {...latest} />
                             </div>
                             {latest.description && <p className="line-clamp-3 max-w-2xl whitespace-pre-line break-words leading-relaxed text-muted-foreground">{latest.description}</p>}
-                            {(latest.audio || latest.youtube || latest.spotify) && <PodcastPlayer {...latest} cover={featuredCover} series={settings.title} persistent={podcastPublic} />}
+                            {(latest.audio || latest.youtube || latest.spotify) && <PodcastPlayer {...latest} cover={featuredCover} series={settings.title} persistent={podcastPublic} playButtonClassName={styles.episodePlay} />}
                             <Link href={'/podcast/' + latest.slug} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
                                 Episode details <ArrowRight aria-hidden="true" className="h-4 w-4" />
                             </Link>
                         </div>
                     </div>
                 </section> : <section aria-labelledby="coming-soon" className={styles.launchNote}>
-                    <div className={styles.launchLabel}>
-                        <span className={styles.launchIcon}><MessageSquare aria-hidden="true" size={19} /></span>
-                        <p className={styles.kicker}>Before we go on air</p>
-                    </div>
-                    <div>
-                        <h2 id="coming-soon">What should we talk about first?</h2>
-                        <p>A question you can’t shake, a topic worth debating, or a perspective you rarely hear. Send it in before the first episode.</p>
+                    <span aria-hidden="true" className={styles.coverFallback + ' ' + styles.previewCover} />
+                    <div className={styles.previewContent}>
+                        <p className={styles.kicker}>Player preview</p>
+                        <h2 id="coming-soon">The first episode is coming soon</h2>
+                        <PodcastLaunchPreview />
                     </div>
                 </section>}
 
-                {episodeCount > 0 && <section id="episodes" aria-labelledby="episodes-title" className="scroll-mt-24 space-y-5">
+                {episodeCount > 0 && <section id="episodes" aria-labelledby="episodes-title" className={styles.library + " scroll-mt-24"}>
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                         <h2 id="episodes-title" className="text-3xl font-semibold tracking-tight">Episodes</h2>
                         <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? 'episode' : 'episodes'}{filtered.length !== episodeCount && ' of ' + episodeCount}</p>
@@ -175,17 +174,19 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                             const cover = e.cover || settings.cover;
                             const canPlay = podcastPublic && Boolean(e.audio);
                             return <li key={e.slug} className={styles.episodeRow}>
-                                <Link href={'/podcast/' + e.slug} className={styles.episodeLink}>
-                                    {cover ? <Image src={cover} alt="" width={144} height={144} unoptimized className={styles.episodeCover} /> :
-                                        <span aria-hidden="true" className={styles.episodeCover + ' ' + styles.coverFallback}><Headphones size={20} /></span>}
-                                    <div className={styles.episodeText}>
-                                        <h3>{e.title}</h3>
-                                        <EpisodeMeta {...e} />
-                                        {e.description && <p className={styles.episodeSummary}>{e.description}</p>}
-                                    </div>
-                                    {!canPlay && <ChevronRight className={styles.episodeArrow} aria-hidden="true" size={18} />}
-                                </Link>
-                                {canPlay && <PodcastEpisodePlayButton className={styles.episodePlay} track={{ slug: e.slug, title: e.title, audio: e.audio, cover, series: settings.title }} />}
+                                <div className={styles.episodeText}>
+                                    <Link href={'/podcast/' + e.slug} className={styles.episodeLink}>
+                                        <div>
+                                            <h3>{e.title}</h3>
+                                            <EpisodeMeta {...e} />
+                                            {e.description && <p className={styles.episodeSummary}>{e.description}</p>}
+                                        </div>
+                                        {!canPlay && <ChevronRight className={styles.episodeArrow} aria-hidden="true" size={18} />}
+                                    </Link>
+                                    {canPlay && <PodcastEpisodePlayButton className={styles.episodePlay} track={{ slug: e.slug, title: e.title, audio: e.audio, cover, series: settings.title }} />}
+                                </div>
+                                {cover ? <Image src={cover} alt="" width={144} height={144} unoptimized className={styles.episodeCover} /> :
+                                    <span aria-hidden="true" className={styles.episodeCover + ' ' + styles.coverFallback} />}
                             </li>;
                         })}
                     </ul> : <div className="rounded-2xl border border-foreground/10 p-5 text-sm"><p>No episodes match these filters.</p>

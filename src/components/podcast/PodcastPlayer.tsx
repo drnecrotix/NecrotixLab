@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Headphones, Pause, Play } from 'lucide-react';
 import { usePodcastPlayback } from '@/components/podcast/PodcastPlaybackProvider';
 
-export function PodcastPlayer({ audio, youtube, spotify, title, slug, cover, series, persistent = false }: {
+export function PodcastPlayer({ audio, youtube, spotify, title, slug, cover, series, persistent = false, playButtonClassName }: {
     audio: string;
     youtube: string;
     spotify: string;
@@ -13,6 +13,7 @@ export function PodcastPlayer({ audio, youtube, spotify, title, slug, cover, ser
     cover?: string;
     series?: string;
     persistent?: boolean;
+    playButtonClassName?: string;
 }) {
     const [video, setVideo] = useState(false);
     const playback = usePodcastPlayback();
@@ -21,7 +22,7 @@ export function PodcastPlayer({ audio, youtube, spotify, title, slug, cover, ser
     return <div className="space-y-4">
         {audio && (persistent && playback ? <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => playback.toggle({ audio, title, slug, cover, series })}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-violet-200 px-5 py-2.5 text-sm font-semibold text-[#211629] hover:bg-violet-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
+                className={playButtonClassName || "inline-flex min-h-11 items-center gap-2 rounded-full bg-violet-200 px-5 py-2.5 text-sm font-semibold text-[#211629] hover:bg-violet-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"}>
                 {playing ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
                 {playing ? 'Pause episode' : 'Listen to episode'}
             </button>
