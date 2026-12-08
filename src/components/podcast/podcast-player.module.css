@@ -111,12 +111,36 @@
 }
 
 @media (min-width: 640px) {
+    .dock { min-height: 4.25rem; padding-inline: 1rem; }
+    .dock .smallArt { width: 3rem; }
     .sheet { max-width: min(46rem, calc(100vw - 3rem)); max-height: min(62dvh, calc(100dvh - var(--player-bottom) - 1rem)); padding: .75rem 1.5rem 1.25rem; }
     .sheetBody { grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); gap: 1.6rem; padding-top: .85rem; }
     .largeArt { width: min(100%, 17rem); }
 }
 
+@media (max-width: 639px) {
+    .sheet, .sheet[data-above-dock='true'] {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        width: 100%;
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+        padding: max(.6rem, env(safe-area-inset-top, 0px)) max(1.15rem, env(safe-area-inset-right, 0px)) max(1.25rem, env(safe-area-inset-bottom, 0px)) max(1.15rem, env(safe-area-inset-left, 0px));
+        box-shadow: none;
+    }
+
+    .sheet::backdrop { background: var(--surface); }
+    .sheetTop { touch-action: pan-x pinch-zoom; }
+    .sheetBody { padding-top: clamp(.85rem, 3vh, 1.5rem); }
+    .largeArt { width: min(72vw, 36dvh, 18rem); }
+}
+
 @media (max-height: 680px) and (max-width: 639px) {
-    .largeArt { width: min(49vw, 10.5rem); }
-    .sheetBody { gap: .65rem; }
+    .largeArt { width: min(52vw, 11rem); }
+    .sheetBody { gap: .75rem; }
 }

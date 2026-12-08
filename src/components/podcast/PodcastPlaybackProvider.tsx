@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronUp, Pause, Play } from 'lucide-react';
-import { clockTime, PodcastArtwork, PodcastPlayerSheet } from './PodcastPlayerSheet';
+import { clockTime, openPodcastSheet, PodcastArtwork, PodcastPlayerSheet } from './PodcastPlayerSheet';
 import styles from './podcast-player.module.css';
 
 export type PodcastTrack = {
@@ -98,10 +98,7 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const openPlayer = useCallback(() => {
-        if (dialog.current && !dialog.current.open) {
-            dialog.current.show();
-            dialog.current.scrollTop = 0;
-        }
+        openPodcastSheet(dialog.current);
     }, []);
 
     const toggle = useCallback((track: PodcastTrack) => {
@@ -170,8 +167,14 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         if (!dock) return;
         const root = document.documentElement;
-        root.style.setProperty('--podcast-dock-offset', '4.5rem');
-        return () => { root.style.removeProperty('--podcast-dock-offset'); };
+        const desktop = window.matchMedia('(min-width: 640px)');
+        const reserveDockSpace = () => root.style.setProperty('--podcast-dock-offset', desktop.matches ? '5.25rem' : '4.5rem');
+        reserveDockSpace();
+        desktop.addEventListener('change', reserveDockSpace);
+        return () => {
+            desktop.removeEventListener('change', reserveDockSpace);
+            root.style.removeProperty('--podcast-dock-offset');
+        };
     }, [dock]);
 
     useEffect(() => {
@@ -270,7 +273,7 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
             {active && dock && (
                 <section
                     aria-label="Podcast mini player"
-                    className={styles.dock + " fixed inset-x-2 z-[138] mx-auto flex max-w-6xl items-center gap-2 overflow-hidden rounded-2xl border px-2 py-1.5 shadow-2xl sm:inset-x-5"}
+                    className={styles.dock + " fixed inset-x-2 z-[138] mx-auto flex max-w-[76rem] items-center gap-2 overflow-hidden rounded-2xl border px-2 py-1.5 shadow-2xl sm:inset-x-5"}
                     style={{ bottom: 'calc(max(var(--pwa-tabbar-offset, 0px), env(safe-area-inset-bottom, 0px)) + .5rem)' }}
                 >
                     <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-violet-300" style={{ transform: 'scaleX(' + progress + ')' }} />

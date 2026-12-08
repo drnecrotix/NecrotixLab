@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Headphones, Play } from 'lucide-react';
-import { PodcastPlayerSheet } from '@/components/podcast/PodcastPlayerSheet';
+import { openPodcastSheet, PodcastPlayerSheet } from '@/components/podcast/PodcastPlayerSheet';
 import styles from './podcast.module.css';
 
 const NOTICE = 'No audio has been uploaded yet. Check back for the first episode.';
@@ -30,12 +30,7 @@ export function PodcastLaunchPreview({ title, cover }: { title: string; cover?: 
             <button type="button" className={styles.episodePlay} onClick={() => showUnavailableMessage('inline')}>
                 <Play size={14} fill="currentColor" aria-hidden="true" /> Play
             </button>
-            <button type="button" className={styles.previewOpen} aria-haspopup="dialog" onClick={() => {
-                if (dialog.current && !dialog.current.open) {
-                    dialog.current.show();
-                    dialog.current.scrollTop = 0;
-                }
-            }}>
+            <button type="button" className={styles.previewOpen} aria-haspopup="dialog" onClick={() => openPodcastSheet(dialog.current)}>
                 <Headphones size={16} aria-hidden="true" /> View player
             </button>
         </div>

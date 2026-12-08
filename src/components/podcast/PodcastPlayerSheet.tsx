@@ -1,9 +1,18 @@
 'use client';
 
-import { useRef, type RefObject } from 'react';
+import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
 import Link from 'next/link';
 import { ChevronDown, Pause, Play, RotateCcw, RotateCw, X } from 'lucide-react';
 import styles from './podcast-player.module.css';
+
+const MOBILE_PLAYER = '(max-width: 639px)';
+
+export function openPodcastSheet(sheet: HTMLDialogElement | null) {
+    if (!sheet || sheet.open) return;
+    if (window.matchMedia(MOBILE_PLAYER).matches) sheet.showModal();
+    else sheet.show();
+    sheet.scrollTop = 0;
+}
 
 export function clockTime(seconds: number) {
     const total = Math.floor(Number.isFinite(seconds) ? Math.max(0, seconds) : 0);
@@ -43,6 +52,37 @@ export function PodcastPlayerSheet({
     notice = '', description, episodeHref, onClose, onPlay, onSeek, onSkip, onDismiss,
 }: Props) {
     const info = useRef<HTMLHeadingElement>(null);
+    const headerTouch = useRef<{ id: number; x: number; y: number } | null>(null);
+
+    useEffect(() => {
+        const mobile = window.matchMedia(MOBILE_PLAYER);
+        const syncPresentation = () => {
+            const sheet = dialogRef.current;
+            if (!sheet?.open || sheet.matches(':modal') === mobile.matches) return;
+            const scrollTop = sheet.scrollTop;
+            sheet.close();
+            if (mobile.matches) sheet.showModal();
+            else sheet.show();
+            sheet.scrollTop = scrollTop;
+        };
+        mobile.addEventListener('change', syncPresentation);
+        return () => mobile.removeEventListener('change', syncPresentation);
+    }, [dialogRef]);
+
+    function startHeaderSwipe(event: PointerEvent<HTMLDivElement>) {
+        if (event.pointerType !== 'touch' || !window.matchMedia(MOBILE_PLAYER).matches ||
+            (event.target as Element).closest('button') || (dialogRef.current?.scrollTop ?? 0) > 2) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        headerTouch.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+
+    function finishHeaderSwipe(event: PointerEvent<HTMLDivElement>) {
+        const start = headerTouch.current;
+        headerTouch.current = null;
+        if (!start || start.id !== event.pointerId) return;
+        const dy = event.clientY - start.y;
+        if (dy > 54 && dy > Math.abs(event.clientX - start.x) * 1.35) onClose();
+    }
 
     function showInfo() {
         const heading = info.current;
@@ -60,7 +100,8 @@ export function PodcastPlayerSheet({
             event.stopPropagation();
             onClose();
         }}>
-        <div className={styles.sheetTop}>
+        <div className={styles.sheetTop} onPointerDown={startHeaderSwipe} onPointerUp={finishHeaderSwipe}
+            onPointerCancel={() => { headerTouch.current = null; }}>
             <p>{preview ? 'Player preview' : 'Now playing'}</p>
             <button type="button" aria-label="Close podcast player" onClick={onClose} className={styles.closeControl}><X aria-hidden="true" size={16} /></button>
         </div>
