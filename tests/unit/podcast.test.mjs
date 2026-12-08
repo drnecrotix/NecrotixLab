@@ -18,11 +18,21 @@ test('Necrotix Night replaces old default branding without overwriting custom se
     assert.equal(defaults.title, 'Necrotix Night');
     assert.equal(legacy.title, defaults.title);
     assert.equal(legacy.description, defaults.description);
+    assert.equal(normalizePodcastSettings({ description: 'After-hours conversations about technology, society, and what makes us human.' }).description, defaults.description);
     assert.equal(legacy.enabled, true);
     const custom = normalizePodcastSettings({ title: 'Indie Radio', description: 'My own intro.', cover: '/media/cover.webp' });
     assert.equal(custom.title, 'Indie Radio');
     assert.equal(custom.description, 'My own intro.');
     assert.equal(custom.cover, '/media/cover.webp');
+});
+
+test('Expanded show notes and platform URLs are optional and independently editable', () => {
+    assert.equal(normalizePodcastSettings(null).about, '');
+    const settings = normalizePodcastSettings({ description: 'Short intro', about: 'First line\nSecond line', spotify: 'https://open.spotify.com/show/example', apple: 'javascript:alert(1)' });
+    assert.equal(settings.description, 'Short intro');
+    assert.equal(settings.about, 'First line\nSecond line');
+    assert.equal(settings.spotify, 'https://open.spotify.com/show/example');
+    assert.equal(settings.apple, '');
 });
 
 test('Media URLs accept HTTPS or local image paths, not executable or credential-bearing URLs', () => {

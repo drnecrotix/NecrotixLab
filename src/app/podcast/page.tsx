@@ -90,7 +90,15 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
     const category = typeof params.category === 'string' ? params.category.slice(0, 80) : '';
     const categories = [...new Set(episodes.map(e => e.category).filter(Boolean))].sort();
     const filtered = episodes.filter(e => (!category || e.category === category) && (!query || (e.title + ' ' + e.description + ' ' + e.category).toLowerCase().includes(query.toLowerCase())));
-    const platforms = [['Spotify', settings.spotify], ['YouTube', settings.youtube], ['Apple Podcasts', settings.apple], ['RSS', settings.rss]];
+    const platforms = [['Spotify', settings.spotify], ['YouTube', settings.youtube], ['Apple Podcasts', settings.apple], ['RSS feed', settings.rss]].filter(([, url]) => url);
+    const hasPlayableEpisodes = podcastPublic && episodes.some(episode => episode.audio);
+    const description = settings.description.trim();
+    const shortDescription = description.length > 200 ? description.slice(0, 200).replace(/\s+\S*$/, '') + '…' : description;
+    const defaultAbout = settings.title === DEFAULT_PODCAST_TITLE
+        ? 'Necrotix Night is about what happens when technology leaves the screen and becomes part of everyday life. It follows the questions behind the tools: who gets to shape them, how they change our habits, and what we stop noticing along the way.'
+        : '';
+    const about = settings.about || defaultAbout;
+    const fullDescription = shortDescription !== description ? description : '';
     const schema = { '@context': 'https://schema.org', '@type': 'PodcastSeries', name: settings.title, description: settings.description, url: getPublicSiteUrl() + '/podcast', author: { '@type': 'Person', name: settings.host } };
     const featuredCover = latest?.cover || settings.cover;
     const episodeCount = episodes.length;
@@ -110,7 +118,12 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                             {settings.title === DEFAULT_PODCAST_TITLE ? <>Necrotix{' '}<em>Night</em></> : settings.title}
                         </h1>
                         {settings.host && <p className={styles.host}>Hosted by <strong>{settings.host}</strong></p>}
-                        {settings.description && <p className={styles.description}>{settings.description}</p>}
+                        {shortDescription && <p className={styles.description}>{shortDescription}</p>}
+                        {(about || fullDescription) && <details className={styles.about}>
+                            <summary>About the show</summary>
+                            {fullDescription && <p>{fullDescription}</p>}
+                            {about && <p>{about}</p>}
+                        </details>}
                         <div className={styles.actions}>
                             {latest ? <>
                                 <a href="#featured" className={styles.primary + ' ' + styles.mobileOnly}>
@@ -120,13 +133,20 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                                 <Link href="/contact" className={styles.primary + ' ' + styles.desktopOnly}>Suggest a topic <ArrowUpRight aria-hidden="true" size={16} /></Link>
                             </> : <Link href="/contact" className={styles.primary}>Suggest a topic <ArrowUpRight aria-hidden="true" size={16} /></Link>}
                         </div>
-                        {platforms.some(([, url]) => url) && <nav aria-label="Podcast platforms" className={styles.platforms}>
-                            {platforms.filter(([, url]) => url).map(([label, url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">
+                    </div>
+                    {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className={styles.coverImage} /> : <NightArtwork />}
+                    <section className={styles.distribution} aria-labelledby="podcast-platforms">
+                        <h2 id="podcast-platforms" className={styles.kicker}>Where to listen</h2>
+                        {(platforms.length > 0 || hasPlayableEpisodes) && <nav aria-labelledby="podcast-platforms" className={styles.platforms}>
+                            {hasPlayableEpisodes && <a href="#episodes">On NecrotixLab</a>}
+                            {platforms.map(([label, url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">
                                 {label}<ArrowUpRight aria-hidden="true" size={13} />
                             </a>)}
                         </nav>}
-                    </div>
-                    {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className={styles.coverImage} /> : <NightArtwork />}
+                        {platforms.length === 0 && <p>{latest
+                            ? (hasPlayableEpisodes ? 'External links will appear when available.' : 'Open an episode to see its listening options.')
+                            : 'Platform links will appear here when available.'}</p>}
+                    </section>
                 </header>
 
                 <div className={styles.catalog}>
@@ -162,8 +182,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                 </section>}
 
                 {episodeCount > 0 && <section id="episodes" aria-labelledby="episodes-title" className={styles.library + " scroll-mt-24"}>
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <span className={styles.catalogKicker + ' ' + styles.kicker}>Listen</span>
+                    <div className={styles.libraryHeading + " flex flex-wrap items-baseline gap-x-3 gap-y-1"}>
                         <h2 id="episodes-title" className="text-3xl font-semibold tracking-tight">Episodes</h2>
                         <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? 'episode' : 'episodes'}{filtered.length !== episodeCount && ' of ' + episodeCount}</p>
                     </div>
@@ -202,11 +221,13 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                                     <Link href={'/podcast/' + e.slug} className={styles.episodeLink}>
                                         <div>
                                             <h3>{e.title}</h3>
-                                            <EpisodeMeta {...e} />
+                                            <div className={styles.rowMobileMeta}><EpisodeMeta {...e} /></div>
                                             {e.description && <p className={styles.episodeSummary}>{e.description}</p>}
                                         </div>
                                         {!canPlay && <ChevronRight className={styles.episodeArrow} aria-hidden="true" size={18} />}
                                     </Link>
+                                    <span className={styles.rowCategory}>{e.category}</span>
+                                    <span className={styles.rowDuration}>{e.duration}</span>
                                     {canPlay && <PodcastEpisodePlayButton className={styles.episodePlay} track={{ slug: e.slug, title: e.title, audio: e.audio, cover, series: settings.title, description: e.description.slice(0, 1300) }} />}
                                 </div>
                                 {cover ? <Image src={cover} alt="" width={144} height={144} unoptimized className={styles.episodeCover} /> :

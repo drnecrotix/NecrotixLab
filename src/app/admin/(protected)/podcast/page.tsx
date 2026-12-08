@@ -38,7 +38,8 @@ export default async function PodcastAdmin({ searchParams }: { searchParams: Pro
             <h2 className="text-xl font-semibold">Show settings</h2>
             <p className="text-sm text-muted-foreground">Page availability: <strong>{access.podcast === 'PUBLIC' ? 'Public' : access.podcast === 'ADMIN_ONLY' ? 'Admin only' : 'Off'}</strong>. <Link href="/admin/settings" className="underline underline-offset-4">Manage in Settings → Page access</Link>.</p>
             <div className="grid gap-4 sm:grid-cols-2"><Field name="title" label="Show title" value={settings.title} required /><Field name="host" label="Host" value={settings.host} /><Field name="cover" label="Cover image URL or local path" value={settings.cover} /><Field name="spotify" label="Spotify show URL" value={settings.spotify} /><Field name="youtube" label="YouTube channel / podcast URL" value={settings.youtube} /><Field name="apple" label="Apple Podcasts URL" value={settings.apple} /></div>
-            <Field name="description" label="Description" value={settings.description} multiline />
+            <Field name="description" label="Short description" value={settings.description} multiline />
+            <Field name="about" label="About the show (optional, expanded on the public page)" value={settings.about} multiline />
             <Field name="rss" label="Spotify / Anchor RSS feed URL" value={settings.rss} />
             <p className="text-xs text-muted-foreground">Administrators can preview the page in Admin only mode before saving any settings or episodes. Public navigation is manual; add /podcast through Navigation when ready.</p>
             <fieldset className="space-y-4 rounded-xl border border-foreground/10 p-4">
