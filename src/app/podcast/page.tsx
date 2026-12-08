@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
 function NightArtwork() {
     return (
         <div className={styles.artwork} aria-hidden="true">
-            <svg viewBox="0 0 640 480" fill="none" focusable="false">
+            <svg viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" fill="none" focusable="false">
                 <defs>
                     <radialGradient id="pod-night-glow" cx=".59" cy=".49" r=".51">
                         <stop stopColor="#9b67fa" stopOpacity=".73" />
@@ -86,7 +86,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
     return (
         <main className="min-h-screen bg-background px-4 pb-20 pt-24 text-foreground sm:px-8 md:pt-32">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
-            <div className="mx-auto max-w-6xl space-y-12 sm:space-y-16">
+            <div className="mx-auto max-w-6xl space-y-8 sm:space-y-12">
                 <header className={styles.hero}>
                     <div className={styles.intro}>
                         <div className={styles.seriesLine}>
