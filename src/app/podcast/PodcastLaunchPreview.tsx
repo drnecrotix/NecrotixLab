@@ -32,7 +32,7 @@ export function PodcastLaunchPreview({ title, cover }: { title: string; cover?: 
             </button>
             <button type="button" className={styles.previewOpen} aria-haspopup="dialog" onClick={() => {
                 if (dialog.current && !dialog.current.open) {
-                    dialog.current.showModal();
+                    dialog.current.show();
                     dialog.current.scrollTop = 0;
                 }
             }}>

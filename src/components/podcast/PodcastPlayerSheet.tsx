@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ChevronDown, Pause, Play, RotateCcw, RotateCw, X } from 'lucide-react';
 import styles from './podcast-player.module.css';
 
-function clockTime(seconds: number) {
+export function clockTime(seconds: number) {
     const total = Math.floor(Number.isFinite(seconds) ? Math.max(0, seconds) : 0);
     const minutes = Math.floor(total / 60) % 60;
     const secs = String(total % 60).padStart(2, '0');
@@ -53,7 +53,13 @@ export function PodcastPlayerSheet({
         heading.focus({ preventScroll: true });
     }
 
-    return <dialog ref={dialogRef} data-lenis-prevent aria-labelledby={titleId} className={styles.sheet}>
+    return <dialog ref={dialogRef} data-lenis-prevent data-above-dock={!preview ? 'true' : undefined}
+        aria-labelledby={titleId} className={styles.sheet} onKeyDown={(event) => {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            event.stopPropagation();
+            onClose();
+        }}>
         <div className={styles.sheetTop}>
             <p>{preview ? 'Player preview' : 'Now playing'}</p>
             <button type="button" aria-label="Close podcast player" onClick={onClose} className={styles.closeControl}><X aria-hidden="true" size={16} /></button>
