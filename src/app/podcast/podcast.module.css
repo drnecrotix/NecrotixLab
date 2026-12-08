@@ -213,7 +213,14 @@
     .prelaunch { grid-template-columns: minmax(0, 1fr); }
 }
 
-.featured, .launchNote {
+.featured {
+    border: 1px solid hsl(var(--foreground) / .16);
+    border-radius: 1rem;
+    background: var(--library-surface);
+    padding: clamp(1rem, 3vw, 2rem);
+}
+
+.launchNote {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: clamp(.85rem, 3vw, 1.65rem);
