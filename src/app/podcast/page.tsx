@@ -98,6 +98,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
         <main className={styles.podcastPage + " min-h-screen bg-background px-4 pb-20 pt-24 text-foreground sm:px-8 md:pt-32"}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
             <div className="mx-auto max-w-6xl space-y-8 sm:space-y-12">
+                <div className={styles.spread}>
                 <header className={styles.hero}>
                     <div className={styles.intro}>
                         <div className={styles.seriesLine}>
@@ -111,10 +112,11 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                         {settings.description && <p className={styles.description}>{settings.description}</p>}
                         <div className={styles.actions}>
                             {latest ? <>
-                                <a href="#featured" className={styles.primary}>
+                                <a href="#featured" className={styles.primary + ' ' + styles.mobileOnly}>
                                     <Headphones aria-hidden="true" size={17} /> {latest.featured ? 'Featured episode' : 'Latest episode'}
                                 </a>
-                                <a href="#episodes" className={styles.secondary}>Browse episodes <ArrowDown aria-hidden="true" size={16} /></a>
+                                <a href="#episodes" className={styles.secondary + ' ' + styles.mobileOnly}>Browse episodes <ArrowDown aria-hidden="true" size={16} /></a>
+                                <Link href="/contact" className={styles.primary + ' ' + styles.desktopOnly}>Suggest a topic <ArrowUpRight aria-hidden="true" size={16} /></Link>
                             </> : <Link href="/contact" className={styles.primary}>Suggest a topic <ArrowUpRight aria-hidden="true" size={16} /></Link>}
                         </div>
                         {platforms.some(([, url]) => url) && <nav aria-label="Podcast platforms" className={styles.platforms}>
@@ -126,6 +128,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                     {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className={styles.coverImage} /> : <NightArtwork />}
                 </header>
 
+                <div className={styles.catalog}>
                 {latest ? <section id="featured" aria-labelledby="featured-title" className={styles.featured + " scroll-mt-24"}>
                     <div className="grid items-start gap-4 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-7">
                         {featuredCover ? <Image src={featuredCover} alt="" width={224} height={224} unoptimized className="aspect-square w-20 rounded-xl object-cover sm:w-28" /> :
@@ -144,16 +147,22 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                         </div>
                     </div>
                 </section> : <section aria-labelledby="coming-soon" className={styles.launchNote}>
+                    <div className={styles.emptyHeading} aria-hidden="true">
+                        <span className={styles.kicker}>Listen</span>
+                        <span>Episodes</span>
+                    </div>
                     <span aria-hidden="true" className={styles.coverFallback + ' ' + styles.previewCover} />
                     <div className={styles.previewContent}>
                         <p className={styles.kicker}>Player preview</p>
                         <h2 id="coming-soon">The first episode is coming soon</h2>
+                        <p className={styles.previewIntro}>You can try the player now. There’s no audio to stream just yet.</p>
                         <PodcastLaunchPreview title={settings.title} cover={settings.cover} />
                     </div>
                 </section>}
 
                 {episodeCount > 0 && <section id="episodes" aria-labelledby="episodes-title" className={styles.library + " scroll-mt-24"}>
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <span className={styles.catalogKicker + ' ' + styles.kicker}>Listen</span>
                         <h2 id="episodes-title" className="text-3xl font-semibold tracking-tight">Episodes</h2>
                         <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? 'episode' : 'episodes'}{filtered.length !== episodeCount && ' of ' + episodeCount}</p>
                     </div>
@@ -179,6 +188,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                                         <div>
                                             <h3>{e.title}</h3>
                                             <EpisodeMeta {...e} />
+                                            {e.slug === latest?.slug && <span className={styles.episodeMarker}>{e.featured ? 'Featured' : 'Latest'}</span>}
                                             {e.description && <p className={styles.episodeSummary}>{e.description}</p>}
                                         </div>
                                         {!canPlay && <ChevronRight className={styles.episodeArrow} aria-hidden="true" size={18} />}
@@ -194,6 +204,9 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                     </div>}
                 </section>}
 
+                </div>
+                </div>
+
                 {settings.threadsBannerEnabled && settings.threadsUrl && <aside aria-label="Threads" className="relative isolate overflow-hidden rounded-2xl border border-foreground/15 bg-foreground/[0.03]">
                 <div className="grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto]">
                     <div className="min-w-0 space-y-3">
@@ -206,7 +219,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                 </div>
             </aside>}
 
-                {latest && <section className={styles.prelaunch} aria-labelledby="podcast-host">
+                {latest && <section className={styles.prelaunch + ' ' + styles.mobileOnly} aria-labelledby="podcast-host">
                     <p className={styles.kicker}>Behind the microphone</p>
                     <div>
                         <h2 id="podcast-host">{settings.host || 'Get in touch'}</h2>
