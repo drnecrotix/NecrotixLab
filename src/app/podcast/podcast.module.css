@@ -367,7 +367,7 @@
 }
 
 .spread, .catalog { display: grid; min-width: 0; gap: 2rem; }
-.previewIntro, .previewTimeline, .emptyHeading, .catalogKicker, .desktopOnly, .episodeMarker { display: none; }
+.previewIntro, .previewTimeline, .emptyHeading, .catalogKicker, .desktopOnly, .desktopLead { display: none; }
 
 @media (min-width: 640px) {
     .spread, .catalog { gap: 3rem; }
@@ -471,7 +471,34 @@
     .episodeText { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .65rem; }
     .episodeText .episodePlay { margin: 0; min-height: 44px; }
     .episodeMeta .category { padding: 0; border-radius: 0; background: none; }
-    .episodeMarker { display: inline-block; margin-top: .25rem; color: var(--library-accent); font-size: .7rem; font-weight: 650; }
+    .desktopLead {
+        display: grid;
+        grid-template-columns: minmax(5rem, .45fr) minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(.85rem, 2.5vw, 1.85rem);
+        border-block-start: 1px solid color-mix(in srgb, currentColor 17%, transparent);
+        padding-block: 1.15rem .25rem;
+    }
+    .leadCover { width: min(100%, 10rem); aspect-ratio: 1; object-fit: cover; border-radius: .45rem; }
+    .leadCopy { min-width: 0; align-self: center; }
+    .leadCopy .kicker { padding: 0; color: var(--library-accent); }
+    .leadCopy h3 { margin-top: .45rem; font-size: clamp(1.05rem, 2.15vw, 1.65rem); line-height: 1.15; font-weight: 740; text-wrap: pretty; overflow-wrap: anywhere; }
+    .leadCopy h3 a:hover { text-decoration: underline; text-underline-offset: .22em; }
+    .leadCopy h3 a:focus-visible { outline: 2px solid var(--library-focus); outline-offset: 3px; }
+    .leadDescription {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-block: .45rem .65rem;
+        color: hsl(var(--muted-foreground));
+        font-size: .875rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+    .leadCopy .episodePlay { margin-top: .15rem; }
+    .episodeList .leadDuplicate, .episodeList.onlyLeadListed { display: none; }
+    .episodeList > .leadDuplicate:first-child + li { border-top: 0; }
     .filters { grid-template-columns: minmax(0, 1fr) minmax(0, .62fr) auto; }
     .filters label:has(+ button) { grid-column: span 2; }
 }

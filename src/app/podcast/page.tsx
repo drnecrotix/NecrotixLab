@@ -94,6 +94,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
     const schema = { '@context': 'https://schema.org', '@type': 'PodcastSeries', name: settings.title, description: settings.description, url: getPublicSiteUrl() + '/podcast', author: { '@type': 'Person', name: settings.host } };
     const featuredCover = latest?.cover || settings.cover;
     const episodeCount = episodes.length;
+    const lead = filtered.find(episode => episode.slug === latest?.slug);
     return (
         <main className={styles.podcastPage + " min-h-screen bg-background px-4 pb-20 pt-24 text-foreground sm:px-8 md:pt-32"}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
@@ -178,17 +179,30 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                         </select>}
                         <button className="min-h-11 rounded-xl bg-foreground px-5 text-sm font-semibold text-background hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">Filter</button>
                     </form>}
-                    {filtered.length > 0 ? <ul role="list" className={styles.episodeList}>
+                    {lead && <article aria-labelledby="lead-episode-title" className={styles.desktopLead}>
+                        {featuredCover ? <Image src={featuredCover} alt="" width={320} height={320} unoptimized className={styles.leadCover} /> :
+                            <span aria-hidden="true" className={styles.leadCover + ' ' + styles.coverFallback} />}
+                        <div className={styles.leadCopy}>
+                            <p className={styles.kicker}>{lead.featured ? 'Featured episode' : 'Latest episode'}</p>
+                            <h3 id="lead-episode-title"><Link href={'/podcast/' + lead.slug}>{lead.title}</Link></h3>
+                            <EpisodeMeta {...lead} />
+                            {lead.description && <p className={styles.leadDescription}>{lead.description}</p>}
+                            {podcastPublic && lead.audio && <PodcastEpisodePlayButton className={styles.episodePlay} track={{
+                                slug: lead.slug, title: lead.title, audio: lead.audio, cover: featuredCover, series: settings.title,
+                                description: lead.description.slice(0, 1300),
+                            }} />}
+                        </div>
+                    </article>}
+                    {filtered.length > 0 ? <ul role="list" className={styles.episodeList + (lead && filtered.length === 1 ? ' ' + styles.onlyLeadListed : '')}>
                         {filtered.map(e => {
                             const cover = e.cover || settings.cover;
                             const canPlay = podcastPublic && Boolean(e.audio);
-                            return <li key={e.slug} className={styles.episodeRow}>
+                            return <li key={e.slug} className={styles.episodeRow + (e.slug === lead?.slug ? ' ' + styles.leadDuplicate : '')}>
                                 <div className={styles.episodeText}>
                                     <Link href={'/podcast/' + e.slug} className={styles.episodeLink}>
                                         <div>
                                             <h3>{e.title}</h3>
                                             <EpisodeMeta {...e} />
-                                            {e.slug === latest?.slug && <span className={styles.episodeMarker}>{e.featured ? 'Featured' : 'Latest'}</span>}
                                             {e.description && <p className={styles.episodeSummary}>{e.description}</p>}
                                         </div>
                                         {!canPlay && <ChevronRight className={styles.episodeArrow} aria-hidden="true" size={18} />}

@@ -149,10 +149,6 @@
 .dockSkip, .dockDetails, .dockUtility { display: none; }
 
 @media (min-width: 700px) {
-    :global([data-back-to-top][data-back-to-top]) {
-        bottom: calc(2rem + var(--podcast-dock-offset, 0px));
-    }
-
     .dock.dock {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(17rem, 2fr) minmax(0, 1fr);
@@ -274,10 +270,15 @@
     .sheetLinks button { color: var(--secondary); }
 
     .dock.dock {
+        --podcast-dock-gap: 0px;
+        inset-inline: 0;
+        max-width: none;
         grid-template-columns: minmax(0, 1.08fr) minmax(0, 2.05fr) auto;
         gap: clamp(.85rem, 2vw, 1.65rem);
-        padding: .5rem 1rem;
-        border-radius: .9rem;
+        padding: .5rem max(1.25rem, calc((100% - 76rem) / 2));
+        border-inline: 0;
+        border-block-end: 0;
+        border-radius: 0;
     }
     .dockCenter { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(.4rem, 1.1vw, 1rem); }
     .dockTransport { gap: .15rem; }

@@ -8,3 +8,10 @@ html[data-pwa-standalone='1'][data-pwa-native='on'] body {
 html:not([data-pwa-native='on'][data-pwa-standalone='1']) body {
     padding-bottom: var(--podcast-dock-offset, 0px);
 }
+
+/* Keep the page-start affordance above the fixed desktop playback bar. */
+@media (min-width: 700px) {
+    html [data-back-to-top] {
+        bottom: calc(2rem + var(--podcast-dock-offset, 0px));
+    }
+}

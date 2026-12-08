@@ -280,7 +280,7 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
                 <section
                     aria-label="Podcast mini player"
                     className={styles.dock + " fixed inset-x-2 z-[138] mx-auto flex max-w-[76rem] items-center gap-2 overflow-hidden rounded-2xl border px-2 py-1.5 shadow-2xl sm:inset-x-5"}
-                    style={{ bottom: 'calc(max(var(--pwa-tabbar-offset, 0px), env(safe-area-inset-bottom, 0px)) + .5rem)' }}
+                    style={{ bottom: 'calc(max(var(--pwa-tabbar-offset, 0px), env(safe-area-inset-bottom, 0px)) + var(--podcast-dock-gap, .5rem))' }}
                 >
                     <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-violet-300" style={{ transform: 'scaleX(' + progress + ')' }} />
                     <button type="button" onClick={openPlayer} aria-haspopup="dialog" aria-label={'Open podcast player: ' + active.title} className={styles.dockIdentity + " flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"}>
