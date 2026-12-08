@@ -1,8 +1,8 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { ChevronUp, Pause, Play } from 'lucide-react';
+import { ChevronUp, PanelRight, Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
 import { clockTime, openPodcastSheet, PodcastArtwork, PodcastPlayerSheet } from './PodcastPlayerSheet';
 import styles from './podcast-player.module.css';
 
@@ -277,24 +277,37 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
                     style={{ bottom: 'calc(max(var(--pwa-tabbar-offset, 0px), env(safe-area-inset-bottom, 0px)) + .5rem)' }}
                 >
                     <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-violet-300" style={{ transform: 'scaleX(' + progress + ')' }} />
-                    <button type="button" onClick={openPlayer} aria-haspopup="dialog" aria-label={'Open podcast player: ' + active.title} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                    <button type="button" onClick={openPlayer} aria-haspopup="dialog" aria-label={'Open podcast player: ' + active.title} className={styles.dockIdentity + " flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"}>
                         <PodcastArtwork cover={active.cover} />
                         <span className="grid min-w-0 flex-1">
                             <span className="truncate text-sm font-semibold">{active.title}</span>
                             <span className={styles.dockText + " truncate text-xs"}>{error ? 'Tap for playback details' : active.series || 'NecrotixLab Podcast'}</span>
                         </span>
-                        <ChevronUp aria-hidden="true" className={styles.dockText + " mr-1 size-4 shrink-0"} />
+                        <ChevronUp aria-hidden="true" className={styles.dockText + " " + styles.dockChevron + " mr-1 size-4 shrink-0"} />
                     </button>
-                    <div className={styles.dockProgress}>
-                        <span>{clockTime(position)}</span>
-                        <input type="range" min={0} max={duration || 1} step={0.1} value={position}
-                            disabled={!duration} onChange={(event) => seek(Number(event.target.value))}
-                            aria-label="Playback position in mini player"
-                            aria-valuetext={clockTime(position) + ' of ' + clockTime(duration)} />
-                        <span>{clockTime(duration)}</span>
+                    <div className={styles.dockCenter}>
+                        <div className={styles.dockTransport}>
+                            <button type="button" aria-label="Back 15 seconds" disabled={!duration} onClick={() => skip(-SKIP_SECONDS)} className={styles.dockSkip}>
+                                <RotateCcw aria-hidden="true" size={22} /><span aria-hidden="true">15</span>
+                            </button>
+                            <button type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={() => toggle(active)} className={CONTROL + ' ' + styles.dockPlay + ' bg-[#7824d0] text-white hover:bg-[#6a20b8]'}>
+                                {playing ? <Pause aria-hidden="true" className="size-5" /> : <Play aria-hidden="true" className="size-5" />}
+                            </button>
+                            <button type="button" aria-label="Forward 15 seconds" disabled={!duration} onClick={() => skip(SKIP_SECONDS)} className={styles.dockSkip}>
+                                <RotateCw aria-hidden="true" size={22} /><span aria-hidden="true">15</span>
+                            </button>
+                        </div>
+                        <div className={styles.dockProgress} style={{ '--dock-progress': (100 * progress) + '%' } as CSSProperties}>
+                            <span>{clockTime(position)}</span>
+                            <input type="range" min={0} max={duration || 1} step={0.1} value={position}
+                                disabled={!duration} onChange={(event) => seek(Number(event.target.value))}
+                                aria-label="Playback position in mini player"
+                                aria-valuetext={clockTime(position) + ' of ' + clockTime(duration)} />
+                            <span>{clockTime(duration)}</span>
+                        </div>
                     </div>
-                    <button type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={() => toggle(active)} className={CONTROL + ' bg-[#7824d0] text-white hover:bg-[#6a20b8]'}>
-                        {playing ? <Pause aria-hidden="true" className="size-5" /> : <Play aria-hidden="true" className="size-5" />}
+                    <button type="button" onClick={openPlayer} aria-haspopup="dialog" className={styles.dockDetails}>
+                        <PanelRight aria-hidden="true" size={16} /> Episode info
                     </button>
                 </section>
             )}

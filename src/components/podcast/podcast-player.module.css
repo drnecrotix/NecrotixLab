@@ -144,3 +144,99 @@
     .largeArt { width: min(52vw, 11rem); }
     .sheetBody { gap: .75rem; }
 }
+
+.dockCenter, .dockTransport { display: contents; }
+.dockSkip, .dockDetails { display: none; }
+
+@media (min-width: 700px) {
+    :global([data-back-to-top][data-back-to-top]) {
+        bottom: calc(2rem + var(--podcast-dock-offset, 0px));
+    }
+
+    .dock.dock {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(17rem, 2fr) minmax(0, 1fr);
+        gap: clamp(.85rem, 2.4vw, 2.25rem);
+        min-height: 4.5rem;
+        padding: .3rem 1rem;
+    }
+    .dockIdentity { width: 100%; gap: .75rem; }
+    .dockChevron { display: none; }
+    .dockCenter { display: grid; min-width: 0; justify-items: center; }
+    .dockTransport { display: flex; align-items: center; gap: .5rem; }
+    .dockProgress { width: min(100%, 32rem); margin: 0; font-size: .73rem; }
+    .dockProgress input {
+        --track-fill: var(--accent);
+        --track-rest: var(--line);
+        appearance: none;
+        background: transparent;
+        height: 1.25rem;
+        border-radius: .4rem;
+        cursor: pointer;
+    }
+    :global(.dark) .dockProgress input { --track-fill: #b48af0; --track-rest: #4a415c; }
+    .dockProgress input:disabled { cursor: default; opacity: .6; }
+    .dockProgress input::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 3px;
+        background: linear-gradient(to right, var(--track-fill) var(--dock-progress), var(--track-rest) var(--dock-progress));
+    }
+    .dockProgress input::-webkit-slider-thumb {
+        appearance: none;
+        width: 10px;
+        height: 10px;
+        margin-top: -3px;
+        border-radius: 50%;
+        background: var(--track-fill);
+    }
+    .dockProgress input::-moz-range-track { height: 4px; border-radius: 3px; background: var(--track-rest); }
+    .dockProgress input::-moz-range-progress { height: 4px; border-radius: 3px; background: var(--track-fill); }
+    .dockProgress input::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--track-fill); }
+    .dockProgress span { min-width: 3.2ch; }
+    .dockProgress span:first-child { text-align: end; }
+    .dockPlay { width: 2.5rem; height: 2.5rem; }
+    .dockSkip, .dockDetails { color: var(--secondary); border-radius: .65rem; }
+    .dockSkip {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+    .dockSkip span { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -40%); font-size: .55rem; font-weight: 750; }
+    .dockSkip:disabled { opacity: .48; }
+    .dockDetails {
+        display: inline-flex;
+        align-items: center;
+        justify-self: end;
+        gap: .5rem;
+        min-height: 2.5rem;
+        padding-inline: .8rem;
+        border: 1px solid var(--line);
+        font-size: .8rem;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+    .dockDetails:hover, .dockSkip:not(:disabled):hover { background: var(--control); color: var(--ink); }
+    .dock :is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+    .sheet {
+        inset-inline: auto max(1.25rem, calc((100% - 76rem) / 2));
+        width: min(25rem, calc(100vw - 2.5rem));
+        padding: .5rem 1.2rem 1rem;
+    }
+    .sheetTop { grid-template-columns: 1fr 44px; }
+    .sheetTop p { grid-column: 1; justify-self: start; }
+    .sheetBody { grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: .9rem; padding-block: .6rem 1rem; }
+    .largeArt { width: 5rem; border-radius: .65rem; }
+    .controlColumn h2 { font-size: 1.18rem; text-wrap: pretty; }
+    .controlColumn h2, .series { text-align: start; }
+    .sheet:not([data-above-dock]) .sheetBody { grid-template-columns: 1fr; gap: 1rem; }
+    .sheet:not([data-above-dock]) .largeArt { width: min(30dvh, 12rem); }
+    .sheet:not([data-above-dock]) .controlColumn h2,
+    .sheet:not([data-above-dock]) .series { text-align: center; }
+    .sheet[data-above-dock] .controlColumn :is(.seek, .transport),
+    .sheet .infoCue,
+    .sheet[data-above-dock] .notice:empty { display: none; }
+    .sheet[data-above-dock] .notice { margin-top: .35rem; min-height: 0; text-align: start; }
+}
