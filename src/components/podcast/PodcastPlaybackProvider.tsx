@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { ChevronUp, PanelRight, Pause, Play, RotateCcw, RotateCw } from 'lucide-react';
+import { ChevronUp, PanelRight, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { clockTime, openPodcastSheet, PodcastArtwork, PodcastPlayerSheet } from './PodcastPlayerSheet';
 import styles from './podcast-player.module.css';
 
@@ -63,6 +63,8 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
     const [position, setPosition] = useState(0);
     const [duration, setDuration] = useState(0);
     const [error, setError] = useState('');
+    const [volume, setVolume] = useState(1);
+    const [muted, setMuted] = useState(false);
     const pathname = usePathname() || '/';
     const admin = pathname === '/admin' || pathname.startsWith('/admin/');
     const dock = Boolean(active) && !admin;
@@ -263,6 +265,10 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
                         storeCurrent();
                     }
                 }}
+                onVolumeChange={({ currentTarget }) => {
+                    setVolume(currentTarget.volume);
+                    setMuted(currentTarget.muted);
+                }}
                 onEnded={() => { setPlaying(false); storeCurrent(); }}
                 onError={() => {
                     if (!trackRef.current) return;
@@ -306,9 +312,31 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
                             <span>{clockTime(duration)}</span>
                         </div>
                     </div>
-                    <button type="button" onClick={openPlayer} aria-haspopup="dialog" className={styles.dockDetails}>
-                        <PanelRight aria-hidden="true" size={16} /> Episode info
-                    </button>
+                    <div className={styles.dockUtility}>
+                        <div className={styles.dockVolume}>
+                            <button type="button" aria-label={muted || volume === 0 ? 'Unmute podcast' : 'Mute podcast'} onClick={() => {
+                                const element = audio.current;
+                                if (!element) return;
+                                if (element.volume === 0) {
+                                    element.volume = .65;
+                                    element.muted = false;
+                                } else element.muted = !element.muted;
+                            }}>
+                                {muted || volume === 0 ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
+                            </button>
+                            <input type="range" min={0} max={1} step={.01} value={muted ? 0 : volume}
+                                aria-label="Podcast volume" aria-valuetext={Math.round((muted ? 0 : volume) * 100) + '%'}
+                                onChange={(event) => {
+                                    const element = audio.current;
+                                    if (!element) return;
+                                    element.volume = Number(event.target.value);
+                                    element.muted = false;
+                                }} />
+                        </div>
+                        <button type="button" onClick={openPlayer} aria-haspopup="dialog" className={styles.dockDetails}>
+                            <PanelRight aria-hidden="true" size={16} /> Episode info
+                        </button>
+                    </div>
                 </section>
             )}
             {active && <PodcastPlayerSheet

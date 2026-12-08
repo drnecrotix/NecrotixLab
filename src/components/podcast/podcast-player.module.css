@@ -146,7 +146,7 @@
 }
 
 .dockCenter, .dockTransport { display: contents; }
-.dockSkip, .dockDetails { display: none; }
+.dockSkip, .dockDetails, .dockUtility { display: none; }
 
 @media (min-width: 700px) {
     :global([data-back-to-top][data-back-to-top]) {
@@ -221,22 +221,94 @@
     .dock :is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
     .sheet {
-        inset-inline: auto max(1.25rem, calc((100% - 76rem) / 2));
-        width: min(25rem, calc(100vw - 2.5rem));
-        padding: .5rem 1.2rem 1rem;
+        inset-inline: 1.25rem;
+        width: min(76rem, calc(100% - 2.5rem));
+        max-width: none;
+        max-height: min(62dvh, calc(100dvh - var(--player-bottom) - 1rem));
+        padding: 0;
+        border-radius: 1rem;
+        box-shadow: 0 16px 52px #10071933;
     }
-    .sheetTop { grid-template-columns: 1fr 44px; }
+    .sheet[open] {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(15rem, 1fr);
+        grid-template-areas: "head head" "current notes";
+        align-content: start;
+        background-color: var(--surface);
+    }
+    .sheetTop {
+        grid-area: head;
+        grid-template-columns: 1fr 44px;
+        padding-inline: clamp(1.25rem, 3vw, 2rem) .6rem;
+        border-bottom: 1px solid var(--line);
+    }
     .sheetTop p { grid-column: 1; justify-self: start; }
-    .sheetBody { grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: .9rem; padding-block: .6rem 1rem; }
-    .largeArt { width: 5rem; border-radius: .65rem; }
-    .controlColumn h2 { font-size: 1.18rem; text-wrap: pretty; }
-    .controlColumn h2, .series { text-align: start; }
-    .sheet:not([data-above-dock]) .sheetBody { grid-template-columns: 1fr; gap: 1rem; }
-    .sheet:not([data-above-dock]) .largeArt { width: min(30dvh, 12rem); }
-    .sheet:not([data-above-dock]) .controlColumn h2,
-    .sheet:not([data-above-dock]) .series { text-align: center; }
-    .sheet[data-above-dock] .controlColumn :is(.seek, .transport),
-    .sheet .infoCue,
-    .sheet[data-above-dock] .notice:empty { display: none; }
-    .sheet[data-above-dock] .notice { margin-top: .35rem; min-height: 0; text-align: start; }
+    .sheetBody {
+        grid-area: current;
+        grid-template-columns: minmax(5rem, .68fr) minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(1rem, 2.7vw, 2rem);
+        padding: clamp(1.25rem, 3vw, 2rem);
+        background: linear-gradient(118deg, var(--control), var(--surface) 85%);
+    }
+    .largeArt { width: min(100%, 12rem); border-radius: .75rem; }
+    .controlColumn h2 { font-size: clamp(1.2rem, 2.5vw, 2rem); text-wrap: pretty; }
+    .controlColumn h2, .series, .notice { text-align: start; }
+    .sheet .transport { justify-content: flex-start; gap: .75rem; }
+    .sheet .playControl { width: 52px; height: 52px; box-shadow: none; }
+    .sheet .seek, .sheet .transport { max-width: 24rem; }
+    .sheet .notice { margin-top: .5rem; }
+    .sheet .notice:empty { min-height: 0; margin: 0; }
+    .sheet[data-above-dock] .controlColumn :is(.seek, .transport), .sheet .infoCue { display: none; }
+    .sheetInfo {
+        grid-area: notes;
+        min-width: 0;
+        border-top: 0;
+        border-inline-start: 1px solid var(--line);
+        padding: clamp(1.25rem, 3vw, 2rem);
+    }
+    .sheetInfo h3 { font-size: 1.13rem; }
+    .sheetInfo p { line-height: 1.7; }
+    .sheetLinks { margin-top: 1rem; gap: .25rem .85rem; }
+    .sheetLinks a:first-child { font-weight: 720; }
+    .sheetLinks button { color: var(--secondary); }
+
+    .dock.dock {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 2.05fr) auto;
+        gap: clamp(.85rem, 2vw, 1.65rem);
+        padding: .5rem 1rem;
+        border-radius: .9rem;
+    }
+    .dockCenter { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(.4rem, 1.1vw, 1rem); }
+    .dockTransport { gap: .15rem; }
+    .dockProgress { width: 100%; }
+    .dockUtility { display: flex; align-items: center; gap: .65rem; }
+    .dockDetails { border: 0; padding-inline: .5rem; }
+    .dockVolume { display: none; }
+}
+
+@media (min-width: 900px) {
+    .dockVolume {
+        display: flex;
+        align-items: center;
+        padding-inline-end: .6rem;
+        border-inline-end: 1px solid var(--line);
+        color: var(--secondary);
+    }
+    .dockVolume button {
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2.5rem;
+        border-radius: .4rem;
+    }
+    .dockVolume button:hover { color: var(--ink); background: var(--control); }
+    .dockVolume input { width: clamp(2.4rem, 4vw, 4rem); height: 1.25rem; accent-color: var(--accent); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 700px) {
+    .sheet[open] { animation: console-arrive .2s ease-out; }
+}
+@keyframes console-arrive {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
