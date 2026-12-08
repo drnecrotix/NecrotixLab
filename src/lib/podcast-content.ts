@@ -44,12 +44,18 @@ export function podcastThreadsUrl(value: unknown): string {
     return url.origin + url.pathname;
 }
 
+export const DEFAULT_PODCAST_TITLE = 'Necrotix Night';
+
 export function normalizePodcastSettings(value: unknown) {
     const r = record(value);
+    const title = podcastText(r.title, 120);
+    const description = podcastText(r.description, 4000);
     return {
         enabled: r.enabled === true,
-        title: podcastText(r.title, 120) || 'Necrotix Unfiltered',
-        description: podcastText(r.description, 4000) || 'Technology. Society. Human nature. Perspectives beyond the surface.',
+        title: !title || title.toLowerCase() === 'necrotix unfiltered' ? DEFAULT_PODCAST_TITLE : title,
+        description: !description || description === 'Technology. Society. Human nature. Perspectives beyond the surface.'
+            ? 'After-hours conversations about technology, society, and what makes us human.'
+            : description,
         host: podcastText(r.host, 120) || 'Dr. Necrotix',
         cover: podcastImage(r.cover),
         spotify: podcastUrl(r.spotify),

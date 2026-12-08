@@ -8,6 +8,23 @@ test('Podcast is disabled by default and uses the existing CMS configuration mod
     assert.equal(normalizePodcastSettings({ enabled: true }).enabled, true);
 });
 
+test('Necrotix Night replaces old default branding without overwriting custom settings', () => {
+    const defaults = normalizePodcastSettings(null);
+    const legacy = normalizePodcastSettings({
+        enabled: true,
+        title: 'Necrotix Unfiltered',
+        description: 'Technology. Society. Human nature. Perspectives beyond the surface.',
+    });
+    assert.equal(defaults.title, 'Necrotix Night');
+    assert.equal(legacy.title, defaults.title);
+    assert.equal(legacy.description, defaults.description);
+    assert.equal(legacy.enabled, true);
+    const custom = normalizePodcastSettings({ title: 'Indie Radio', description: 'My own intro.', cover: '/media/cover.webp' });
+    assert.equal(custom.title, 'Indie Radio');
+    assert.equal(custom.description, 'My own intro.');
+    assert.equal(custom.cover, '/media/cover.webp');
+});
+
 test('Media URLs accept HTTPS or local image paths, not executable or credential-bearing URLs', () => {
     for (const value of ['javascript:alert(1)', 'http://example.org/a.mp3', 'https://user:pass@example.org/a', '//example.org/a', 'data:text/html,test']) {
         assert.equal(podcastUrl(value), '');

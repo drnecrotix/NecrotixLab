@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { getManagedPageAccessSettings, isManagedPagePublic, requireManagedPageAccess } from '@/lib/page-access';
 import { FeatureInDevelopment } from '@/components/layout/FeatureInDevelopment';
 import { loadPodcastSettings, loadPodcastEpisodes } from '@/lib/podcast-server';
+import { DEFAULT_PODCAST_TITLE } from '@/lib/podcast-content';
 import { getPublicSiteUrl } from '@/lib/social-metadata';
 import { ArrowDown, ArrowRight, ArrowUpRight, Headphones, Search } from 'lucide-react';
 import { PodcastPlayer } from '@/components/podcast/PodcastPlayer';
@@ -11,23 +12,52 @@ import styles from './podcast.module.css';
 
 export const dynamic = 'force-dynamic';
 
-function SignalArtwork() {
+function NightArtwork() {
     return (
         <div className={styles.artwork} aria-hidden="true">
-            <div className={styles.artLabel}><span>NECROTIXLAB</span><span>AUDIO</span></div>
-            <svg className={styles.signal} viewBox="0 0 360 290" fill="none" focusable="false">
-                <path d="M25 25h310v240H25zM25 85h310M25 145h310M25 205h310M87 25v240M149 25v240M211 25v240M273 25v240"
-                    stroke="currentColor" opacity=".23" />
-                <circle cx="180" cy="145" r="108" stroke="currentColor" opacity=".5" strokeDasharray="1 5" />
-                <circle cx="180" cy="145" r="83" stroke="currentColor" opacity=".38" />
-                <path d="M9 145h42l11-12 12 27 16-43 18 67 19-90 21 112 23-150 19 176 20-142 16 84 17-52 15 36 13-27 13 14h67"
-                    stroke="#230e37" strokeWidth="11" strokeLinejoin="round" />
-                <path d="M9 145h42l11-12 12 27 16-43 18 67 19-90 21 112 23-150 19 176 20-142 16 84 17-52 15 36 13-27 13 14h67"
-                    stroke="#e9d8ff" strokeWidth="3" strokeLinejoin="round" />
-                <circle cx="171" cy="56" r="5" fill="#e9d8ff" />
-                <path d="M19 25h12m-6-6v12m304 234h12m-6-6v12" stroke="currentColor" />
+            <svg viewBox="0 0 640 480" fill="none" focusable="false">
+                <defs>
+                    <radialGradient id="pod-night-glow" cx=".59" cy=".49" r=".51">
+                        <stop stopColor="#9b67fa" stopOpacity=".73" />
+                        <stop offset=".54" stopColor="#5930a7" stopOpacity=".63" />
+                        <stop offset="1" stopColor="#38245e" stopOpacity="0" />
+                    </radialGradient>
+                    <radialGradient id="pod-night-disc" cx=".72" cy=".28" r=".91">
+                        <stop stopColor="#271642" />
+                        <stop offset=".74" stopColor="#0d0a1a" />
+                        <stop offset="1" stopColor="#100e24" />
+                    </radialGradient>
+                    <linearGradient id="pod-night-rim" x1="13%" y1="81%" x2="85%" y2="15%">
+                        <stop stopColor="#502c98" stopOpacity=".5" />
+                        <stop offset=".55" stopColor="#9864eb" />
+                        <stop offset=".87" stopColor="#e9ddff" />
+                        <stop offset="1" stopColor="#a07bef" stopOpacity=".64" />
+                    </linearGradient>
+                    <linearGradient id="pod-night-orbit" x1="0%" y1="90%" x2="100%" y2="10%">
+                        <stop stopColor="#8162c1" stopOpacity="0" />
+                        <stop offset=".4" stopColor="#a887ef" stopOpacity=".54" />
+                        <stop offset=".72" stopColor="#e0cfff" stopOpacity=".9" />
+                        <stop offset="1" stopColor="#a887ef" stopOpacity="0" />
+                    </linearGradient>
+                </defs>
+                <rect width="640" height="480" fill="url(#pod-night-glow)" />
+                <g transform="rotate(-25 366 231)" stroke="url(#pod-night-orbit)">
+                    <ellipse cx="366" cy="231" rx="211" ry="78" />
+                    <ellipse cx="366" cy="231" rx="243" ry="101" opacity=".56" />
+                    <ellipse cx="366" cy="231" rx="276" ry="129" opacity=".35" />
+                </g>
+                <circle cx="366" cy="231" r="141" fill="url(#pod-night-disc)" stroke="url(#pod-night-rim)" strokeWidth="2" />
+                <path d="M296 109a141 141 0 0 1 173 25" stroke="#f0e2ff" strokeOpacity=".74" strokeLinecap="round" />
+                <path d="M143 343c74 13 249-46 368-143 22-18 37-35 45-49" stroke="url(#pod-night-orbit)" strokeWidth="1.25" />
+                <circle cx="489" cy="217" r="4" fill="#e9d8ff" />
+                <circle cx="489" cy="217" r="9" stroke="#e9d8ff" strokeOpacity=".3" />
+                <g fill="#e9d8ff">
+                    <circle cx="207" cy="115" r="1.4" opacity=".66" />
+                    <circle cx="530" cy="84" r="1.6" opacity=".8" />
+                    <circle cx="557" cy="292" r="1.3" opacity=".6" />
+                    <circle cx="294" cy="392" r="1.3" opacity=".7" />
+                </g>
             </svg>
-            <div className={styles.artLabel}><span>THE SIGNAL</span><span>NO FILTER</span></div>
         </div>
     );
 }
@@ -61,9 +91,11 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                     <div className={styles.intro}>
                         <div className={styles.seriesLine}>
                             <p>NecrotixLab / Podcast</p>
-                            {!latest && <p className={styles.status}>First episode in production</p>}
+                            {!latest && <p className={styles.status}>First episode coming soon</p>}
                         </div>
-                        <h1 className={styles.title}>{settings.title}</h1>
+                        <h1 className={styles.title}>
+                            {settings.title === DEFAULT_PODCAST_TITLE ? <>Necrotix{' '}<em>Night</em></> : settings.title}
+                        </h1>
                         {settings.host && <p className={styles.host}>Hosted by <strong>{settings.host}</strong></p>}
                         {settings.description && <p className={styles.description}>{settings.description}</p>}
                         <div className={styles.actions}>
@@ -80,7 +112,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                             </a>)}
                         </nav>}
                     </div>
-                    {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className={styles.coverImage} /> : <SignalArtwork />}
+                    {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className={styles.coverImage} /> : <NightArtwork />}
                 </header>
 
                 {latest ? <section id="featured" aria-labelledby="featured-title" className="scroll-mt-24 rounded-3xl border border-foreground/10 bg-foreground/[0.03] p-5 sm:p-8">
