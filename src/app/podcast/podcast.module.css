@@ -1,0 +1,157 @@
+.hero {
+    --studio-bg: #f3eff6;
+    --studio-ink: #22162e;
+    --studio-muted: #594966;
+    --studio-line: #b6a7c3;
+    --studio-button: #452561;
+    --studio-button-text: #fff;
+    --studio-focus: #694195;
+    display: grid;
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, .76fr);
+    gap: clamp(1.75rem, 5vw, 5.25rem);
+    align-items: center;
+    border-block: 1px solid var(--studio-line);
+    background: var(--studio-bg);
+    color: var(--studio-ink);
+    padding: clamp(1.5rem, 5vw, 4.5rem);
+}
+
+:global(.dark) .hero {
+    --studio-bg: #16121c;
+    --studio-ink: #f5eef9;
+    --studio-muted: #c5b7d0;
+    --studio-line: #5e4d6c;
+    --studio-button: #e7d3ff;
+    --studio-button-text: #291640;
+    --studio-focus: #d7b6ff;
+}
+
+.intro { min-width: 0; }
+
+.seriesLine {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem 1rem;
+    align-items: center;
+    color: var(--studio-muted);
+}
+
+.seriesLine, .artLabel, .kicker {
+    font-family: var(--font-mono, ui-monospace), monospace;
+    font-size: .6875rem;
+    font-weight: 650;
+    line-height: 1.5;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.status::before {
+    content: "";
+    width: .43rem;
+    height: .43rem;
+    border-radius: 50%;
+    background: var(--studio-focus);
+    flex: none;
+}
+
+.title {
+    margin-top: clamp(1rem, 3vw, 2rem);
+    max-width: 11ch;
+    font-size: clamp(2.5rem, 6vw, 6.2rem);
+    font-weight: 750;
+    letter-spacing: -.075em;
+    line-height: .96;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.host, .description {
+    color: var(--studio-muted);
+    overflow-wrap: anywhere;
+}
+
+.host { margin-top: 1.15rem; font-size: .875rem; }
+.host strong { color: var(--studio-ink); font-weight: 650; }
+.description { max-width: 44ch; margin-top: 1rem; line-height: 1.65; white-space: pre-line; }
+
+.actions, .platforms {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem 1rem;
+}
+
+.actions { margin-top: 1.4rem; }
+.platforms { margin-top: .9rem; }
+
+.primary, .secondary, .platforms a {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    min-height: 44px;
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.primary {
+    padding: .65rem 1rem;
+    background: var(--studio-button);
+    color: var(--studio-button-text);
+    border-radius: .2rem;
+}
+
+.primary:hover { opacity: .88; }
+.secondary, .platforms a { text-decoration: underline; text-underline-offset: .26em; }
+.secondary:hover, .platforms a:hover { text-decoration-thickness: 2px; }
+
+.primary:focus-visible, .secondary:focus-visible, .platforms a:focus-visible {
+    outline: 2px solid var(--studio-focus, currentColor);
+    outline-offset: 4px;
+}
+
+.artwork, .coverImage {
+    aspect-ratio: 1;
+    width: min(100%, 24rem);
+    justify-self: end;
+    border: 1px solid #735594;
+}
+
+.coverImage { object-fit: cover; }
+
+.artwork {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding: clamp(.85rem, 2.2vw, 1.45rem);
+    background-color: #391f51;
+    background-image: repeating-linear-gradient(130deg, transparent 0 5px, #f8edff0a 5px 6px);
+    color: #e9d8ff;
+}
+
+.artLabel { display: flex; justify-content: space-between; gap: .4rem; font-size: .625rem; }
+.signal { width: 100%; max-height: 100%; }
+
+.prelaunch {
+    display: grid;
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.15fr);
+    align-items: start;
+    gap: .7rem 2rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem) 0;
+    border-block: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.kicker { padding-top: .4rem; }
+.prelaunch h2 { font-size: clamp(1.3rem, 3.2vw, 2.35rem); font-weight: 680; letter-spacing: -.035em; line-height: 1.17; }
+.prelaunch h2 + p { max-width: 53ch; margin-top: .7rem; color: hsl(var(--muted-foreground)); line-height: 1.6; }
+
+@media (max-width: 700px) {
+    .hero, .prelaunch { grid-template-columns: minmax(0, 1fr); }
+    .artwork, .coverImage { width: min(100%, 16rem); justify-self: start; }
+}

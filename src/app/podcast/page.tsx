@@ -7,8 +7,30 @@ import { loadPodcastSettings, loadPodcastEpisodes } from '@/lib/podcast-server';
 import { getPublicSiteUrl } from '@/lib/social-metadata';
 import { ArrowDown, ArrowRight, ArrowUpRight, Headphones, Search } from 'lucide-react';
 import { PodcastPlayer } from '@/components/podcast/PodcastPlayer';
+import styles from './podcast.module.css';
 
 export const dynamic = 'force-dynamic';
+
+function SignalArtwork() {
+    return (
+        <div className={styles.artwork} aria-hidden="true">
+            <div className={styles.artLabel}><span>NECROTIXLAB</span><span>AUDIO</span></div>
+            <svg className={styles.signal} viewBox="0 0 360 290" fill="none" focusable="false">
+                <path d="M25 25h310v240H25zM25 85h310M25 145h310M25 205h310M87 25v240M149 25v240M211 25v240M273 25v240"
+                    stroke="currentColor" opacity=".23" />
+                <circle cx="180" cy="145" r="108" stroke="currentColor" opacity=".5" strokeDasharray="1 5" />
+                <circle cx="180" cy="145" r="83" stroke="currentColor" opacity=".38" />
+                <path d="M9 145h42l11-12 12 27 16-43 18 67 19-90 21 112 23-150 19 176 20-142 16 84 17-52 15 36 13-27 13 14h67"
+                    stroke="#230e37" strokeWidth="11" strokeLinejoin="round" />
+                <path d="M9 145h42l11-12 12 27 16-43 18 67 19-90 21 112 23-150 19 176 20-142 16 84 17-52 15 36 13-27 13 14h67"
+                    stroke="#e9d8ff" strokeWidth="3" strokeLinejoin="round" />
+                <circle cx="171" cy="56" r="5" fill="#e9d8ff" />
+                <path d="M19 25h12m-6-6v12m304 234h12m-6-6v12" stroke="currentColor" />
+            </svg>
+            <div className={styles.artLabel}><span>THE SIGNAL</span><span>NO FILTER</span></div>
+        </div>
+    );
+}
 
 export async function generateMetadata(): Promise<Metadata> {
     const access = await getManagedPageAccessSettings();
@@ -35,33 +57,30 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
         <main className="min-h-screen bg-background px-4 pb-20 pt-24 text-foreground sm:px-8 md:pt-32">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
             <div className="mx-auto max-w-6xl space-y-12 sm:space-y-16">
-                <header className="relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-[#15121e] text-white">
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,#46315f_0%,transparent_60%)]" />
-                    <div className="grid items-center gap-8 p-6 sm:p-10 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16 lg:p-14">
-                        <div className="min-w-0">
-                            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-violet-200"><Headphones aria-hidden="true" className="h-4 w-4 shrink-0" /> NecrotixLab Podcast</p>
-                            <h1 className="mt-4 break-words text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">{settings.title}</h1>
-                            {settings.host && <p className="mt-3 break-words text-sm text-violet-200">Hosted by {settings.host}</p>}
-                            {settings.description && <p className="mt-4 max-w-xl whitespace-pre-line break-words leading-relaxed text-zinc-300">{settings.description}</p>}
-                            <div className="mt-6 flex flex-wrap items-center gap-3">
-                                {latest && <a href="#featured" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-violet-200 px-5 py-2.5 text-sm font-semibold text-[#201629] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-200">
-                                    <Headphones aria-hidden="true" className="h-4 w-4" /> {latest.featured ? 'Featured episode' : 'Latest episode'}
-                                </a>}
-                                {episodeCount > 0 && <a href="#episodes" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-sm font-medium hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-200">
-                                    Browse episodes <ArrowDown aria-hidden="true" className="h-4 w-4" />
-                                </a>}
-                            </div>
-                            {platforms.some(([, url]) => url) && <nav aria-label="Podcast platforms" className="mt-5 flex flex-wrap gap-x-4 gap-y-1">
-                                {platforms.filter(([, url]) => url).map(([label, url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm text-zinc-200 underline decoration-white/35 underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-200">
-                                    {label}<ArrowUpRight aria-hidden="true" className="h-3 w-3" />
-                                </a>)}
-                            </nav>}
+                <header className={styles.hero}>
+                    <div className={styles.intro}>
+                        <div className={styles.seriesLine}>
+                            <p>NecrotixLab / Podcast</p>
+                            {!latest && <p className={styles.status}>First episode in production</p>}
                         </div>
-                        {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className="aspect-square w-full max-w-[12rem] rounded-2xl border border-white/10 object-cover sm:max-w-[19rem] md:justify-self-end lg:max-w-[23rem]" /> :
-                            <div aria-hidden="true" className="hidden aspect-square w-full max-w-[23rem] items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-violet-200/80 md:flex md:justify-self-end">
-                                <Headphones className="h-20 w-20" strokeWidth={1} />
-                            </div>}
+                        <h1 className={styles.title}>{settings.title}</h1>
+                        {settings.host && <p className={styles.host}>Hosted by <strong>{settings.host}</strong></p>}
+                        {settings.description && <p className={styles.description}>{settings.description}</p>}
+                        <div className={styles.actions}>
+                            {latest ? <>
+                                <a href="#featured" className={styles.primary}>
+                                    <Headphones aria-hidden="true" size={17} /> {latest.featured ? 'Featured episode' : 'Latest episode'}
+                                </a>
+                                <a href="#episodes" className={styles.secondary}>Browse episodes <ArrowDown aria-hidden="true" size={16} /></a>
+                            </> : <Link href="/contact" className={styles.primary}>Suggest a topic <ArrowUpRight aria-hidden="true" size={16} /></Link>}
+                        </div>
+                        {platforms.some(([, url]) => url) && <nav aria-label="Podcast platforms" className={styles.platforms}>
+                            {platforms.filter(([, url]) => url).map(([label, url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">
+                                {label}<ArrowUpRight aria-hidden="true" size={13} />
+                            </a>)}
+                        </nav>}
                     </div>
+                    {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className={styles.coverImage} /> : <SignalArtwork />}
                 </header>
 
                 {latest ? <section id="featured" aria-labelledby="featured-title" className="scroll-mt-24 rounded-3xl border border-foreground/10 bg-foreground/[0.03] p-5 sm:p-8">
@@ -81,9 +100,12 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                             </Link>
                         </div>
                     </div>
-                </section> : <section aria-labelledby="coming-soon" className="rounded-3xl border border-foreground/10 bg-foreground/[0.03] p-6 sm:p-8">
-                    <h2 id="coming-soon" className="text-xl font-semibold">The first episode is coming soon</h2>
-                    <p className="mt-2 text-sm text-muted-foreground">New episodes will appear here when they are published.</p>
+                </section> : <section aria-labelledby="coming-soon" className={styles.prelaunch}>
+                    <p className={styles.kicker}>Before we go on air</p>
+                    <div>
+                        <h2 id="coming-soon">What should we talk about first?</h2>
+                        <p>A question you can’t shake, a topic worth debating, or a perspective you rarely hear. Send it in before the first episode.</p>
+                    </div>
                 </section>}
 
                 {episodeCount > 0 && <section id="episodes" aria-labelledby="episodes-title" className="scroll-mt-24 space-y-5">
@@ -136,11 +158,13 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                 </div>
             </aside>}
 
-                <section className="border-t border-foreground/10 pt-8" aria-labelledby="podcast-host">
-                    <h2 id="podcast-host" className="text-xl font-semibold">Behind the microphone</h2>
-                    {settings.host && <p className="mt-2 break-words text-muted-foreground">{settings.host}</p>}
-                    <Link href="/contact" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">Suggest a topic or get in touch <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
-                </section>
+                {latest && <section className={styles.prelaunch} aria-labelledby="podcast-host">
+                    <p className={styles.kicker}>Behind the microphone</p>
+                    <div>
+                        <h2 id="podcast-host">{settings.host || 'Get in touch'}</h2>
+                        <Link href="/contact" className={styles.secondary}>Suggest a topic or get in touch <ArrowUpRight aria-hidden="true" size={16} /></Link>
+                    </div>
+                </section>}
             </div>
         </main>
     );
