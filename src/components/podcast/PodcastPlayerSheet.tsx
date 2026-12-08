@@ -1,8 +1,8 @@
 'use client';
 
-import type { RefObject } from 'react';
+import { useRef, type RefObject } from 'react';
 import Link from 'next/link';
-import { Pause, Play, RotateCcw, RotateCw, X } from 'lucide-react';
+import { ChevronDown, Pause, Play, RotateCcw, RotateCw, X } from 'lucide-react';
 import styles from './podcast-player.module.css';
 
 function clockTime(seconds: number) {
@@ -29,25 +29,34 @@ type Props = {
     position?: number;
     playing?: boolean;
     notice?: string;
-    rate?: number;
-    speeds?: number[];
+    description?: string;
     episodeHref?: string;
     onClose: () => void;
     onPlay: () => void;
     onSeek?: (position: number) => void;
     onSkip?: (offset: number) => void;
-    onSpeed?: (speed: number) => void;
     onDismiss?: () => void;
 };
 
 export function PodcastPlayerSheet({
     dialogRef, titleId, title, series, cover, preview = false, duration = 0, position = 0, playing = false,
-    notice = '', rate = 1, speeds = [], episodeHref, onClose, onPlay, onSeek, onSkip, onSpeed, onDismiss,
+    notice = '', description, episodeHref, onClose, onPlay, onSeek, onSkip, onDismiss,
 }: Props) {
-    return <dialog ref={dialogRef} aria-labelledby={titleId} className={styles.sheet}>
+    const info = useRef<HTMLHeadingElement>(null);
+
+    function showInfo() {
+        const heading = info.current;
+        const sheet = dialogRef.current;
+        if (!heading || !sheet) return;
+        const offset = heading.getBoundingClientRect().top - sheet.getBoundingClientRect().top + sheet.scrollTop;
+        sheet.scrollTo({ top: Math.max(0, offset - 62) });
+        heading.focus({ preventScroll: true });
+    }
+
+    return <dialog ref={dialogRef} data-lenis-prevent aria-labelledby={titleId} className={styles.sheet}>
         <div className={styles.sheetTop}>
             <p>{preview ? 'Player preview' : 'Now playing'}</p>
-            <button type="button" aria-label="Close podcast player" onClick={onClose} className={styles.iconControl}><X aria-hidden="true" size={20} /></button>
+            <button type="button" aria-label="Close podcast player" onClick={onClose} className={styles.closeControl}><X aria-hidden="true" size={16} /></button>
         </div>
         <div className={styles.sheetBody}>
             <div className={styles.artColumn}><PodcastArtwork cover={cover} large /></div>
@@ -68,16 +77,20 @@ export function PodcastPlayerSheet({
                     <button type="button" aria-label="Forward 15 seconds" disabled={!duration || preview} onClick={() => onSkip?.(15)} className={styles.iconControl}><RotateCw aria-hidden="true" size={21} /></button>
                 </div>
                 <p role="status" aria-atomic="true" className={styles.notice}>{notice}</p>
-                {!preview && <div className={styles.sheetLinks}>
-                    <label className={styles.speed}>Speed
-                        <select value={rate} onChange={(event) => onSpeed?.(Number(event.target.value))}>
-                            {speeds.map((speed) => <option value={speed} key={speed}>{speed}×</option>)}
-                        </select>
-                    </label>
-                    {episodeHref && <Link href={episodeHref} onClick={onClose}>Episode details</Link>}
-                    <button type="button" onClick={onDismiss}>Stop and hide</button>
-                </div>}
             </div>
         </div>
+        <button type="button" className={styles.infoCue} onClick={showInfo}>
+            {preview ? 'About this preview' : 'Episode info'} <ChevronDown size={16} aria-hidden="true" />
+        </button>
+        <section className={styles.sheetInfo} aria-labelledby={titleId + '-info'}>
+            <h3 ref={info} tabIndex={-1} id={titleId + '-info'}>{preview ? 'Before the first episode' : 'About this episode'}</h3>
+            {preview ? <p>This is a preview of the player. Listening will be available when an episode is published.</p> :
+                description && <p>{description}</p>}
+            {!preview && <div className={styles.sheetLinks}>
+                {episodeHref && <Link href={episodeHref} onClick={onClose}>Episode page</Link>}
+                <Link href="/podcast#episodes" onClick={onClose}>Browse episodes</Link>
+                {onDismiss && <button type="button" onClick={onDismiss}>Stop and hide</button>}
+            </div>}
+        </section>
     </dialog>;
 }

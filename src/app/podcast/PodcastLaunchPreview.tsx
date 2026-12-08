@@ -30,7 +30,12 @@ export function PodcastLaunchPreview({ title, cover }: { title: string; cover?: 
             <button type="button" className={styles.episodePlay} onClick={() => showUnavailableMessage('inline')}>
                 <Play size={14} fill="currentColor" aria-hidden="true" /> Play
             </button>
-            <button type="button" className={styles.previewOpen} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+            <button type="button" className={styles.previewOpen} aria-haspopup="dialog" onClick={() => {
+                if (dialog.current && !dialog.current.open) {
+                    dialog.current.showModal();
+                    dialog.current.scrollTop = 0;
+                }
+            }}>
                 <Headphones size={16} aria-hidden="true" /> View player
             </button>
         </div>

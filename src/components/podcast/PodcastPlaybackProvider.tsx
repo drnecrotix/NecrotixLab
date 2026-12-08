@@ -12,6 +12,7 @@ export type PodcastTrack = {
     audio: string;
     cover?: string;
     series?: string;
+    description?: string;
 };
 
 type PlaybackApi = {
@@ -24,7 +25,6 @@ type PlaybackApi = {
 };
 
 const PlaybackContext = createContext<PlaybackApi | null>(null);
-const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
 const CONTROL = 'grid size-11 shrink-0 place-items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
 const SKIP_SECONDS = 15;
 
@@ -62,7 +62,6 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
     const [playing, setPlaying] = useState(false);
     const [position, setPosition] = useState(0);
     const [duration, setDuration] = useState(0);
-    const [rate, setRate] = useState(1);
     const [error, setError] = useState('');
     const pathname = usePathname() || '/';
     const admin = pathname === '/admin' || pathname.startsWith('/admin/');
@@ -99,7 +98,10 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const openPlayer = useCallback(() => {
-        if (dialog.current && !dialog.current.open) dialog.current.showModal();
+        if (dialog.current && !dialog.current.open) {
+            dialog.current.showModal();
+            dialog.current.scrollTop = 0;
+        }
     }, []);
 
     const toggle = useCallback((track: PodcastTrack) => {
@@ -123,9 +125,8 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
         // Keep one persistent element, and call play in the original tap to
         // comply with mobile browser user-activation requirements.
         element.src = track.audio;
-        element.playbackRate = rate;
         playCurrent();
-    }, [pause, playCurrent, rate, storeCurrent]);
+    }, [pause, playCurrent, storeCurrent]);
 
     const seek = useCallback((time: number) => {
         const element = audio.current;
@@ -153,12 +154,6 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
         setDuration(0);
         setPosition(0);
         setError('');
-    };
-
-    const changeSpeed = (next: number) => {
-        if (!SPEEDS.includes(next) || !audio.current) return;
-        audio.current.playbackRate = next;
-        setRate(next);
     };
 
     const syncPosition = (element: HTMLAudioElement) => {
@@ -296,9 +291,9 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
                 dialogRef={dialog} titleId="podcast-now-playing-title" title={active.title}
                 series={active.series || 'NecrotixLab Podcast'} cover={active.cover}
                 duration={duration} position={position} playing={playing} notice={error}
-                rate={rate} speeds={SPEEDS} episodeHref={'/podcast/' + encodeURIComponent(active.slug)}
+                description={active.description} episodeHref={'/podcast/' + encodeURIComponent(active.slug)}
                 onClose={closePlayer} onPlay={() => toggle(active)} onSeek={seek} onSkip={skip}
-                onSpeed={changeSpeed} onDismiss={dismiss}
+                onDismiss={dismiss}
             />}
         </PlaybackContext.Provider>
     );

@@ -183,7 +183,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                                         </div>
                                         {!canPlay && <ChevronRight className={styles.episodeArrow} aria-hidden="true" size={18} />}
                                     </Link>
-                                    {canPlay && <PodcastEpisodePlayButton className={styles.episodePlay} track={{ slug: e.slug, title: e.title, audio: e.audio, cover, series: settings.title }} />}
+                                    {canPlay && <PodcastEpisodePlayButton className={styles.episodePlay} track={{ slug: e.slug, title: e.title, audio: e.audio, cover, series: settings.title, description: e.description.slice(0, 1300) }} />}
                                 </div>
                                 {cover ? <Image src={cover} alt="" width={144} height={144} unoptimized className={styles.episodeCover} /> :
                                     <span aria-hidden="true" className={styles.episodeCover + ' ' + styles.coverFallback} />}

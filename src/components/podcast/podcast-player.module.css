@@ -24,7 +24,7 @@
     margin: 0 auto;
     width: 100%;
     max-width: 46rem;
-    max-height: min(94dvh, 52rem);
+    max-height: min(86dvh, 52rem);
     overflow: auto;
     overscroll-behavior: contain;
     border: 1px solid var(--line);
@@ -35,8 +35,10 @@
 }
 
 .sheet::backdrop { background: #100b19ae; }
-.sheetTop { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.sheetTop { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; background: var(--surface); }
 .sheetTop p { grid-column: 2; justify-self: center; color: var(--secondary); font-size: .73rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+.closeControl { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--secondary); }
+.closeControl:hover { color: var(--ink); background: var(--control); }
 .sheetBody { display: grid; gap: 1rem; padding-top: .75rem; }
 .artColumn { display: grid; justify-items: center; align-content: center; }
 .controlColumn { min-width: 0; align-self: center; }
@@ -84,10 +86,13 @@
 
 .sheet :is(a, button, select, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .notice { min-height: 1.3rem; margin-top: .7rem; color: var(--secondary); text-align: center; font-size: .8125rem; }
-.sheetLinks { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .35rem .85rem; padding-top: .6rem; border-top: 1px solid var(--line); }
-.sheetLinks a, .sheetLinks button { display: inline-flex; min-height: 44px; align-items: center; font-size: .75rem; text-decoration: underline; text-underline-offset: .24rem; }
-.speed { display: flex; align-items: center; gap: .4rem; color: var(--secondary); font-size: .75rem; }
-.speed select { min-height: 44px; border-radius: .55rem; background: var(--control); padding-inline: .5rem; color: var(--ink); }
+.infoCue { display: flex; align-items: center; justify-content: center; gap: .4rem; width: fit-content; min-height: 44px; margin: .15rem auto .5rem; border-radius: .4rem; padding-inline: .5rem; color: var(--secondary); font-size: .8125rem; font-weight: 650; }
+.infoCue:hover { color: var(--ink); }
+.sheetInfo { border-top: 1px solid var(--line); padding-block: 1.1rem .5rem; overflow-wrap: anywhere; }
+.sheetInfo h3 { font-weight: 720; font-size: 1.06rem; }
+.sheetInfo p { margin-top: .55rem; white-space: pre-line; color: var(--secondary); font-size: .875rem; line-height: 1.6; }
+.sheetLinks { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .95rem; margin-top: .55rem; }
+.sheetLinks a, .sheetLinks button { display: inline-flex; min-height: 44px; align-items: center; font-size: .8125rem; text-decoration: underline; text-underline-offset: .24rem; }
 .dock { background: var(--surface); border-color: var(--line); }
 .dockText { color: var(--secondary); }
 
