@@ -2,8 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import Link from 'next/link';
-import { ChevronUp, Headphones, Pause, Play, RotateCcw, RotateCw, X } from 'lucide-react';
+import { ChevronUp, Pause, Play } from 'lucide-react';
+import { PodcastArtwork, PodcastPlayerSheet } from './PodcastPlayerSheet';
+import styles from './podcast-player.module.css';
 
 export type PodcastTrack = {
     slug: string;
@@ -44,21 +45,6 @@ function savePosition(slug: string, value: number) {
         if (value) localStorage.setItem(positionKey(slug), String(value));
         else localStorage.removeItem(positionKey(slug));
     } catch { /* Storage is optional. */ }
-}
-
-function clockTime(seconds: number) {
-    const total = Math.floor(Number.isFinite(seconds) ? Math.max(0, seconds) : 0);
-    const minutes = Math.floor(total / 60) % 60;
-    const secs = String(total % 60).padStart(2, '0');
-    return total >= 3600 ? Math.floor(total / 3600) + ':' + String(minutes).padStart(2, '0') + ':' + secs : minutes + ':' + secs;
-}
-
-function Artwork({ cover, large = false }: { cover?: string; large?: boolean }) {
-    const shape = large ? 'aspect-square w-full max-w-[16rem] rounded-3xl' : 'size-10 shrink-0 rounded-lg';
-    return cover ? <img src={cover} alt="" className={shape + ' object-cover'} /> :
-        <span aria-hidden="true" className={shape + ' grid place-items-center bg-violet-500/15 text-violet-300'}>
-            <Headphones className={large ? 'size-16' : 'size-5'} />
-        </span>;
 }
 
 export function usePodcastPlayback() {
@@ -289,71 +275,31 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
             {active && dock && (
                 <section
                     aria-label="Podcast mini player"
-                    className="fixed inset-x-2 z-[138] mx-auto flex max-w-xl items-center gap-1 overflow-hidden rounded-2xl border border-white/15 bg-[#20202a] px-2 py-1.5 text-white shadow-2xl sm:inset-x-5"
+                    className={styles.dock + " fixed inset-x-2 z-[138] mx-auto flex max-w-xl items-center gap-1 overflow-hidden rounded-2xl border px-2 py-1.5 shadow-2xl sm:inset-x-5"}
                     style={{ bottom: 'calc(max(var(--pwa-tabbar-offset, 0px), env(safe-area-inset-bottom, 0px)) + .5rem)' }}
                 >
                     <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left bg-violet-300" style={{ transform: 'scaleX(' + progress + ')' }} />
                     <button type="button" onClick={openPlayer} aria-haspopup="dialog" aria-label={'Open podcast player: ' + active.title} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-                        <Artwork cover={active.cover} />
+                        <PodcastArtwork cover={active.cover} />
                         <span className="grid min-w-0 flex-1">
                             <span className="truncate text-sm font-semibold">{active.title}</span>
-                            <span className="truncate text-xs text-zinc-300">{error ? 'Tap for playback details' : active.series || 'NecrotixLab Podcast'}</span>
+                            <span className={styles.dockText + " truncate text-xs"}>{error ? 'Tap for playback details' : active.series || 'NecrotixLab Podcast'}</span>
                         </span>
-                        <ChevronUp aria-hidden="true" className="mr-1 size-4 shrink-0 text-zinc-300" />
+                        <ChevronUp aria-hidden="true" className={styles.dockText + " mr-1 size-4 shrink-0"} />
                     </button>
                     <button type="button" aria-label={playing ? 'Pause' : 'Play'} onClick={() => toggle(active)} className={CONTROL + ' bg-[#7824d0] text-white hover:bg-[#6a20b8]'}>
                         {playing ? <Pause aria-hidden="true" className="size-5" /> : <Play aria-hidden="true" className="size-5" />}
                     </button>
                 </section>
             )}
-            {active && (
-                <dialog
-                    ref={dialog}
-                    aria-labelledby="podcast-now-playing-title"
-                    className="fixed inset-x-0 bottom-0 top-auto mx-auto my-0 max-h-[100dvh] w-full max-w-xl overflow-y-auto rounded-t-[2rem] border border-white/15 bg-[#181821] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] text-white shadow-2xl backdrop:bg-black/65 sm:inset-y-0 sm:my-auto sm:max-h-[calc(100dvh-3rem)] sm:rounded-[2rem] sm:p-8"
-                >
-                    <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-semibold uppercase tracking-widest text-violet-200">Now playing</p>
-                        <button type="button" aria-label="Close podcast player" onClick={closePlayer} className={CONTROL + ' border border-white/20 hover:bg-white/10'}><X aria-hidden="true" className="size-5" /></button>
-                    </div>
-                    <div className="my-4 flex justify-center"><Artwork cover={active.cover} large /></div>
-                    <h2 id="podcast-now-playing-title" className="break-words text-center text-2xl font-semibold sm:text-3xl">{active.title}</h2>
-                    <p className="mt-1 break-words text-center text-sm text-zinc-300">{active.series || 'NecrotixLab Podcast'}</p>
-                    <div className="mt-4">
-                        <input
-                            type="range"
-                            min={0}
-                            max={duration || 1}
-                            step={0.1}
-                            value={position}
-                            disabled={!duration}
-                            onChange={(event) => seek(Number(event.target.value))}
-                            aria-label="Playback position"
-                            aria-valuetext={clockTime(position) + ' of ' + clockTime(duration)}
-                            className="h-10 w-full accent-violet-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                        />
-                        <div className="flex justify-between text-xs tabular-nums text-zinc-300"><span>{clockTime(position)}</span><span>{clockTime(duration)}</span></div>
-                    </div>
-                    <div className="mt-4 flex items-center justify-center gap-4">
-                        <button type="button" aria-label="Back 15 seconds" disabled={!duration} onClick={() => skip(-SKIP_SECONDS)} className={CONTROL + ' border border-white/20 hover:bg-white/10 disabled:opacity-40'}><RotateCcw aria-hidden="true" className="size-5" /></button>
-                        <button type="button" aria-label={playing ? 'Pause episode' : 'Play episode'} onClick={() => toggle(active)} className={CONTROL + ' size-14 bg-[#7824d0] text-white hover:bg-[#6a20b8]'}>
-                            {playing ? <Pause aria-hidden="true" className="size-6" /> : <Play aria-hidden="true" className="size-6" />}
-                        </button>
-                        <button type="button" aria-label="Forward 15 seconds" disabled={!duration} onClick={() => skip(SKIP_SECONDS)} className={CONTROL + ' border border-white/20 hover:bg-white/10 disabled:opacity-40'}><RotateCw aria-hidden="true" className="size-5" /></button>
-                    </div>
-                    {error && <p role="status" className="mt-2 text-center text-sm text-violet-200">{error}</p>}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                        <label className="flex items-center gap-2 text-sm text-zinc-300">
-                            Speed
-                            <select value={rate} onChange={(event) => changeSpeed(Number(event.target.value))} className="min-h-11 rounded-xl border border-white/20 bg-[#231b30] px-2 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-                                {SPEEDS.map((speed) => <option value={speed} key={speed}>{speed}×</option>)}
-                            </select>
-                        </label>
-                        <Link href={'/podcast/' + encodeURIComponent(active.slug)} onClick={closePlayer} className="inline-flex min-h-11 items-center rounded-md text-sm underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Episode details</Link>
-                        <button type="button" onClick={dismiss} className="inline-flex min-h-11 items-center rounded-md text-sm text-zinc-300 underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">Stop and hide</button>
-                    </div>
-                </dialog>
-            )}
+            {active && <PodcastPlayerSheet
+                dialogRef={dialog} titleId="podcast-now-playing-title" title={active.title}
+                series={active.series || 'NecrotixLab Podcast'} cover={active.cover}
+                duration={duration} position={position} playing={playing} notice={error}
+                rate={rate} speeds={SPEEDS} episodeHref={'/podcast/' + encodeURIComponent(active.slug)}
+                onClose={closePlayer} onPlay={() => toggle(active)} onSeek={seek} onSkip={skip}
+                onSpeed={changeSpeed} onDismiss={dismiss}
+            />}
         </PlaybackContext.Provider>
     );
 }

@@ -1,32 +1,43 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Play } from 'lucide-react';
+import { Headphones, Play } from 'lucide-react';
+import { PodcastPlayerSheet } from '@/components/podcast/PodcastPlayerSheet';
 import styles from './podcast.module.css';
 
-export function PodcastLaunchPreview() {
-    const [showNotice, setShowNotice] = useState(false);
+const NOTICE = 'No audio has been uploaded yet. Check back for the first episode.';
+
+export function PodcastLaunchPreview({ title, cover }: { title: string; cover?: string }) {
+    const [notice, setNotice] = useState<'inline' | 'sheet' | null>(null);
     const timer = useRef<number | null>(null);
+    const dialog = useRef<HTMLDialogElement>(null);
 
     useEffect(() => () => {
         if (timer.current !== null) window.clearTimeout(timer.current);
     }, []);
 
-    function showUnavailableMessage() {
+    function showUnavailableMessage(target: 'inline' | 'sheet') {
         if (timer.current !== null) window.clearTimeout(timer.current);
-        setShowNotice(true);
+        setNotice(target);
         timer.current = window.setTimeout(() => {
-            setShowNotice(false);
+            setNotice(null);
             timer.current = null;
         }, 5000);
     }
 
     return <>
-        <button type="button" className={styles.episodePlay} onClick={showUnavailableMessage}>
-            <Play size={14} fill="currentColor" aria-hidden="true" /> Play
-        </button>
-        <p role="status" aria-atomic="true" className={styles.previewNotice}>
-            {showNotice ? 'No audio has been uploaded yet. Check back for the first episode.' : ''}
-        </p>
+        <div className={styles.previewActions}>
+            <button type="button" className={styles.episodePlay} onClick={() => showUnavailableMessage('inline')}>
+                <Play size={14} fill="currentColor" aria-hidden="true" /> Play
+            </button>
+            <button type="button" className={styles.previewOpen} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+                <Headphones size={16} aria-hidden="true" /> View player
+            </button>
+        </div>
+        <p role="status" aria-atomic="true" className={styles.previewNotice}>{notice === 'inline' ? NOTICE : ''}</p>
+        <PodcastPlayerSheet preview dialogRef={dialog} titleId="podcast-preview-sheet-title"
+            title="The first episode is coming soon" series={title} cover={cover}
+            notice={notice === 'sheet' ? NOTICE : ''} onClose={() => dialog.current?.close()}
+            onPlay={() => showUnavailableMessage('sheet')} />
     </>;
 }

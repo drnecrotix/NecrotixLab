@@ -1,0 +1,103 @@
+.sheet, .dock {
+    --surface: #faf8fc;
+    --ink: #1d1727;
+    --secondary: #524761;
+    --line: #ded5e5;
+    --control: #ede6f5;
+    --accent: #7824d0;
+    --focus: #6934a8;
+    color: var(--ink);
+}
+
+:global(.dark) .sheet, :global(.dark) .dock {
+    --surface: #191923;
+    --ink: #f7f3ff;
+    --secondary: #c9c1d5;
+    --line: #3a3446;
+    --control: #292635;
+    --focus: #d3b0ff;
+}
+
+.sheet {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 46rem;
+    max-height: min(94dvh, 52rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: .8rem 1.15rem max(1.2rem, env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+    box-shadow: 0 24px 80px #0f081c66;
+}
+
+.sheet::backdrop { background: #100b19ae; }
+.sheetTop { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.sheetTop p { grid-column: 2; justify-self: center; color: var(--secondary); font-size: .73rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+.sheetBody { display: grid; gap: 1rem; padding-top: .75rem; }
+.artColumn { display: grid; justify-items: center; align-content: center; }
+.controlColumn { min-width: 0; align-self: center; }
+.controlColumn h2 { font-size: clamp(1.18rem, 5vw, 1.75rem); line-height: 1.17; text-align: center; font-weight: 740; text-wrap: balance; overflow-wrap: anywhere; }
+.series { margin-top: .4rem; color: var(--secondary); text-align: center; font-size: .85rem; overflow-wrap: anywhere; }
+
+.largeArt, .smallArt { display: block; aspect-ratio: 1; object-fit: cover; }
+.largeArt { width: min(72vw, 14rem); border-radius: 1.1rem; box-shadow: 0 15px 40px #55239a29; }
+.smallArt { width: 2.5rem; border-radius: .65rem; flex: none; }
+.eclipse {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at 68% 42%, #8557d9, #372256 48%, #181324 81%);
+}
+.eclipse::before {
+    content: "";
+    width: 55%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid #a173df;
+    border-right-color: #efdcff;
+    background: radial-gradient(circle at 74% 24%, #312048, #140d23 74%);
+    box-shadow: .2rem -.15rem .8rem #b481e57a;
+}
+
+.seek { margin-block: .6rem .85rem; }
+.seek input { width: 100%; height: 2.15rem; accent-color: var(--accent); }
+.seek input:disabled { opacity: .56; }
+.times { display: flex; justify-content: space-between; color: var(--secondary); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.transport { display: flex; align-items: center; justify-content: center; gap: clamp(.85rem, 5vw, 1.5rem); }
+
+.iconControl, .playControl {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--control);
+    color: var(--ink);
+}
+.iconControl:not(:disabled):hover { opacity: .75; }
+.iconControl:disabled { opacity: .42; }
+.playControl { width: 64px; height: 64px; background: var(--accent); color: #fff; box-shadow: 0 8px 22px #7824d055; }
+.playControl:hover { background: #6820b0; }
+
+.sheet :is(a, button, select, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.notice { min-height: 1.3rem; margin-top: .7rem; color: var(--secondary); text-align: center; font-size: .8125rem; }
+.sheetLinks { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .35rem .85rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+.sheetLinks a, .sheetLinks button { display: inline-flex; min-height: 44px; align-items: center; font-size: .75rem; text-decoration: underline; text-underline-offset: .24rem; }
+.speed { display: flex; align-items: center; gap: .4rem; color: var(--secondary); font-size: .75rem; }
+.speed select { min-height: 44px; border-radius: .55rem; background: var(--control); padding-inline: .5rem; color: var(--ink); }
+.dock { background: var(--surface); border-color: var(--line); }
+.dockText { color: var(--secondary); }
+
+@media (min-width: 640px) {
+    .sheet { inset: 0; margin: auto; height: fit-content; max-width: min(46rem, calc(100vw - 3rem)); border-radius: 1.5rem; padding: 1rem 1.5rem 1.5rem; }
+    .sheetBody { grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); gap: 1.6rem; padding-top: .85rem; }
+    .largeArt { width: min(100%, 17rem); }
+}
+
+@media (max-height: 680px) and (max-width: 639px) {
+    .largeArt { width: min(49vw, 10.5rem); }
+    .sheetBody { gap: .65rem; }
+}

@@ -148,7 +148,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                     <div className={styles.previewContent}>
                         <p className={styles.kicker}>Player preview</p>
                         <h2 id="coming-soon">The first episode is coming soon</h2>
-                        <PodcastLaunchPreview />
+                        <PodcastLaunchPreview title={settings.title} cover={settings.cover} />
                     </div>
                 </section>}
 
