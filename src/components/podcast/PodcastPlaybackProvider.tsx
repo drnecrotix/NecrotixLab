@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronUp, Headphones, Pause, Play, RotateCcw, RotateCw, X } from 'lucide-react';
@@ -246,9 +246,11 @@ export function PodcastPlaybackProvider({ children }: { children: ReactNode }) {
         catch { /* Platform support varies. */ }
     }, [active, admin, playing]);
 
+    const controls = useMemo(() => ({ active, playing, error, toggle, pause, openPlayer }),
+        [active, playing, error, toggle, pause, openPlayer]);
     const progress = duration > 0 ? position / duration : 0;
     return (
-        <PlaybackContext.Provider value={{ active, playing, error, toggle, pause, openPlayer }}>
+        <PlaybackContext.Provider value={controls}>
             {children}
             <audio
                 ref={audio}

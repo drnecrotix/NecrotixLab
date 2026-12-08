@@ -6,8 +6,9 @@ import { FeatureInDevelopment } from '@/components/layout/FeatureInDevelopment';
 import { loadPodcastSettings, loadPodcastEpisodes } from '@/lib/podcast-server';
 import { DEFAULT_PODCAST_TITLE } from '@/lib/podcast-content';
 import { getPublicSiteUrl } from '@/lib/social-metadata';
-import { ArrowDown, ArrowRight, ArrowUpRight, Headphones, Search } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronRight, Clock3, Headphones, MessageSquare, Search } from 'lucide-react';
 import { PodcastPlayer } from '@/components/podcast/PodcastPlayer';
+import { PodcastEpisodePlayButton } from '@/components/podcast/PodcastEpisodePlayButton';
 import styles from './podcast.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -62,6 +63,15 @@ function NightArtwork() {
     );
 }
 
+function EpisodeMeta({ category, date, duration }: { category: string; date: string; duration: string }) {
+    if (!category && !date && !duration) return null;
+    return <p className={styles.episodeMeta}>
+        {category && <span className={styles.category}>{category}</span>}
+        {date && <time dateTime={date}>{date}</time>}
+        {duration && <span><Clock3 size={13} aria-hidden="true" />{duration}</span>}
+    </p>;
+}
+
 export async function generateMetadata(): Promise<Metadata> {
     const access = await getManagedPageAccessSettings();
     if (!isManagedPagePublic(access, 'podcast')) return { robots: { index: false, follow: false } };
@@ -84,7 +94,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
     const featuredCover = latest?.cover || settings.cover;
     const episodeCount = episodes.length;
     return (
-        <main className="min-h-screen bg-background px-4 pb-20 pt-24 text-foreground sm:px-8 md:pt-32">
+        <main className={styles.podcastPage + " min-h-screen bg-background px-4 pb-20 pt-24 text-foreground sm:px-8 md:pt-32"}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
             <div className="mx-auto max-w-6xl space-y-8 sm:space-y-12">
                 <header className={styles.hero}>
@@ -115,15 +125,15 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                     {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className={styles.coverImage} /> : <NightArtwork />}
                 </header>
 
-                {latest ? <section id="featured" aria-labelledby="featured-title" className="scroll-mt-24 rounded-3xl border border-foreground/10 bg-foreground/[0.03] p-5 sm:p-8">
-                    <div className="grid items-start gap-5 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-7">
+                {latest ? <section id="featured" aria-labelledby="featured-title" className={styles.featured + " scroll-mt-24"}>
+                    <div className="grid items-start gap-4 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-7">
                         {featuredCover ? <Image src={featuredCover} alt="" width={224} height={224} unoptimized className="aspect-square w-20 rounded-xl object-cover sm:w-28" /> :
                             <div aria-hidden="true" className="grid aspect-square w-20 place-items-center rounded-xl bg-foreground/[0.07] text-muted-foreground sm:w-28"><Headphones className="h-7 w-7" /></div>}
                         <div className="min-w-0 space-y-4">
                             <div>
                                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{latest.featured ? 'Featured episode' : 'Latest episode'}</p>
                                 <h2 id="featured-title" className="mt-2 break-words text-2xl font-semibold tracking-tight sm:text-4xl">{latest.title}</h2>
-                                <p className="mt-2 break-words text-sm text-muted-foreground">{[latest.category, latest.date, latest.duration].filter(Boolean).join(' · ')}</p>
+                                <EpisodeMeta {...latest} />
                             </div>
                             {latest.description && <p className="line-clamp-3 max-w-2xl whitespace-pre-line break-words leading-relaxed text-muted-foreground">{latest.description}</p>}
                             {(latest.audio || latest.youtube || latest.spotify) && <PodcastPlayer {...latest} cover={featuredCover} series={settings.title} persistent={podcastPublic} />}
@@ -132,8 +142,11 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                             </Link>
                         </div>
                     </div>
-                </section> : <section aria-labelledby="coming-soon" className={styles.prelaunch}>
-                    <p className={styles.kicker}>Before we go on air</p>
+                </section> : <section aria-labelledby="coming-soon" className={styles.launchNote}>
+                    <div className={styles.launchLabel}>
+                        <span className={styles.launchIcon}><MessageSquare aria-hidden="true" size={19} /></span>
+                        <p className={styles.kicker}>Before we go on air</p>
+                    </div>
                     <div>
                         <h2 id="coming-soon">What should we talk about first?</h2>
                         <p>A question you can’t shake, a topic worth debating, or a perspective you rarely hear. Send it in before the first episode.</p>
@@ -145,7 +158,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                         <h2 id="episodes-title" className="text-3xl font-semibold tracking-tight">Episodes</h2>
                         <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? 'episode' : 'episodes'}{filtered.length !== episodeCount && ' of ' + episodeCount}</p>
                     </div>
-                    {episodeCount > 1 && <form className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]" action="/podcast#episodes" role="search" aria-label="Episodes">
+                    {episodeCount > 1 && <form className={styles.filters} action="/podcast#episodes" role="search" aria-label="Episodes">
                         <label className="relative block min-w-0">
                             <span className="sr-only">Search episodes</span>
                             <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground" />
@@ -157,20 +170,22 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                         </select>}
                         <button className="min-h-11 rounded-xl bg-foreground px-5 text-sm font-semibold text-background hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">Filter</button>
                     </form>}
-                    {filtered.length > 0 ? <ul role="list" className="space-y-2.5">
+                    {filtered.length > 0 ? <ul role="list" className={styles.episodeList}>
                         {filtered.map(e => {
                             const cover = e.cover || settings.cover;
-                            return <li key={e.slug}>
-                                <Link href={'/podcast/' + e.slug} className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-3 transition-colors hover:border-foreground/30 hover:bg-foreground/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:gap-5 sm:p-4">
-                                    {cover ? <Image src={cover} alt="" width={144} height={144} unoptimized className="aspect-square w-14 rounded-lg object-cover sm:w-[4.5rem]" /> :
-                                        <span aria-hidden="true" className="grid aspect-square w-14 place-items-center rounded-lg bg-foreground/[0.07] text-muted-foreground sm:w-[4.5rem]"><Headphones className="h-5 w-5" /></span>}
-                                    <div className="min-w-0 space-y-1">
-                                        <h3 className="break-words font-semibold leading-snug sm:text-lg">{e.title}</h3>
-                                        <p className="break-words text-xs text-muted-foreground sm:text-sm">{[e.category, e.date, e.duration].filter(Boolean).join(' · ')}</p>
-                                        {e.description && <p className="hidden truncate text-sm text-muted-foreground sm:block">{e.description}</p>}
+                            const canPlay = podcastPublic && Boolean(e.audio);
+                            return <li key={e.slug} className={styles.episodeRow}>
+                                <Link href={'/podcast/' + e.slug} className={styles.episodeLink}>
+                                    {cover ? <Image src={cover} alt="" width={144} height={144} unoptimized className={styles.episodeCover} /> :
+                                        <span aria-hidden="true" className={styles.episodeCover + ' ' + styles.coverFallback}><Headphones size={20} /></span>}
+                                    <div className={styles.episodeText}>
+                                        <h3>{e.title}</h3>
+                                        <EpisodeMeta {...e} />
+                                        {e.description && <p className={styles.episodeSummary}>{e.description}</p>}
                                     </div>
-                                    <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full border border-foreground/15 text-muted-foreground group-hover:text-foreground sm:h-10 sm:w-10"><ArrowRight className="h-4 w-4" /></span>
+                                    {!canPlay && <ChevronRight className={styles.episodeArrow} aria-hidden="true" size={18} />}
                                 </Link>
+                                {canPlay && <PodcastEpisodePlayButton className={styles.episodePlay} track={{ slug: e.slug, title: e.title, audio: e.audio, cover, series: settings.title }} />}
                             </li>;
                         })}
                     </ul> : <div className="rounded-2xl border border-foreground/10 p-5 text-sm"><p>No episodes match these filters.</p>

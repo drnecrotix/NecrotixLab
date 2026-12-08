@@ -1,3 +1,17 @@
+.podcastPage {
+    --library-accent: #57337e;
+    --library-on-accent: #fff;
+    --library-surface: #f5f0f9;
+    --library-focus: #694195;
+}
+
+:global(.dark) .podcastPage {
+    --library-accent: #e4ceff;
+    --library-on-accent: #291640;
+    --library-surface: #191322;
+    --library-focus: #d7b6ff;
+}
+
 .hero {
     --studio-bg: #f0edf5;
     --studio-ink: #1d1429;
@@ -191,4 +205,99 @@
     }
 
     .prelaunch { grid-template-columns: minmax(0, 1fr); }
+}
+
+.featured, .launchNote {
+    border: 1px solid hsl(var(--foreground) / .16);
+    border-radius: 1rem;
+    background: var(--library-surface);
+    padding: clamp(1rem, 3vw, 2rem);
+}
+
+.launchNote {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 2fr);
+    gap: .75rem 1.6rem;
+    align-items: start;
+}
+
+.launchLabel { display: flex; align-items: center; gap: .65rem; }
+.launchLabel .kicker { padding: 0; }
+.launchIcon, .episodePlay {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    flex: none;
+    background: var(--library-accent);
+    color: var(--library-on-accent);
+}
+
+.launchIcon { width: 2rem; height: 2rem; }
+.launchNote h2 { font-size: clamp(1.3rem, 2.8vw, 2rem); font-weight: 680; letter-spacing: -.035em; line-height: 1.2; }
+.launchNote h2 + p { max-width: 55ch; margin-top: .5rem; color: hsl(var(--muted-foreground)); line-height: 1.6; }
+
+.filters { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .5rem; }
+.episodeList { border-block: 1px solid hsl(var(--foreground) / .16); }
+
+.episodeRow {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .6rem .5rem;
+}
+
+.episodeRow + .episodeRow { border-top: 1px solid hsl(var(--foreground) / .12); }
+
+.episodeLink {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    flex: 1;
+    align-items: center;
+    gap: .85rem;
+    border-radius: .4rem;
+}
+
+.episodeLink:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
+.episodeLink:focus-visible, .episodePlay:focus-visible { outline: 2px solid var(--library-focus); outline-offset: 3px; }
+
+.episodeCover {
+    width: clamp(3rem, 6vw, 4rem);
+    height: auto;
+    aspect-ratio: 1;
+    flex: none;
+    border-radius: .55rem;
+    object-fit: cover;
+}
+
+.coverFallback { display: grid; place-items: center; background: var(--library-surface); color: var(--library-accent); }
+.episodeText { flex: 1; min-width: 0; }
+.episodeText h3 { font-weight: 680; line-height: 1.23; overflow-wrap: anywhere; }
+.episodeArrow { flex: none; color: hsl(var(--muted-foreground)); }
+.episodePlay { width: 44px; height: 44px; }
+.episodePlay:hover { opacity: .84; }
+
+.episodeMeta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .2rem .55rem;
+    margin-top: .38rem;
+    color: hsl(var(--muted-foreground));
+    font-size: .75rem;
+    overflow-wrap: anywhere;
+}
+
+.episodeMeta span { display: inline-flex; align-items: center; gap: .25rem; min-width: 0; }
+.episodeMeta .category { border-radius: 100px; padding: .09rem .45rem; color: var(--library-accent); background: hsl(var(--foreground) / .06); font-weight: 650; }
+.episodeSummary { margin-top: .25rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: hsl(var(--muted-foreground)); font-size: .875rem; }
+
+@media (max-width: 640px) {
+    .launchNote { grid-template-columns: minmax(0, 1fr); }
+    .filters { grid-template-columns: minmax(0,1fr) auto; }
+    .filters label { grid-column: 1 / -1; }
+    .filters label + button { grid-column: 1 / -1; }
+    .episodeRow { padding-inline: .15rem; }
+    .episodeLink { gap: .55rem; }
+    .episodeSummary { display: none; }
 }
