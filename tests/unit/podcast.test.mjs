@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { episodeFilterHref, matchesEpisodeFilters, normalizePodcastSettings, normalizePodcastEpisode, podcastUrl, podcastImage, podcastYouTubeId, podcastEpisodeSlug, podcastIsPublished } from '../../src/lib/podcast-content.ts';
+import { normalizePodcastPlatforms, parsePodcastPlatformsField, podcastEpisodeDestination, MAX_PODCAST_PLATFORMS, episodeFilterHref, matchesEpisodeFilters, normalizePodcastSettings, normalizePodcastEpisode, podcastUrl, podcastImage, podcastYouTubeId, podcastEpisodeSlug, podcastIsPublished } from '../../src/lib/podcast-content.ts';
 
 test('Podcast is disabled by default and uses the existing CMS configuration model', () => {
     assert.equal(normalizePodcastSettings(null).enabled, false);
@@ -90,4 +90,50 @@ test('Switching category or clearing search preserves the other filter in the ep
     assert.equal(episodeFilterHref('', 'Technology'), '/podcast?category=Technology#episodes');
     assert.equal(episodeFilterHref('night'), '/podcast?q=night#episodes');
     assert.equal(episodeFilterHref(''), '/podcast#episodes');
+});
+
+test('Listening destinations preserve order and skip blank, invalid and duplicate URLs', () => {
+    const rows = [
+        { label: 'No link', url: '' }, { label: '', url: 'https://other.example/show' },
+        { label: 'Spotify', url: 'https://open.spotify.com/show/test', icon: 'spotify' },
+        { label: 'Repeats Spotify', url: 'https://open.spotify.com/show/test', icon: 'rss' },
+        { label: 'Unsafe', url: 'javascript:alert(1)' },
+        { label: 'Custom', url: 'https://podcast.example/show', icon: '../elsewhere' },
+    ];
+    const expected = [
+        { label: 'Spotify', url: 'https://open.spotify.com/show/test', icon: 'spotify' },
+        { label: 'Custom', url: 'https://podcast.example/show', icon: 'link' },
+    ];
+    assert.deepEqual(normalizePodcastPlatforms(rows), expected);
+    assert.deepEqual(parsePodcastPlatformsField(JSON.stringify(rows)), expected);
+    assert.equal(parsePodcastPlatformsField('{"broken":true}'), null);
+    assert.equal(parsePodcastPlatformsField('{'), null);
+    assert.equal(normalizePodcastPlatforms(Array.from({length: 55}, (_, i) => ({label: 'App ' + i, url: 'https://podcast.example/' + i}))).length, MAX_PODCAST_PLATFORMS);
+});
+
+test('Legacy podcast links carry over until the owner saves a platform list', () => {
+    const old = { spotify: 'https://open.spotify.com/show/test', rss: 'https://podcast.example/feed' };
+    assert.deepEqual(normalizePodcastSettings(old).platforms.map(row => row.icon), ['spotify', 'rss']);
+    assert.deepEqual(normalizePodcastSettings({ ...old, platforms: [] }).platforms, []);
+    assert.equal(normalizePodcastSettings({ ...old, platforms: [] }).rss, old.rss);
+    assert.equal(normalizePodcastSettings(old).layout, 'external');
+    assert.equal(normalizePodcastSettings({ layout: 'catalog' }).layout, 'catalog');
+});
+
+test('Landing text is editable and optional links reject unsafe values', () => {
+    const { landing } = normalizePodcastSettings({ landing: { eyebrow: '', listenHeading: 'Find the show', topics: 'Culture\nTechnology', showAbout: false, showEpisodes: false, photo: '/media/cover.webp', photoAlt: 'Seascape', contactUrl: '//not-local.example' } });
+    assert.equal(landing.eyebrow, '');
+    assert.equal(landing.listenHeading, 'Find the show');
+    assert.equal(landing.topics, 'Culture\nTechnology');
+    assert.equal(landing.showAbout, false);
+    assert.equal(landing.showEpisodes, false);
+    assert.equal(landing.photo, '/media/cover.webp');
+    assert.equal(landing.photoAlt, 'Seascape');
+    assert.equal(landing.contactUrl, '');
+});
+
+test('An external episode prefers the supplied platform URL and hides audio-only rows', () => {
+    assert.equal(podcastEpisodeDestination(normalizePodcastEpisode({ audio: 'https://podcast.example/raw.mp3' })), null);
+    assert.deepEqual(podcastEpisodeDestination(normalizePodcastEpisode({ externalUrl: 'https://podcast.example/one', externalLabel: 'Listen on Pocket Casts', spotify: 'https://open.spotify.com/episode/test' })), { label: 'Listen on Pocket Casts', url: 'https://podcast.example/one' });
+    assert.equal(podcastEpisodeDestination(normalizePodcastEpisode({ youtube: 'abcdefghijk' })).url, 'https://www.youtube.com/watch?v=abcdefghijk');
 });

@@ -7,10 +7,11 @@ import { FeatureInDevelopment } from '@/components/layout/FeatureInDevelopment';
 import { loadPodcastSettings, loadPodcastEpisodes } from '@/lib/podcast-server';
 import { DEFAULT_PODCAST_TITLE, episodeFilterHref, matchesEpisodeFilters } from '@/lib/podcast-content';
 import { getPublicSiteUrl } from '@/lib/social-metadata';
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronRight, Clock3, Headphones, Mic2, Rss, Search, Youtube } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronRight, Clock3, Headphones, Search } from 'lucide-react';
 import { PodcastPlayer } from '@/components/podcast/PodcastPlayer';
 import { PodcastEpisodePlayButton } from '@/components/podcast/PodcastEpisodePlayButton';
 import styles from './podcast.module.css';
+import { PodcastLanding } from './PodcastLanding';
 import { PodcastLaunchPreview } from './PodcastLaunchPreview';
 
 export const dynamic = 'force-dynamic';
@@ -51,12 +52,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
     const category = typeof params.category === 'string' ? params.category.slice(0, 80) : '';
     const categories = [...new Set(episodes.map(e => e.category).filter(Boolean))].sort();
     const filtered = episodes.filter(episode => matchesEpisodeFilters(episode, query, category));
-    const platforms = [
-        { label: 'Spotify', url: settings.spotify, icon: Headphones },
-        { label: 'YouTube', url: settings.youtube, icon: Youtube },
-        { label: 'Apple Podcasts', url: settings.apple, icon: Mic2 },
-        { label: 'RSS feed', url: settings.rss, icon: Rss },
-    ].filter(platform => platform.url);
+    const platforms = settings.platforms;
     const hasPlayableEpisodes = podcastPublic && episodes.some(episode => episode.audio);
     const description = settings.description.trim();
     const defaultAbout = settings.title === DEFAULT_PODCAST_TITLE
@@ -67,6 +63,12 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
     const featuredCover = latest?.cover || settings.cover;
     const episodeCount = episodes.length;
     const lead = filtered.find(episode => episode.slug === latest?.slug);
+    if (settings.layout === 'external') {
+        return <main className="min-h-screen bg-background px-4 pb-20 pt-24 text-foreground sm:px-8">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
+            <div className="mx-auto max-w-6xl"><PodcastLanding settings={settings} episodes={episodes} query={query} category={category} about={about} /></div>
+        </main>;
+    }
     return (
         <main className={styles.podcastPage + " min-h-screen bg-background px-4 pb-20 pt-24 text-foreground sm:px-8 md:pt-32"}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
@@ -95,18 +97,15 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                         <h2 id="podcast-about" className={styles.kicker}>About the show</h2>
                         <p>{about}</p>
                     </section>}
-                    <section className={styles.distribution} aria-labelledby="podcast-platforms">
+                    {(platforms.length > 0 || hasPlayableEpisodes) && <section className={styles.distribution} aria-labelledby="podcast-platforms">
                         <h2 id="podcast-platforms" className={styles.kicker}>Where to listen</h2>
                         {(platforms.length > 0 || hasPlayableEpisodes) && <nav aria-labelledby="podcast-platforms" className={styles.platforms}>
                             {hasPlayableEpisodes && <a href="#episodes"><Headphones aria-hidden="true" size={16} /> NecrotixLab</a>}
-                            {platforms.map(({ label, url, icon: Icon }) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">
-                                <Icon aria-hidden="true" size={16} /> {label}<ArrowUpRight aria-hidden="true" size={13} />
+                            {platforms.map(({ label, url }) => <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                                <Headphones aria-hidden="true" size={16} /> {label}<ArrowUpRight aria-hidden="true" size={13} />
                             </a>)}
                         </nav>}
-                        {platforms.length === 0 && <p>{latest
-                            ? (hasPlayableEpisodes ? 'No other platforms are listed yet.' : 'Open an episode to see its listening options.')
-                            : 'No public episodes or listening links yet. This is where the show links will appear.'}</p>}
-                    </section>
+                    </section>}
                 </header>
 
                 <div className={styles.catalog}>
