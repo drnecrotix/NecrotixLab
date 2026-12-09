@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
+import Form from 'next/form';
 import { getManagedPageAccessSettings, isManagedPagePublic, requireManagedPageAccess } from '@/lib/page-access';
 import { FeatureInDevelopment } from '@/components/layout/FeatureInDevelopment';
 import { loadPodcastSettings, loadPodcastEpisodes } from '@/lib/podcast-server';
-import { DEFAULT_PODCAST_TITLE } from '@/lib/podcast-content';
+import { DEFAULT_PODCAST_TITLE, episodeFilterHref, matchesEpisodeFilters } from '@/lib/podcast-content';
 import { getPublicSiteUrl } from '@/lib/social-metadata';
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronRight, Clock3, Headphones, Search } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronRight, Clock3, Headphones, Mic2, Rss, Search, Youtube } from 'lucide-react';
 import { PodcastPlayer } from '@/components/podcast/PodcastPlayer';
 import { PodcastEpisodePlayButton } from '@/components/podcast/PodcastEpisodePlayButton';
 import styles from './podcast.module.css';
@@ -86,19 +87,22 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
     if (!podcastPublic && !await requireManagedPageAccess('podcast')) return <FeatureInDevelopment />;
     const [settings, episodes, params] = await Promise.all([loadPodcastSettings(), loadPodcastEpisodes(), searchParams]);
     const latest = episodes.find(e => e.featured) || episodes[0];
-    const query = typeof params.q === 'string' ? params.q.slice(0, 200) : '';
+    const query = typeof params.q === 'string' ? params.q.trim().slice(0, 200) : '';
     const category = typeof params.category === 'string' ? params.category.slice(0, 80) : '';
     const categories = [...new Set(episodes.map(e => e.category).filter(Boolean))].sort();
-    const filtered = episodes.filter(e => (!category || e.category === category) && (!query || (e.title + ' ' + e.description + ' ' + e.category).toLowerCase().includes(query.toLowerCase())));
-    const platforms = [['Spotify', settings.spotify], ['YouTube', settings.youtube], ['Apple Podcasts', settings.apple], ['RSS feed', settings.rss]].filter(([, url]) => url);
+    const filtered = episodes.filter(episode => matchesEpisodeFilters(episode, query, category));
+    const platforms = [
+        { label: 'Spotify', url: settings.spotify, icon: Headphones },
+        { label: 'YouTube', url: settings.youtube, icon: Youtube },
+        { label: 'Apple Podcasts', url: settings.apple, icon: Mic2 },
+        { label: 'RSS feed', url: settings.rss, icon: Rss },
+    ].filter(platform => platform.url);
     const hasPlayableEpisodes = podcastPublic && episodes.some(episode => episode.audio);
     const description = settings.description.trim();
-    const shortDescription = description.length > 200 ? description.slice(0, 200).replace(/\s+\S*$/, '') + '…' : description;
     const defaultAbout = settings.title === DEFAULT_PODCAST_TITLE
-        ? 'Necrotix Night is about what happens when technology leaves the screen and becomes part of everyday life. It follows the questions behind the tools: who gets to shape them, how they change our habits, and what we stop noticing along the way.'
+        ? 'Necrotix Night is an independent podcast about technology and the way we live with it. The focus isn’t on product news or tutorials, but on the questions behind the tools: what earns our attention, who shapes the spaces we spend time in, and how life online changes the way we relate to each other.'
         : '';
     const about = settings.about || defaultAbout;
-    const fullDescription = shortDescription !== description ? description : '';
     const schema = { '@context': 'https://schema.org', '@type': 'PodcastSeries', name: settings.title, description: settings.description, url: getPublicSiteUrl() + '/podcast', author: { '@type': 'Person', name: settings.host } };
     const featuredCover = latest?.cover || settings.cover;
     const episodeCount = episodes.length;
@@ -112,45 +116,41 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                     <div className={styles.intro}>
                         <div className={styles.seriesLine}>
                             <p>NecrotixLab / Podcast</p>
-                            {!latest && <p className={styles.status}>First episode coming soon</p>}
+                            {!latest && <p className={styles.status}>Before the first episode</p>}
                         </div>
                         <h1 className={styles.title}>
                             {settings.title === DEFAULT_PODCAST_TITLE ? <>Necrotix{' '}<em>Night</em></> : settings.title}
                         </h1>
                         {settings.host && <p className={styles.host}>Hosted by <strong>{settings.host}</strong></p>}
-                        {shortDescription && <p className={styles.description}>{shortDescription}</p>}
-                        {(about || fullDescription) && <details className={styles.about}>
-                            <summary>About the show</summary>
-                            {fullDescription && <p>{fullDescription}</p>}
-                            {about && <p>{about}</p>}
-                        </details>}
+                        {description && <p className={styles.description}>{description}</p>}
+                        {about && <section className={styles.about} aria-labelledby="podcast-about">
+                            <h2 id="podcast-about" className={styles.kicker}>About the show</h2>
+                            <p>{about}</p>
+                        </section>}
                         <div className={styles.actions}>
-                            {latest ? <>
-                                <a href="#featured" className={styles.primary + ' ' + styles.mobileOnly}>
-                                    <Headphones aria-hidden="true" size={17} /> {latest.featured ? 'Featured episode' : 'Latest episode'}
-                                </a>
-                                <a href="#episodes" className={styles.secondary + ' ' + styles.mobileOnly}>Browse episodes <ArrowDown aria-hidden="true" size={16} /></a>
-                                <Link href="/contact" className={styles.primary + ' ' + styles.desktopOnly}>Suggest a topic <ArrowUpRight aria-hidden="true" size={16} /></Link>
-                            </> : <Link href="/contact" className={styles.primary}>Suggest a topic <ArrowUpRight aria-hidden="true" size={16} /></Link>}
+                            {latest && <a href="#episodes" className={styles.primary}>
+                                Browse episodes <ArrowDown aria-hidden="true" size={16} />
+                            </a>}
+                            <Link href="/contact" className={latest ? styles.secondary : styles.primary}>Suggest a topic <ArrowUpRight aria-hidden="true" size={16} /></Link>
                         </div>
                     </div>
                     {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className={styles.coverImage} /> : <NightArtwork />}
                     <section className={styles.distribution} aria-labelledby="podcast-platforms">
                         <h2 id="podcast-platforms" className={styles.kicker}>Where to listen</h2>
                         {(platforms.length > 0 || hasPlayableEpisodes) && <nav aria-labelledby="podcast-platforms" className={styles.platforms}>
-                            {hasPlayableEpisodes && <a href="#episodes">On NecrotixLab</a>}
-                            {platforms.map(([label, url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">
-                                {label}<ArrowUpRight aria-hidden="true" size={13} />
+                            {hasPlayableEpisodes && <a href="#episodes"><Headphones aria-hidden="true" size={16} /> NecrotixLab</a>}
+                            {platforms.map(({ label, url, icon: Icon }) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">
+                                <Icon aria-hidden="true" size={16} /> {label}<ArrowUpRight aria-hidden="true" size={13} />
                             </a>)}
                         </nav>}
                         {platforms.length === 0 && <p>{latest
-                            ? (hasPlayableEpisodes ? 'External links will appear when available.' : 'Open an episode to see its listening options.')
-                            : 'Platform links will appear here when available.'}</p>}
+                            ? (hasPlayableEpisodes ? 'No other platforms are listed yet.' : 'Open an episode to see its listening options.')
+                            : 'No public episodes or listening links yet. This is where the show links will appear.'}</p>}
                     </section>
                 </header>
 
                 <div className={styles.catalog}>
-                {latest ? <section id="featured" aria-labelledby="featured-title" className={styles.featured + " scroll-mt-24"}>
+                {latest ? lead && <section id="featured" aria-labelledby="featured-title" className={styles.featured + " scroll-mt-24"}>
                     <div className="grid items-start gap-4 sm:grid-cols-[112px_minmax(0,1fr)] sm:gap-7">
                         {featuredCover ? <Image src={featuredCover} alt="" width={224} height={224} unoptimized className="aspect-square w-20 rounded-xl object-cover sm:w-28" /> :
                             <div aria-hidden="true" className={styles.coverFallback + " aspect-square w-20 rounded-xl sm:w-28"} />}
@@ -168,15 +168,10 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                         </div>
                     </div>
                 </section> : <section aria-labelledby="coming-soon" className={styles.launchNote}>
-                    <div className={styles.emptyHeading} aria-hidden="true">
-                        <span className={styles.kicker}>Listen</span>
-                        <span>Episodes</span>
-                    </div>
-                    <span aria-hidden="true" className={styles.coverFallback + ' ' + styles.previewCover} />
                     <div className={styles.previewContent}>
-                        <p className={styles.kicker}>Player preview</p>
+                        <p className={styles.kicker}>Episodes / Before launch</p>
                         <h2 id="coming-soon">The first episode is coming soon</h2>
-                        <p className={styles.previewIntro}>You can try the player now. There’s no audio to stream just yet.</p>
+                        <p className={styles.previewIntro}>Nothing to stream yet. You can still try the player.</p>
                         <PodcastLaunchPreview title={settings.title} cover={settings.cover} />
                     </div>
                 </section>}
@@ -186,18 +181,20 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                         <h2 id="episodes-title" className="text-3xl font-semibold tracking-tight">Episodes</h2>
                         <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? 'episode' : 'episodes'}{filtered.length !== episodeCount && ' of ' + episodeCount}</p>
                     </div>
-                    {episodeCount > 1 && <form className={styles.filters} action="/podcast#episodes" role="search" aria-label="Episodes">
-                        <label className="relative block min-w-0">
+                    <Form className={styles.filters} action="/podcast#episodes" role="search" aria-label="Episodes" key={query + '|' + category}>
+                        {category && <input type="hidden" name="category" value={category} />}
+                        <label className={styles.searchLabel}>
                             <span className="sr-only">Search episodes</span>
-                            <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground" />
-                            <input name="q" type="search" maxLength={200} placeholder="Search episodes" defaultValue={query} className="h-11 w-full rounded-xl border border-foreground/20 bg-background pl-10 pr-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" />
+                            <Search aria-hidden="true" size={18} />
+                            <input name="q" type="search" maxLength={200} placeholder="Search episodes" defaultValue={query} />
                         </label>
-                        {categories.length > 0 && <select name="category" aria-label="Category" defaultValue={category} className="h-11 w-full min-w-0 max-w-full rounded-xl border border-foreground/20 bg-background px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:max-w-[15rem]">
-                            <option value="">All categories</option>
-                            {categories.map(c => <option key={c} value={c}>{c}</option>)}
-                        </select>}
-                        <button className="min-h-11 rounded-xl bg-foreground px-5 text-sm font-semibold text-background hover:opacity-85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">Filter</button>
-                    </form>}
+                        <button className={styles.searchButton}>Search</button>
+                        {query && <Link href={episodeFilterHref('', category)} className={styles.clearSearch}>Clear search</Link>}
+                    </Form>
+                    {categories.length > 0 && <nav className={styles.categoryFilters} aria-label="Episode categories">
+                        <Link href={episodeFilterHref(query)} aria-current={!category ? 'true' : undefined}>All episodes</Link>
+                        {categories.map(c => <Link key={c} href={episodeFilterHref(query, c)} aria-current={category === c ? 'true' : undefined}>{c}</Link>)}
+                    </nav>}
                     {lead && <article aria-labelledby="lead-episode-title" className={styles.desktopLead}>
                         {featuredCover ? <Image src={featuredCover} alt="" width={320} height={320} unoptimized className={styles.leadCover} /> :
                             <span aria-hidden="true" className={styles.leadCover + ' ' + styles.coverFallback} />}

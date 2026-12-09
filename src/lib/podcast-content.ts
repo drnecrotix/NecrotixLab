@@ -104,3 +104,17 @@ export function podcastEpisodeSlug(value: string) {
 export function podcastIsPublished(episode: ReturnType<typeof normalizePodcastEpisode>, now = new Date()) {
     return episode.published && Boolean(episode.title) && (!episode.date || episode.date <= now.toISOString().slice(0, 10));
 }
+
+export function episodeFilterHref(query: string, category = '') {
+    const params = new URLSearchParams();
+    if (query) params.set('q', query);
+    if (category) params.set('category', category);
+    const search = params.toString();
+    return '/podcast' + (search ? '?' + search : '') + '#episodes';
+}
+
+export function matchesEpisodeFilters(episode: { title: string; description: string; category: string }, query: string, category: string) {
+    if (category && episode.category !== category) return false;
+    const searchText = [episode.title, episode.description, episode.category].join(' ').normalize('NFC').toLowerCase();
+    return query.normalize('NFC').trim().toLowerCase().split(/\s+/).every(word => searchText.includes(word));
+}

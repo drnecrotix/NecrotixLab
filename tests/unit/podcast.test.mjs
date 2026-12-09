@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizePodcastSettings, normalizePodcastEpisode, podcastUrl, podcastImage, podcastYouTubeId, podcastEpisodeSlug, podcastIsPublished } from '../../src/lib/podcast-content.ts';
+import { episodeFilterHref, matchesEpisodeFilters, normalizePodcastSettings, normalizePodcastEpisode, podcastUrl, podcastImage, podcastYouTubeId, podcastEpisodeSlug, podcastIsPublished } from '../../src/lib/podcast-content.ts';
 
 test('Podcast is disabled by default and uses the existing CMS configuration model', () => {
     assert.equal(normalizePodcastSettings(null).enabled, false);
@@ -75,4 +75,19 @@ test('Threads banner is opt-in and accepts only valid HTTPS Threads profile URLs
         assert.equal(normalizePodcastSettings({ threadsUrl: url }).threadsUrl, '');
     }
     assert.equal(normalizePodcastSettings({ threadsUrl: 'https://www.threads.net/@creator' }).threadsUrl, 'https://www.threads.net/@creator');
+});
+
+test('Episode text search is Unicode-normalized and combines with the exact selected category', () => {
+    const episode = { title: 'Café at night', description: 'A conversation about attention', category: 'Culture & Society' };
+    assert.equal(matchesEpisodeFilters(episode, '  ATTENTION   cafe\u0301  ', 'Culture & Society'), true);
+    assert.equal(matchesEpisodeFilters(episode, 'attention', 'Culture'), false);
+    assert.equal(matchesEpisodeFilters(episode, 'missing night', ''), false);
+    assert.equal(matchesEpisodeFilters(episode, '', ''), true);
+});
+
+test('Switching category or clearing search preserves the other filter in the episode URL', () => {
+    assert.equal(episodeFilterHref('late night', 'Culture & Society'), '/podcast?q=late+night&category=Culture+%26+Society#episodes');
+    assert.equal(episodeFilterHref('', 'Technology'), '/podcast?category=Technology#episodes');
+    assert.equal(episodeFilterHref('night'), '/podcast?q=night#episodes');
+    assert.equal(episodeFilterHref(''), '/podcast#episodes');
 });

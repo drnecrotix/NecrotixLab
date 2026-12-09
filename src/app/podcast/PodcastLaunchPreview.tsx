@@ -26,9 +26,6 @@ export function PodcastLaunchPreview({ title, cover }: { title: string; cover?: 
     }
 
     return <>
-        <div className={styles.previewTimeline} aria-hidden="true">
-            <span>0:00</span><span className={styles.previewTrack} /><span>—:—</span>
-        </div>
         <div className={styles.previewActions}>
             <button type="button" className={styles.episodePlay} onClick={() => showUnavailableMessage('inline')}>
                 <Play size={14} fill="currentColor" aria-hidden="true" /> Play
