@@ -44,6 +44,16 @@ export function podcastThreadsUrl(value: unknown): string {
     return url.origin + url.pathname;
 }
 
+export function podcastRevolutUrl(value: unknown): string {
+    const safe = podcastUrl(value);
+    if (!safe) return '';
+    const url = new URL(safe);
+    if (url.port) return '';
+    if (url.hostname === 'revolut.me' && /^\/[A-Za-z0-9._-]+(?:\/[^/]+)*\/?$/.test(url.pathname)) return url.href;
+    if (url.hostname === 'checkout.revolut.com' && /^\/payment-link\/[A-Za-z0-9-]+\/?$/.test(url.pathname)) return url.href;
+    return '';
+}
+
 export const DEFAULT_PODCAST_TITLE = 'Necrotix Night';
 
 export const PODCAST_PLATFORM_ICONS = ['spotify', 'youtube', 'podcast', 'rss', 'soundcloud', 'amazon', 'link'] as const;
@@ -99,6 +109,7 @@ function normalizePodcastLanding(value: unknown, title: string) {
         : title === DEFAULT_PODCAST_TITLE ? 'Technology\nPsychology\nOnline culture' : '';
     return {
         ...headings,
+        donateUrl: podcastRevolutUrl(row.donateUrl),
         photo: podcastImage(row.photo),
         photoAlt: podcastText(row.photoAlt, 200),
         photoCredit: podcastText(row.photoCredit, 120),

@@ -55,10 +55,6 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
     const platforms = settings.platforms;
     const hasPlayableEpisodes = podcastPublic && episodes.some(episode => episode.audio);
     const description = settings.description.trim();
-    const defaultAbout = settings.title === DEFAULT_PODCAST_TITLE
-        ? 'Necrotix Night looks at how the internet changes what we pay attention to, who we trust, and how we relate to each other. It’s less about what the tools can do and more about what using them does to us.'
-        : '';
-    const about = settings.about || defaultAbout;
     const schema = { '@context': 'https://schema.org', '@type': 'PodcastSeries', name: settings.title, description: settings.description, url: getPublicSiteUrl() + '/podcast', author: { '@type': 'Person', name: settings.host } };
     const featuredCover = latest?.cover || settings.cover;
     const episodeCount = episodes.length;
@@ -66,7 +62,7 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
     if (settings.layout === 'external') {
         return <main className="min-h-screen bg-background px-4 pb-20 pt-24 text-foreground sm:px-8">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
-            <div className="mx-auto max-w-6xl"><PodcastLanding settings={settings} episodes={episodes} query={query} category={category} about={about} /></div>
+            <div className="mx-auto max-w-6xl"><PodcastLanding settings={settings} episodes={episodes} query={query} category={category} /></div>
         </main>;
     }
     return (
@@ -90,13 +86,11 @@ export default async function PodcastPage({ searchParams }: { searchParams: Prom
                                 Browse episodes <ArrowDown aria-hidden="true" size={16} />
                             </a>}
                             <Link href="/contact" className={latest ? styles.secondary : styles.primary}>Suggest a topic <ArrowUpRight aria-hidden="true" size={16} /></Link>
+                            {settings.landing.donateUrl && <a className={styles.secondary} href={settings.landing.donateUrl} target="_blank" rel="noopener noreferrer">Donate via Revolut <ArrowUpRight aria-hidden="true" size={16} /></a>}
                         </div>
                     </div>
                     {settings.cover ? <Image src={settings.cover} alt="" width={448} height={448} unoptimized priority className={styles.coverImage} /> : <ShowCover night={settings.title === DEFAULT_PODCAST_TITLE} />}
-                    {about && <section className={styles.about} aria-labelledby="podcast-about">
-                        <h2 id="podcast-about" className={styles.kicker}>About the show</h2>
-                        <p>{about}</p>
-                    </section>}
+
                     {(platforms.length > 0 || hasPlayableEpisodes) && <section className={styles.distribution} aria-labelledby="podcast-platforms">
                         <h2 id="podcast-platforms" className={styles.kicker}>Where to listen</h2>
                         {(platforms.length > 0 || hasPlayableEpisodes) && <nav aria-labelledby="podcast-platforms" className={styles.platforms}>

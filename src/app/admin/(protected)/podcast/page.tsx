@@ -26,7 +26,7 @@ export default async function PodcastAdmin({ searchParams }: { searchParams: Pro
     const [settings, episodes, params, access] = await Promise.all([loadPodcastSettings(), loadPodcastEpisodes(false), searchParams, getManagedPageAccessSettings()]);
     const edit = episodes.find((episode) => episode.slug === params.edit);
     const episode = edit || normalizePodcastEpisode(null);
-    const errors: Record<string, string> = { platforms: 'Listening platforms could not be saved. Check their links and try again.', invalid: 'Invalid episode.', required: 'A title and at least one valid listening link are required.', rss: 'RSS import failed. Check the original Spotify/Anchor feed URL; redirects and oversized feeds are not accepted.' };
+    const errors: Record<string, string> = { revolut: 'Enter a valid HTTPS Revolut.me or Revolut Checkout payment link.', platforms: 'Listening platforms could not be saved. Check their links and try again.', invalid: 'Invalid episode.', required: 'A title and at least one valid listening link are required.', rss: 'RSS import failed. Check the original Spotify/Anchor feed URL; redirects and oversized feeds are not accepted.' };
     const message = params.error ? errors[params.error] || 'Unable to save.' : params.saved ? 'Podcast saved.' : params.imported !== undefined ? 'New draft episodes: ' + params.imported : undefined;
     return <div className="mx-auto max-w-6xl space-y-6">
         <StatusToast type={params.error ? 'error' : message ? 'success' : undefined} message={message} />
@@ -49,7 +49,6 @@ export default async function PodcastAdmin({ searchParams }: { searchParams: Pro
                 <Field name="rss" label="Original Spotify / Anchor RSS feed for importing" value={settings.rss} />
             </div>
             <Field name="description" label="Short description" value={settings.description} multiline />
-            <Field name="about" label="About text" value={settings.about} multiline />
             <PodcastPlatformEditor key={JSON.stringify(settings.platforms)} initial={settings.platforms} />
             <fieldset className="space-y-4 rounded-xl border border-foreground/10 p-4">
                 <legend className="px-2 text-sm font-semibold">Landing page content</legend>
@@ -61,17 +60,14 @@ export default async function PodcastAdmin({ searchParams }: { searchParams: Pro
                     <Field name="landing.photoCredit" label="Photo credit" value={settings.landing.photoCredit} />
                     <Field name="landing.listenHeading" label="Listening section title" value={settings.landing.listenHeading} />
                     <Field name="landing.listenIntro" label="Listening section intro" value={settings.landing.listenIntro} />
-                    <Field name="landing.aboutLabel" label="About section label" value={settings.landing.aboutLabel} />
-                    <Field name="landing.aboutHeading" label="About section headline" value={settings.landing.aboutHeading} />
-                    <Field name="landing.topicsHeading" label="Topics label" value={settings.landing.topicsHeading} />
                     <Field name="landing.episodesHeading" label="Episodes section title" value={settings.landing.episodesHeading} />
                     <Field name="landing.emptyTitle" label="Headline when no episodes are available" value={settings.landing.emptyTitle} />
                     <Field name="landing.contactLabel" label="Contact button label" value={settings.landing.contactLabel} />
                     <Field name="landing.contactUrl" label="Contact button URL or local path" value={settings.landing.contactUrl} />
                 </div>
-                <Field name="landing.topics" label="Topics, one per line" value={settings.landing.topics} multiline />
+                <Field name="landing.donateUrl" label="Donate · Revolut payment link" value={settings.landing.donateUrl} />
+                <p className="text-xs text-muted-foreground">Paste your personal Revolut.me link or a Revolut Checkout payment link. Leave it empty to hide Donate.</p>
                 <Field name="landing.emptyDescription" label="Text when no episodes are available" value={settings.landing.emptyDescription} multiline />
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="landing.showAbout" defaultChecked={settings.landing.showAbout} /> Show About and topics</label>
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="landing.showEpisodes" defaultChecked={settings.landing.showEpisodes} /> Show the episode list or launch message</label>
             </fieldset>
             <p className="text-xs text-muted-foreground">Administrators can preview the page in Admin only mode before saving any settings or episodes. Public navigation is manual; add /podcast through Navigation when ready.</p>

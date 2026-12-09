@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizePodcastPlatforms, parsePodcastPlatformsField, podcastEpisodeDestination, MAX_PODCAST_PLATFORMS, episodeFilterHref, matchesEpisodeFilters, normalizePodcastSettings, normalizePodcastEpisode, podcastUrl, podcastImage, podcastYouTubeId, podcastEpisodeSlug, podcastIsPublished } from '../../src/lib/podcast-content.ts';
+import { podcastRevolutUrl, normalizePodcastPlatforms, parsePodcastPlatformsField, podcastEpisodeDestination, MAX_PODCAST_PLATFORMS, episodeFilterHref, matchesEpisodeFilters, normalizePodcastSettings, normalizePodcastEpisode, podcastUrl, podcastImage, podcastYouTubeId, podcastEpisodeSlug, podcastIsPublished } from '../../src/lib/podcast-content.ts';
 
 test('Podcast is disabled by default and uses the existing CMS configuration model', () => {
     assert.equal(normalizePodcastSettings(null).enabled, false);
@@ -136,4 +136,16 @@ test('An external episode prefers the supplied platform URL and hides audio-only
     assert.equal(podcastEpisodeDestination(normalizePodcastEpisode({ audio: 'https://podcast.example/raw.mp3' })), null);
     assert.deepEqual(podcastEpisodeDestination(normalizePodcastEpisode({ externalUrl: 'https://podcast.example/one', externalLabel: 'Listen on Pocket Casts', spotify: 'https://open.spotify.com/episode/test' })), { label: 'Listen on Pocket Casts', url: 'https://podcast.example/one' });
     assert.equal(podcastEpisodeDestination(normalizePodcastEpisode({ youtube: 'abcdefghijk' })).url, 'https://www.youtube.com/watch?v=abcdefghijk');
+});
+
+test('The optional Revolut payment link accepts trusted HTTPS destinations only', () => {
+    const personal = 'https://revolut.me/necrotix_test';
+    const checkout = 'https://checkout.revolut.com/payment-link/0adc0e3c-ab44-4f33-bcc0-534ded7354ce';
+    assert.equal(podcastRevolutUrl(personal), personal);
+    assert.equal(podcastRevolutUrl(checkout), checkout);
+    for (const url of ['', 'https://revolut.me/', 'http://revolut.me/necrotix', 'https://revolut.me.example.org/necrotix', 'https://revolut.me:8443/necrotix', 'https://checkout.revolut.com/', 'https://other.example/donate', 'https://user:pass@revolut.me/necrotix']) {
+        assert.equal(podcastRevolutUrl(url), '');
+    }
+    assert.equal(normalizePodcastSettings(null).landing.donateUrl, '');
+    assert.equal(normalizePodcastSettings({ landing: { donateUrl: personal } }).landing.donateUrl, personal);
 });

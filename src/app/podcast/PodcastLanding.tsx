@@ -11,16 +11,14 @@ function Icon({ name }: { name: string }) {
     return <span className={styles.icon} style={{ maskImage: 'url(/icons/podcast/' + name + '.svg)' }} aria-hidden="true" />;
 }
 
-export function PodcastLanding({ settings, episodes, query, category, about }: {
+export function PodcastLanding({ settings, episodes, query, category }: {
     settings: ReturnType<typeof normalizePodcastSettings>;
     episodes: Episode[];
     query: string;
     category: string;
-    about: string;
 }) {
     const { landing, platforms } = settings;
     const photo = landing.photo || settings.cover;
-    const topics = [...new Set(landing.topics.split('\n').map(topic => topic.trim()).filter(Boolean))].slice(0, 20);
     const external = episodes.flatMap(episode => {
         const destination = podcastEpisodeDestination(episode);
         return destination ? [{ ...episode, destination }] : [];
@@ -40,19 +38,14 @@ export function PodcastLanding({ settings, episodes, query, category, about }: {
     const contact = landing.contactLabel && landing.contactUrl
         ? <Link className={styles.contact} href={landing.contactUrl}><Icon name="comment-dots" /> {landing.contactLabel}</Link>
         : null;
-    const aboutPanel = landing.showAbout && (landing.aboutHeading || about || topics.length > 0) ? <section className={styles.about} aria-labelledby="podcast-about-title">
-            <div>
-                {landing.aboutLabel && <p className={styles.label}>{landing.aboutLabel}</p>}
-                <h2 id="podcast-about-title">{landing.aboutHeading || landing.aboutLabel || 'About the show'}</h2>
-                {about && <p className={styles.body}>{about}</p>}
-            </div>
-            {topics.length > 0 && <div className={styles.topics}>
-                {landing.topicsHeading && <p className={styles.label}>{landing.topicsHeading}</p>}
-                <ul role="list">{topics.map(topic => <li key={topic}>{topic}</li>)}</ul>
-            </div>}
-        </section> : null;
+    const donate = landing.donateUrl
+        ? <a className={styles.contact + ' ' + styles.donate} href={landing.donateUrl} target="_blank" rel="noopener noreferrer">
+            Donate via Revolut <Icon name="arrow-up-right-from-square" />
+        </a>
+        : null;
+    const actions = contact || donate ? <div className={styles.actions}>{contact}{donate}</div> : null;
     return <div className={styles.landing}>
-        <div className={styles.intro + (wide || (!platforms.length && !aboutPanel) ? ' ' + styles.introWide : '')}>
+        <div className={styles.intro + (wide || !platforms.length ? ' ' + styles.introWide : '')}>
             <header className={styles.show + (!photo ? ' ' + styles.noPhoto : '')}>
                 <div className={styles.showCopy}>
                     {landing.eyebrow && <p className={styles.label}>{landing.eyebrow}</p>}
@@ -65,7 +58,6 @@ export function PodcastLanding({ settings, episodes, query, category, about }: {
                     {landing.photoCredit && <figcaption>{landing.photoCredit}</figcaption>}
                 </figure>}
             </header>
-            {platforms.length === 0 && aboutPanel}
             {platforms.length > 0 && <section id="listen" aria-labelledby="podcast-listen-title" className={styles.listen + (wide ? ' ' + styles.listenWide : '')}>
                 <h2 id="podcast-listen-title" className={styles.sectionHeading}>{landing.listenHeading || 'Where to listen'}</h2>
                 {landing.listenIntro && <p>{landing.listenIntro}</p>}
@@ -76,8 +68,6 @@ export function PodcastLanding({ settings, episodes, query, category, about }: {
                 </details>}
             </section>}
         </div>
-
-        {platforms.length > 0 && aboutPanel}
 
         {landing.showEpisodes && <section id="episodes" className={styles.episodes} aria-labelledby="landing-episodes-title">
             {external.length > 0 ? <>
@@ -104,17 +94,17 @@ export function PodcastLanding({ settings, episodes, query, category, about }: {
                         <a className={styles.contact} href={episode.destination.url} target="_blank" rel="noopener noreferrer">{episode.destination.label}<Icon name="arrow-up-right-from-square" /></a>
                     </li>)}</ul>
                     : <p className={styles.body}>No episodes match these filters. <Link className={styles.clear} href="/podcast#episodes">Clear filters</Link></p>}
-                {contact && <div className={styles.followUp}>{contact}</div>}
+                {actions && <div className={styles.followUp}>{actions}</div>}
             </> : <div className={styles.launch}>
                 <div>
                     {landing.episodesHeading && <p className={styles.label}>{landing.episodesHeading}</p>}
                     <h2 id="landing-episodes-title">{landing.emptyTitle || landing.episodesHeading || 'Episodes'}</h2>
                     {landing.emptyDescription && <p className={styles.body}>{landing.emptyDescription}</p>}
                 </div>
-                {contact}
+                {actions}
             </div>}
         </section>}
-        {!landing.showEpisodes && contact && <div className={styles.followUp}>{contact}</div>}
+        {!landing.showEpisodes && actions}
 
         {settings.threadsBannerEnabled && settings.threadsUrl && <aside aria-label="Threads" className={styles.threads}>
             <div>

@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
-import { normalizePodcastSettings, parsePodcastPlatformsField, PODCAST_LANDING_COPY, normalizePodcastEpisode, PODCAST_CONFIG_SLUG, PODCAST_EPISODE_PREFIX, podcastEpisodeSlug } from '@/lib/podcast-content';
+import { normalizePodcastSettings, podcastRevolutUrl, parsePodcastPlatformsField, PODCAST_LANDING_COPY, normalizePodcastEpisode, PODCAST_CONFIG_SLUG, PODCAST_EPISODE_PREFIX, podcastEpisodeSlug } from '@/lib/podcast-content';
 import { fetchPodcastRss } from '@/lib/podcast-rss';
 import { loadPodcastSettings } from '@/lib/podcast-server';
 
@@ -26,11 +26,12 @@ export async function savePodcastSettings(form: FormData) {
     const submitted = Object.fromEntries(form.entries());
     const platforms = parsePodcastPlatformsField(form.get('platforms'));
     if (form.has('platforms') && platforms === null) redirect('/admin/podcast?error=platforms');
-    const landingKeys = [...Object.keys(PODCAST_LANDING_COPY), 'photo', 'photoAlt', 'photoCredit', 'contactUrl', 'topics'];
+    const donateUrl = form.get('landing.donateUrl');
+    if (typeof donateUrl === 'string' && donateUrl.trim() && !podcastRevolutUrl(donateUrl)) redirect('/admin/podcast?error=revolut');
+    const landingKeys = [...Object.keys(PODCAST_LANDING_COPY), 'photo', 'photoAlt', 'photoCredit', 'contactUrl', 'topics', 'donateUrl'];
     const landing = {
         ...current.landing,
         ...Object.fromEntries(landingKeys.filter(key => form.has('landing.' + key)).map(key => [key, form.get('landing.' + key)])),
-        showAbout: form.has('layout') ? form.has('landing.showAbout') : current.landing.showAbout,
         showEpisodes: form.has('layout') ? form.has('landing.showEpisodes') : current.landing.showEpisodes,
     };
     const content = normalizePodcastSettings({
