@@ -33,7 +33,7 @@ export function PodcastLanding({ settings, episodes, query, category, about }: {
     function platformList(items: typeof platforms) {
         return <ul role="list" className={styles.platforms}>{items.map(platform => <li key={platform.url}>
             <a href={platform.url} target="_blank" rel="noopener noreferrer">
-                <Icon name={platform.icon} /><span>{platform.label}</span><Icon name="arrow-up-right-from-square" />
+                <span className={styles.platformMark}><Icon name={platform.icon} /></span><span>{platform.label}</span><Icon name="arrow-up-right-from-square" />
             </a>
         </li>)}</ul>;
     }
@@ -61,17 +61,17 @@ export function PodcastLanding({ settings, episodes, query, category, about }: {
                     {settings.host && <p className={styles.host}>Hosted by <strong>{settings.host}</strong></p>}
                 </div>
                 {photo && <figure className={styles.photo}>
-                    <Image src={photo} alt={landing.photoAlt} fill sizes="(max-width: 760px) 45vw, 360px" priority unoptimized />
+                    <Image src={photo} alt={landing.photoAlt} fill sizes="(max-width: 530px) 29vw, (max-width: 1450px) 15vw, 220px" priority unoptimized />
                     {landing.photoCredit && <figcaption>{landing.photoCredit}</figcaption>}
                 </figure>}
             </header>
             {platforms.length === 0 && aboutPanel}
             {platforms.length > 0 && <section id="listen" aria-labelledby="podcast-listen-title" className={styles.listen + (wide ? ' ' + styles.listenWide : '')}>
-                <h2 id="podcast-listen-title">{landing.listenHeading || 'Where to listen'}</h2>
+                <h2 id="podcast-listen-title" className={styles.sectionHeading}>{landing.listenHeading || 'Where to listen'}</h2>
                 {landing.listenIntro && <p>{landing.listenIntro}</p>}
                 {platformList(primaryPlatforms)}
                 {morePlatforms.length > 0 && <details className={styles.morePlatforms}>
-                    <summary>More platforms ({morePlatforms.length})</summary>
+                    <summary><span className={styles.showMore}>More platforms ({morePlatforms.length})</span><span className={styles.showFewer}>Fewer platforms</span></summary>
                     {platformList(morePlatforms)}
                 </details>}
             </section>}
