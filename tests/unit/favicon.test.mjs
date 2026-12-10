@@ -7,8 +7,11 @@ test('same-site favicon metadata prioritizes a revisioned, compatible small icon
     const origin = 'https://necrotixlab.com';
     assert.equal(faviconSourceForSite(origin + image, origin), image);
     const first = browserFavicon(origin + image, '167', origin);
-    assert.equal(first.icon.length, 1);
+    assert.equal(first.icon.length, 2);
     assert.match(first.icon[0].url, /^\/favicon\.ico\?v=\w+$/);
+    assert.match(first.icon[1].url, /^\/browser-icon\.png\?v=\w+$/);
+    assert.equal(first.icon[1].type, 'image/png');
+    assert.notEqual(first.icon[1].url, browserFavicon(origin + image, '168', origin).icon[1].url);
     assert.equal(first.icon[0].type, 'image/x-icon');
     assert.match(first.icon[0].sizes, /48x48/);
     assert.notEqual(first.icon[0].url, browserFavicon(origin + image, '168', origin).icon[0].url);
@@ -21,8 +24,8 @@ test('favicon source rejects private, traversal and PWA endpoints', () => {
         '/uploads/a%5c..%5cx.svg', '//example.net/logo.png', 'https://example.net/logo.png', '/uploads/a.html']) {
         assert.equal(localFaviconSource(path), null, path);
     }
-    assert.equal(browserFavicon('https://example.com/pwa/icon/192.png').icon.length, 1);
-    assert.equal(browserFavicon('https://cdn.example.com/brand.svg').icon[1].url, 'https://cdn.example.com/brand.svg');
+    assert.equal(browserFavicon('https://example.com/pwa/icon/192.png').icon.length, 2);
+    assert.equal(browserFavicon('https://cdn.example.com/brand.svg').icon[2].url, 'https://cdn.example.com/brand.svg');
 });
 
 test('ICO directory advertises the supported frames and points to their PNG payloads', () => {

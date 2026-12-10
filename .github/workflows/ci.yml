@@ -217,7 +217,7 @@ jobs:
         run: |
           if [ "${{ matrix.project }}" = "mobile-small-chromium" ]; then
             npx playwright test tests/visual/public-routes.spec.ts --project=mobile-small-chromium --grep='/tools/(gcode-editor|svg-to-gcode|dxf-inspector|whois|video-download)'
-            npx playwright test tests/visual/admin-workspace.spec.ts --project=mobile-small-chromium
+            npx playwright test tests/visual/admin-workspace.spec.ts tests/visual/mobile-header-favicon.spec.ts --project=mobile-small-chromium
           else
             npx playwright test --project="${{ matrix.project }}"
           fi

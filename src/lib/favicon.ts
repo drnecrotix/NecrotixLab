@@ -1,5 +1,6 @@
 export const DEFAULT_FAVICON_ART = '/dr-necrotix-mark.svg';
 export const FAVICON_FRAME_SIZES = [16, 32, 48] as const;
+export const BROWSER_PNG_SIZE = 32;
 
 const IMAGE_EXTENSION = /\.(?:png|jpe?g|webp|svg|ico)$/i;
 
@@ -12,7 +13,7 @@ export function localFaviconSource(value: string) {
         if (parts.some(part => !part || part.startsWith('.'))) return null;
         // Only public root assets and the application's public media namespaces.
         if (parts.length > 1 && parts[0] !== 'uploads' && parts[0] !== 'media') return null;
-        if (/^\/(?:favicon\.ico|favicon\.svg)$/i.test(name)) return DEFAULT_FAVICON_ART;
+        if (/^\/(?:favicon\.ico|favicon\.svg|browser-icon\.png)$/i.test(name)) return DEFAULT_FAVICON_ART;
         return name;
     } catch { return null; }
 }
@@ -42,11 +43,13 @@ function stamp(value: string) {
 
 export function browserFavicon(value: string, revision = '', siteUrl = '') {
     const source = faviconSourceForSite(value, siteUrl);
-    const href = `/favicon.ico?v=${stamp(`ico-v1:${value}:${revision}`)}`;
+    const version = stamp(`browser-v2:${value}:${revision}`);
+    const href = `/favicon.ico?v=${version}`;
     const fallback = { url: href, type: 'image/x-icon', sizes: '16x16 32x32 48x48' };
+    const png = { url: `/browser-icon.png?v=${version}`, type: 'image/png', sizes: `${BROWSER_PNG_SIZE}x${BROWSER_PNG_SIZE}` };
     const external = browserOnlyFavicon(source);
     return {
-        icon: external ? [fallback, { url: external }] : [fallback],
+        icon: external ? [fallback, png, { url: external }] : [fallback, png],
         shortcut: [fallback],
     };
 }

@@ -105,6 +105,10 @@ const nextConfig = {
                 source: '/favicon.ico',
                 headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }],
             },
+            {
+                source: '/browser-icon.png',
+                headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }],
+            },
         ];
     },
     images: {
