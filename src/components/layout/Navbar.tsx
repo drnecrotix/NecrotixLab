@@ -124,11 +124,11 @@ export function Navbar() {
                 animate={!isPreloading && (isVisible || isMenuOpen) ? 'visible' : 'hidden'}
                 variants={{ visible: { y: 0, opacity: 1 }, hidden: { y: -100, opacity: 0 } }}
                 transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
-                className="pwa-hide-in-standalone fixed inset-x-0 top-0 z-[100]"
+                className={cn("pwa-hide-in-standalone fixed inset-x-0 top-0 z-[100]", isMenuOpen && "pointer-events-none")}
             >
                 <div className="mx-auto max-w-[1600px] px-6 py-4 md:px-12 md:py-6 lg:px-24">
                     <motion.div layout className={cn('flex items-center justify-between rounded-full transition-all duration-500', isScrolled ? 'glass-strong px-6 py-3' : 'py-2')}>
-                        <Link href={home.href} className="relative min-w-[120px] group"><Clock /></Link>
+                        <Link href={home.href} onClick={() => setIsMenuOpen(false)} className="pointer-events-auto relative min-w-[120px] group"><Clock /></Link>
 
                         <div className="hidden items-center gap-6 lg:flex">
                             {renderLink(home)}
@@ -153,10 +153,10 @@ export function Navbar() {
                             })}
                         </div>
 
-                        <div className="flex items-center gap-2 md:gap-3">
+                        <div className="pointer-events-auto flex items-center gap-2 md:gap-3">
                             {storeCartVisible ? <StoreCartMenu /> : null}
                             <AnimatedThemeToggler />
-                            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setIsMenuOpen((value) => !value)} className="rounded-full bg-muted/80 p-2 transition-colors hover:bg-muted md:p-2.5 lg:hidden" aria-label="Toggle menu">
+                            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setIsMenuOpen((value) => !value)} className="rounded-full bg-muted/80 p-2 transition-colors hover:bg-muted md:p-2.5 lg:hidden" aria-label="Toggle menu" aria-expanded={isMenuOpen} aria-controls={isMenuOpen ? 'mobile-header-menu' : undefined}>
                                 <AnimatePresence mode="wait" initial={false}>
                                     <motion.div key={isMenuOpen ? 'close' : 'menu'} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
                                         {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -170,9 +170,9 @@ export function Navbar() {
 
             <AnimatePresence>
                 {isMenuOpen && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[90] bg-background lg:hidden">
-                        <div className="flex h-full flex-col items-center justify-center overflow-y-auto py-24">
-                            <nav className="flex w-full max-w-md flex-col items-center gap-6 px-6">
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} id="mobile-header-menu" data-lenis-prevent className="pwa-hide-in-standalone fixed inset-0 z-[90] overflow-y-auto overscroll-contain bg-background lg:hidden">
+                        <div className="flex min-h-full flex-col items-center px-6 pb-10 pt-[max(7rem,calc(env(safe-area-inset-top)+6rem))]">
+                            <nav aria-label="Mobile header" className="my-auto flex w-full max-w-md flex-col items-center gap-6">
                                 {renderLink(home, true)}
                                 {desktopTopLevel.map((item) => {
                                     const children = childrenByParent.get(item.id) || [];

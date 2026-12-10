@@ -28,6 +28,12 @@ test('admin workspace reflows and preserves page settings through save', async (
         await route.fulfill({ response, json: { ...data, visitors: { items: [row], limit: 150 }, activity: { items: [row], total: 1, limit: 150 } } });
     });
 
+    await page.route('**/api/media', (route) => route.fulfill({ json: [{
+        id: 'favicon-fixture', fileName: 'Favicon fixture', mimeType: 'image/png',
+        url: '/uploads/2026-09-30/' + 'a'.repeat(220) + '.png',
+    }] }));
+    await page.route('**/uploads/2026-09-30/*.png', route => route.fulfill({ path: 'public/dr-necrotix-mark.svg', contentType: 'image/svg+xml' }));
+
     await page.goto('/admin/login');
     await page.getByLabel('Email').fill(email!);
     await page.getByLabel('Password').fill(password!);
@@ -59,6 +65,18 @@ test('admin workspace reflows and preserves page settings through save', async (
     await page.getByRole('button', { name: 'Toggle light and dark mode' }).click();
     await expect(page.locator('html')).not.toHaveClass(/(?:^|\s)dark(?:\s|$)/);
     const settings = main.getByRole('navigation', { name: 'Settings sections' });
+    await main.getByRole('button', { name: 'Select media' }).click();
+    await main.getByRole('button', { name: /Favicon fixture/ }).click();
+    await expect(main.getByRole('button', { name: 'Clear selection' })).toBeVisible();
+    for (const width of (narrow ? [320, 360, 390, 430] : [1440])) {
+        await page.setViewportSize({ width, height: 800 });
+        await expectNoOverflow(page);
+        const description = await main.getByRole('textbox', { name: 'Site description' }).boundingBox();
+        const select = await main.getByRole('button', { name: 'Select media' }).boundingBox();
+        expect(description!.x + description!.width).toBeLessThanOrEqual(width);
+        expect(select!.x + select!.width).toBeLessThanOrEqual(width);
+        await main.getByRole('button', { name: 'Select media' }).click({ trial: true });
+    }
     if (narrow) {
         await settings.getByRole('combobox', { name: 'Settings section' }).selectOption('access');
     } else {

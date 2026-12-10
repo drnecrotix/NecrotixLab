@@ -141,9 +141,9 @@ export function MediaPicker({ value = '', onChange, inputName, label = 'Media', 
 
     return (
         <div className="min-w-0 space-y-2 overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <span className="text-sm text-white/60">{label}</span>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex min-w-0 max-w-full flex-wrap gap-2">
                     {selected && (
                         <button type="button" onClick={clear} className="rounded-lg border border-red-500/20 px-3 py-1.5 text-xs text-red-300 hover:bg-red-500/10">Clear selection</button>
                     )}
