@@ -60,7 +60,9 @@ test('photo-backdrop story exports a readable card with a clickable article link
                 maxLevel = Math.max(maxLevel, zone.data[i], zone.data[i + 1], zone.data[i + 2]);
             }
             const levelAt = (x: number, y: number) => Math.max(...ctx.getImageData(x, y, 1, 1).data.slice(0, 3));
-            return { width: canvas.width, height: canvas.height, maxLevel, upper: levelAt(540, 100), lower: levelAt(540, 1900) };
+            const rowPeak = (y: number) => Math.max(...[90, 270, 450, 630, 810, 990].map(x => levelAt(x, y)));
+            const upper = Math.max(...[100, 320, 540].map(rowPeak));
+            return { width: canvas.width, height: canvas.height, maxLevel, upper, lower: rowPeak(1900) };
         });
         expect(bitmap).toMatchObject({ width: 1080, height: 1920 });
         expect(bitmap.maxLevel).toBeGreaterThan(200);
