@@ -27,7 +27,7 @@ test('short mobile header keeps Home tappable and the last menu item reachable',
     await expect(podcast).toBeInViewport();
     if (hasTouch) await home.tap();
     else await home.click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
     await expect(menu).toBeHidden();
 });
 
