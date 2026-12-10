@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { PrismaClient } from '@prisma/client';
 
-test('photo-backdrop story exports readable text and an unprinted link-sticker area', async ({ page, context, baseURL }, testInfo) => {
+test('photo-backdrop story exports a readable card with a clickable article link in the preview', async ({ page, context, baseURL }, testInfo) => {
     test.skip(!process.env.DATABASE_URL || !baseURL || new URL(baseURL).hostname !== '127.0.0.1', 'Run with an isolated visual-test database.');
     test.setTimeout(120_000);
     page.setDefaultTimeout(20_000);
     const prisma = new PrismaClient();
-    const slug = 'journal-story-preview-' + testInfo.workerIndex;
+    const slug = 'journal-story-preview-' + crypto.randomUUID();
     const title = 'The Quiet Between';
     const excerpt = 'Some memories never leave. They only learn to be quiet.';
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -36,13 +36,16 @@ test('photo-backdrop story exports readable text and an unprinted link-sticker a
         await page.evaluate(() => { (window as Window & { storyInk?: unknown[] }).storyInk = []; });
         await dialog.getByText('Photo backdrop', { exact: true }).click();
         await expect(dialog.getByRole('radio', { name: 'Photo backdrop' })).toBeChecked();
-        await expect(dialog.locator('[data-story-sticker-guide]')).toBeVisible();
+        const articleLink = dialog.getByRole('link', { name: 'READ THE ARTICLE' });
+        await expect(articleLink).toBeVisible();
+        await expect(articleLink).toHaveAttribute('href', baseURL + '/blog/' + slug);
+        await expect(articleLink).toHaveAttribute('target', '_blank');
         const preview = dialog.getByRole('img', { name: 'Story card preview' });
         const ink = await page.evaluate(() => (window as Window & { storyInk?: Array<{ text: string; y: number }> }).storyInk ?? []);
         expect(ink.map(({ text }) => text).join(' ')).toContain(excerpt);
         expect(ink.map(({ text }) => text)).toContain(title);
         expect(ink.map(({ text }) => text)).toContain('NecrotixLab.com');
-        expect(ink.every(({ y }) => y < 1515)).toBe(true);
+        expect(ink.filter(({ y }) => y >= 1515)).toEqual([{ text: 'READ THE ARTICLE', y: 1577.5 }]);
         const bitmap = await preview.evaluate(async (element) => {
             const image = element as HTMLImageElement;
             await image.decode();
@@ -56,10 +59,15 @@ test('photo-backdrop story exports readable text and an unprinted link-sticker a
             for (let i = 0; i < zone.data.length; i += 4) {
                 maxLevel = Math.max(maxLevel, zone.data[i], zone.data[i + 1], zone.data[i + 2]);
             }
-            return { width: canvas.width, height: canvas.height, maxLevel };
+            const levelAt = (x: number, y: number) => Math.max(...ctx.getImageData(x, y, 1, 1).data.slice(0, 3));
+            const rowPeak = (y: number) => Math.max(...[90, 270, 450, 630, 810, 990].map(x => levelAt(x, y)));
+            const upper = Math.max(...[100, 320, 540].map(rowPeak));
+            return { width: canvas.width, height: canvas.height, maxLevel, upper, lower: rowPeak(1900) };
         });
         expect(bitmap).toMatchObject({ width: 1080, height: 1920 });
-        expect(bitmap.maxLevel).toBeLessThan(32);
+        expect(bitmap.maxLevel).toBeGreaterThan(200);
+        expect(bitmap.upper).toBeGreaterThan(bitmap.lower);
+        expect(bitmap.lower).toBeLessThan(24);
 
         await dialog.getByRole('button', { name: 'Copy link for sticker' }).click();
         const linkButton = dialog.getByRole('button', { name: 'Link copied' });
