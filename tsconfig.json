@@ -1,7 +1,12 @@
 {
   "compilerOptions": {
     "target": "esnext",
-    "lib": ["dom", "dom.iterable", "webworker", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "webworker",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -21,8 +26,12 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"],
-      "@addons/*": ["./Addons/*"]
+      "@/*": [
+        "./src/*"
+      ],
+      "@addons/*": [
+        "./Addons/*"
+      ]
     }
   },
   "include": [
@@ -31,7 +40,9 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "src/types/**/*.d.ts"
+    "src/types/**/*.d.ts",
+    ".next-journal-recheck/types/**/*.ts",
+    ".next-journal-recheck/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
