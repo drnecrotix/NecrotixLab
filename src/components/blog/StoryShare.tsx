@@ -37,7 +37,7 @@ const WIDTH = 1080;
 const HEIGHT = 1920;
 const STICKER_ZONE = { left: 90, top: 1515, width: 540, height: 125 };
 
-// Show the placement guide in the UI only, never in the exported PNG.
+// Only the dashed placement guide is preview-only; the artwork includes a static CTA.
 const stickerGuide = {
     left: `${100 * STICKER_ZONE.left / WIDTH}%`,
     top: `${100 * STICKER_ZONE.top / HEIGHT}%`,
@@ -61,6 +61,36 @@ function loadStoryPhoto(src: string): Promise<HTMLImageElement> {
     });
 }
 
+const storyLinkLabel = (locale: Props['locale']) => locale === 'bg' ? 'ПРОЧЕТИ ПУБЛИКАЦИЯТА' : 'READ THE ARTICLE';
+
+function softenLowerHalf(ctx: CanvasRenderingContext2D) {
+    // Scale a small copy back up for a smooth blur, including on browsers without Canvas filters.
+    const soft = document.createElement('canvas');
+    soft.width = 36;
+    soft.height = 64;
+    const small = soft.getContext('2d');
+    const layer = document.createElement('canvas');
+    layer.width = WIDTH;
+    layer.height = HEIGHT;
+    const blur = layer.getContext('2d');
+    if (!small || !blur) return;
+
+    small.imageSmoothingQuality = 'high';
+    small.drawImage(ctx.canvas, 0, 0, soft.width, soft.height);
+    blur.imageSmoothingQuality = 'high';
+    if ('filter' in blur) blur.filter = 'blur(14px)';
+    blur.drawImage(soft, -26, -26, WIDTH + 52, HEIGHT + 52);
+    if ('filter' in blur) blur.filter = 'none';
+    blur.globalCompositeOperation = 'destination-in';
+    const fade = blur.createLinearGradient(0, 0, 0, HEIGHT);
+    fade.addColorStop(0.47, 'rgba(0,0,0,0)');
+    fade.addColorStop(0.59, 'rgba(0,0,0,0.50)');
+    fade.addColorStop(0.76, '#000');
+    blur.fillStyle = fade;
+    blur.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.drawImage(layer, 0, 0);
+}
+
 function drawEditorialStory(ctx: CanvasRenderingContext2D, image: HTMLImageElement, props: Props) {
     // Use the publication image as the entire background, with a centered crop.
     const scale = Math.max(WIDTH / image.naturalWidth, HEIGHT / image.naturalHeight);
@@ -68,12 +98,15 @@ function drawEditorialStory(ctx: CanvasRenderingContext2D, image: HTMLImageEleme
     const height = scale * image.naturalHeight;
     ctx.drawImage(image, (WIDTH - width) / 2, (HEIGHT - height) / 2, width, height);
 
+    softenLowerHalf(ctx);
+
     const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-    gradient.addColorStop(0, 'rgba(8,7,10,0.12)');
-    gradient.addColorStop(0.39, 'rgba(8,7,10,0.20)');
-    gradient.addColorStop(0.53, 'rgba(8,7,10,0.85)');
-    gradient.addColorStop(0.77, 'rgba(8,7,10,0.96)');
-    gradient.addColorStop(1, '#08070a');
+    gradient.addColorStop(0, 'rgba(8,7,10,0.02)');
+    gradient.addColorStop(0.42, 'rgba(8,7,10,0.06)');
+    gradient.addColorStop(0.55, 'rgba(8,7,10,0.35)');
+    gradient.addColorStop(0.70, 'rgba(8,7,10,0.76)');
+    gradient.addColorStop(0.85, 'rgba(8,7,10,0.91)');
+    gradient.addColorStop(1, 'rgba(8,7,10,0.98)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
@@ -108,6 +141,28 @@ function drawEditorialStory(ctx: CanvasRenderingContext2D, image: HTMLImageEleme
     ctx.font = '600 30px sans-serif';
     ctx.fillStyle = '#f1ecef';
     ctx.fillText('NecrotixLab.com', x, siteY, availableWidth);
+
+    const { left, top, width: stickerWidth, height: stickerHeight } = STICKER_ZONE;
+    ctx.fillStyle = 'rgba(15,14,17,0.92)';
+    ctx.beginPath();
+    ctx.roundRect(left + 8, top + 8, stickerWidth - 16, stickerHeight - 16, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#f9f6f7';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.save();
+    ctx.translate(left + 56, top + stickerHeight / 2);
+    ctx.rotate(-Math.PI / 4);
+    for (const center of [-12, 12]) {
+        ctx.beginPath();
+        ctx.roundRect(center - 14, -9, 28, 18, 8);
+        ctx.stroke();
+    }
+    ctx.restore();
+    ctx.font = '650 40px sans-serif';
+    ctx.fillStyle = '#fffdfb';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(storyLinkLabel(props.locale), left + 103, top + stickerHeight / 2, stickerWidth - 130);
 }
 
 async function drawClassicStory(ctx: CanvasRenderingContext2D, props: Props, layout: Exclude<StoryLayout, 'editorial'>) {
@@ -192,7 +247,7 @@ export function StoryShare(props: Props & { onClose?: () => void }) {
     const dialog = useRef<HTMLDialogElement>(null);
     const [layout, setLayout] = useState<StoryLayout>('photo');
     const [open, setOpen] = useState(false);
-    const [ready, setReady] = useState<{ file: File; url: string } | null>(null);
+    const [ready, setReady] = useState<{ file: File; url: string; articleUrl: string } | null>(null);
     const [error, setError] = useState('');
     const [sharing, setSharing] = useState(false);
     const [linkCopied, setLinkCopied] = useState(false);
@@ -221,7 +276,7 @@ export function StoryShare(props: Props & { onClose?: () => void }) {
         void makeStory({ title, excerpt, text, html, image, author, locale }, layout).then((blob) => {
             if (cancelled) return;
             url = URL.createObjectURL(blob);
-            setReady({ file: new File([blob], 'necrotixlab-story.png', { type: 'image/png' }), url });
+            setReady({ file: new File([blob], 'necrotixlab-story.png', { type: 'image/png' }), url, articleUrl: window.location.href });
         }).catch(() => {
             if (!cancelled) setError(locale === 'bg'
                 ? 'Изображението не може да бъде подготвено. Опитай отново или сподели линка.'
@@ -255,7 +310,7 @@ export function StoryShare(props: Props & { onClose?: () => void }) {
 
     const copyStickerLink = async () => {
         try {
-            await navigator.clipboard.writeText(window.location.href);
+            await navigator.clipboard.writeText(ready?.articleUrl ?? window.location.href);
             setLinkCopied(true);
         } catch {
             setError(bg ? 'Копирай адреса от браузъра.' : 'Copy the address from your browser.');
@@ -293,10 +348,10 @@ export function StoryShare(props: Props & { onClose?: () => void }) {
                 <div className="text-center">
                     <div className="relative inline-block max-w-full align-middle">
                         <img src={ready.url} alt={bg ? 'Преглед на стори картичката' : 'Story card preview'} width={WIDTH} height={HEIGHT} className="block max-h-[48dvh] w-auto max-w-full rounded-lg" />
-                        {layout === 'editorial' && <span data-story-sticker-guide aria-hidden="true" style={stickerGuide} className="pointer-events-none absolute rounded border border-dashed border-white/60" />}
+                        {layout === 'editorial' && <a data-story-sticker-guide href={ready.articleUrl} target="_blank" rel="noopener noreferrer" aria-label={storyLinkLabel(locale)} style={stickerGuide} className="absolute rounded border border-dashed border-white/60 hover:border-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" />}
                     </div>
                     {layout === 'editorial' && <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-muted-foreground">
-                        {bg ? 'Пунктирът е само в прегледа. Сложи стикера с линка там в Instagram.' : 'The dashed outline is preview-only. Place your link sticker there in Instagram.'}
+                        {bg ? 'Линкът работи в прегледа. В Instagram сложи стикера с линка върху надписа в PNG.' : 'The link works in this preview. In Instagram, place your Link sticker over the label in the PNG.'}
                     </p>}
                 </div>
             ) : !error ? <p role="status" className="py-12 text-center">{bg ? 'Подготвяне на картичката…' : 'Preparing your story…'}</p> : null}
