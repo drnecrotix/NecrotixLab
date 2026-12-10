@@ -34,9 +34,11 @@ export function AdminDesktopNavigation({
     const pathname = usePathname();
     const appointmentsItem = navGroups.flatMap(([, items]) => [...items]).find(([, href]) => href === '/admin/bookings');
     const activeGroup = activeGroupForPath(pathname, navGroups);
-    const [openGroup, setOpenGroup] = useState<string | null>(() => activeGroup ?? navGroups[0]?.[0] ?? null);
+    const [selection, setSelection] = useState<{ path: string; group: string | null } | null>(null);
+    const openGroup = selection?.path === pathname ? selection.group : activeGroup ?? (pathname === '/admin' ? navGroups[0]?.[0] : null);
+    const setOpenGroup = (group: string | null) => setSelection({ path: pathname, group });
 
-    const linkClass = (active: boolean) => `block min-h-11 rounded-lg border px-3 py-2 text-sm transition-colors ${active ? 'border-foreground/10 bg-foreground/[0.06] font-semibold text-foreground' : 'border-transparent text-muted-foreground hover:border-foreground/10 hover:bg-foreground/[0.05] hover:text-foreground'}`;
+    const linkClass = (active: boolean) => `block min-h-11 rounded-lg border px-3 py-2 text-sm transition-colors ${active ? 'border-violet-500/25 bg-violet-500/10 font-semibold text-violet-800 dark:text-violet-200' : 'border-transparent text-muted-foreground hover:border-foreground/10 hover:bg-foreground/[0.05] hover:text-foreground'}`;
 
     return (
         <aside className="hidden h-dvh max-h-dvh min-h-0 flex-col overflow-hidden border-r border-foreground/10 bg-foreground/[0.015] lg:sticky lg:top-0 lg:flex">
@@ -44,7 +46,7 @@ export function AdminDesktopNavigation({
                 <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                         <p className="truncate text-[10px] uppercase tracking-[0.35em] text-muted-foreground">{siteName}</p>
-                        <h1 className="mt-1.5 text-lg font-semibold">NecrotixLab Admin</h1>
+                        <p className="mt-1 text-base font-semibold">NecrotixLab Admin</p>
                         <p className="mt-1 text-xs text-muted-foreground">{role}</p>
                     </div>
                     <AdminThemeToggle />
@@ -59,12 +61,12 @@ export function AdminDesktopNavigation({
                     {appointmentsItem && <Link href={appointmentsItem[1]} onClick={() => setOpenGroup(null)} aria-current={pathname === appointmentsItem[1] || pathname.startsWith(`${appointmentsItem[1]}/`) ? 'page' : undefined} className={linkClass(pathname === appointmentsItem[1] || pathname.startsWith(`${appointmentsItem[1]}/`))}>{appointmentsItem[0]}</Link>}
 
                     {navGroups.map(([groupLabel, items]) => {
-                        const isOpen = openGroup === groupLabel || (openGroup === null && activeGroup === groupLabel);
+                        const isOpen = openGroup === groupLabel;
                         return (
                             <section key={groupLabel} className="overflow-hidden rounded-xl border border-foreground/10 bg-foreground/[0.012]">
                                 <button
                                     type="button"
-                                    onClick={() => setOpenGroup((current) => current === groupLabel ? '' : groupLabel)}
+                                    onClick={() => setOpenGroup(isOpen ? null : groupLabel)}
                                     className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground transition hover:text-foreground"
                                     aria-expanded={isOpen}
                                 >
