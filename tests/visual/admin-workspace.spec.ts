@@ -4,11 +4,11 @@ const email = process.env.VISUAL_ADMIN_EMAIL;
 const password = process.env.VISUAL_ADMIN_PASSWORD;
 
 async function expectNoOverflow(page: Page) {
-    const overflow = await page.locator('#admin-content').evaluate((main) => Math.max(
+    // Mobile Chromium can update the visual viewport a frame after setViewportSize.
+    await expect.poll(() => page.locator('#admin-content').evaluate((main) => Math.max(
         main.scrollWidth - main.clientWidth,
         document.documentElement.scrollWidth - window.innerWidth,
-    ));
-    expect(overflow).toBeLessThanOrEqual(1);
+    ))).toBeLessThanOrEqual(1);
 }
 
 test('admin workspace reflows and preserves page settings through save', async ({ page, baseURL }, testInfo) => {
