@@ -6,7 +6,7 @@ test('photo-backdrop story exports a readable card with a clickable article link
     test.setTimeout(120_000);
     page.setDefaultTimeout(20_000);
     const prisma = new PrismaClient();
-    const slug = 'journal-story-preview-' + testInfo.workerIndex;
+    const slug = 'journal-story-preview-' + crypto.randomUUID();
     const title = 'The Quiet Between';
     const excerpt = 'Some memories never leave. They only learn to be quiet.';
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
