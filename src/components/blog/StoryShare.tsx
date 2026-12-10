@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
+import { journalHtmlToText } from '@/lib/journal-clipboard';
 
 type Props = { title: string; excerpt: string | null; text: string; html: string; image: string | null; author: string; locale: 'en' | 'bg' };
 
@@ -30,14 +31,86 @@ function lines(ctx: CanvasRenderingContext2D, text: string, width: number, limit
     return visible;
 }
 
-type StoryLayout = 'photo' | 'compact' | 'text';
+type StoryLayout = 'photo' | 'compact' | 'text' | 'editorial';
 
-async function makeStory(props: Props, layout: StoryLayout): Promise<Blob> {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 1920;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Canvas unavailable');
+const WIDTH = 1080;
+const HEIGHT = 1920;
+const STICKER_ZONE = { left: 90, top: 1515, width: 540, height: 125 };
+
+// Show the placement guide in the UI only, never in the exported PNG.
+const stickerGuide = {
+    left: `${100 * STICKER_ZONE.left / WIDTH}%`,
+    top: `${100 * STICKER_ZONE.top / HEIGHT}%`,
+    width: `${100 * STICKER_ZONE.width / WIDTH}%`,
+    height: `${100 * STICKER_ZONE.height / HEIGHT}%`,
+};
+
+function loadStoryPhoto(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.crossOrigin = 'anonymous';
+        const timer = window.setTimeout(() => {
+            image.onload = null;
+            image.onerror = null;
+            image.src = '';
+            reject(new Error('Image timeout'));
+        }, 15000);
+        image.onload = () => { clearTimeout(timer); resolve(image); };
+        image.onerror = () => { clearTimeout(timer); reject(new Error('Image unavailable')); };
+        image.src = src;
+    });
+}
+
+function drawEditorialStory(ctx: CanvasRenderingContext2D, image: HTMLImageElement, props: Props) {
+    // Use the publication image as the entire background, with a centered crop.
+    const scale = Math.max(WIDTH / image.naturalWidth, HEIGHT / image.naturalHeight);
+    const width = scale * image.naturalWidth;
+    const height = scale * image.naturalHeight;
+    ctx.drawImage(image, (WIDTH - width) / 2, (HEIGHT - height) / 2, width, height);
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    gradient.addColorStop(0, 'rgba(8,7,10,0.12)');
+    gradient.addColorStop(0.39, 'rgba(8,7,10,0.20)');
+    gradient.addColorStop(0.53, 'rgba(8,7,10,0.85)');
+    gradient.addColorStop(0.77, 'rgba(8,7,10,0.96)');
+    gradient.addColorStop(1, '#08070a');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    const x = STICKER_ZONE.left;
+    const availableWidth = WIDTH - 2 * x;
+    const quoteValue = (props.excerpt?.trim() || props.text.trim() || journalHtmlToText(props.html))
+        .replace(/\s+/g, ' ')
+        .trim();
+    ctx.textBaseline = 'top';
+    ctx.font = '44px Georgia, serif';
+    const quote = quoteValue ? lines(ctx, quoteValue, availableWidth, 2) : [];
+    const siteY = 1438;
+    const quoteY = siteY - 38 - quote.length * 52;
+    const titleEnd = quote.length ? quoteY - 35 : siteY - 45;
+
+    ctx.font = '78px Georgia, serif';
+    let title = lines(ctx, props.title, availableWidth, 3);
+    let titleStep = 82;
+    if (title.length === 3) {
+        ctx.font = '62px Georgia, serif';
+        title = lines(ctx, props.title, availableWidth, 3);
+        titleStep = 64;
+    }
+    const titleY = titleEnd - title.length * titleStep;
+    ctx.fillStyle = '#fffdfb';
+    title.forEach((value, index) => ctx.fillText(value, x, titleY + index * titleStep, availableWidth));
+
+    ctx.font = '44px Georgia, serif';
+    ctx.fillStyle = '#f1ecef';
+    quote.forEach((value, index) => ctx.fillText(value, x, quoteY + index * 52, availableWidth));
+
+    ctx.font = '600 30px sans-serif';
+    ctx.fillStyle = '#f1ecef';
+    ctx.fillText('NecrotixLab.com', x, siteY, availableWidth);
+}
+
+async function drawClassicStory(ctx: CanvasRenderingContext2D, props: Props, layout: Exclude<StoryLayout, 'editorial'>) {
     ctx.fillStyle = '#0c0a12';
     ctx.fillRect(0, 0, 1080, 1920);
     const glow = ctx.createLinearGradient(0, 0, 1080, 1920);
@@ -52,14 +125,7 @@ async function makeStory(props: Props, layout: StoryLayout): Promise<Blob> {
     const withImage = layout !== 'text' && Boolean(props.image);
     const imageHeight = layout === 'compact' ? 420 : 660;
     if (withImage) {
-        const picture = await new Promise<HTMLImageElement>((resolve, reject) => {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            const timer = window.setTimeout(() => { img.src = ''; reject(new Error('Image timeout')); }, 15000);
-            img.onload = () => { clearTimeout(timer); resolve(img); };
-            img.onerror = () => { clearTimeout(timer); reject(new Error('Image unavailable')); };
-            img.src = props.image!;
-        });
+        const picture = await loadStoryPhoto(props.image!);
         // Contain the full image so existing embedded watermarks are retained.
         const scale = Math.min(900 / picture.naturalWidth, imageHeight / picture.naturalHeight);
         const width = picture.naturalWidth * scale;
@@ -102,12 +168,27 @@ async function makeStory(props: Props, layout: StoryLayout): Promise<Blob> {
     ctx.fillStyle = '#e6ddec';
     ctx.font = '500 32px sans-serif';
     ctx.fillText('NecrotixLab.com', 90, 1720, 900);
+}
+
+async function makeStory(props: Props, layout: StoryLayout): Promise<Blob> {
+    const canvas = document.createElement('canvas');
+    canvas.width = WIDTH;
+    canvas.height = HEIGHT;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable');
+
+    if (layout === 'editorial') {
+        if (!props.image) throw new Error('Image unavailable');
+        drawEditorialStory(ctx, await loadStoryPhoto(props.image), props);
+    } else {
+        await drawClassicStory(ctx, props, layout);
+    }
     return new Promise((resolve, reject) => {
         canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG unavailable')), 'image/png');
     });
 }
 
-export function StoryShare(props: Props) {
+export function StoryShare(props: Props & { onClose?: () => void }) {
     const dialog = useRef<HTMLDialogElement>(null);
     const [layout, setLayout] = useState<StoryLayout>('photo');
     const [open, setOpen] = useState(false);
@@ -125,6 +206,14 @@ export function StoryShare(props: Props) {
         element?.showModal();
         const previous = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
+        return () => {
+            element?.close();
+            document.body.style.overflow = previous;
+        };
+    }, [open]);
+
+    useEffect(() => {
+        if (!open) return;
         let cancelled = false;
         let url: string | undefined;
         setReady(null);
@@ -141,8 +230,6 @@ export function StoryShare(props: Props) {
         return () => {
             cancelled = true;
             if (url) URL.revokeObjectURL(url);
-            element?.close();
-            document.body.style.overflow = previous;
         };
     }, [open, title, excerpt, text, html, image, author, locale, layout]);
 
@@ -166,23 +253,32 @@ export function StoryShare(props: Props) {
         }
     };
 
+    const copyStickerLink = async () => {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            setLinkCopied(true);
+        } catch {
+            setError(bg ? 'Копирай адреса от браузъра.' : 'Copy the address from your browser.');
+        }
+    };
+
     return <>
-        <button type="button" onClick={() => { setReady(null); setError(''); setOpen(true); }} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-fuchsia-500/25 px-3 text-xs text-foreground transition hover:bg-fuchsia-500/10 focus-visible:outline focus-visible:outline-2">
+        <button type="button" onClick={() => { setReady(null); setError(''); setLinkCopied(false); setOpen(true); }} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-fuchsia-500/25 px-3 text-xs text-foreground transition hover:bg-fuchsia-500/10 focus-visible:outline focus-visible:outline-2">
             <ImagePlus aria-hidden="true" className="size-4" />{label}
         </button>
-        <dialog ref={dialog} onCancel={() => setOpen(false)} aria-label={label} className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-2xl border border-foreground/15 bg-background p-5 text-foreground backdrop:bg-black/80" data-watermark-ignore="true">
+        <dialog ref={dialog} onClose={props.onClose} onCancel={() => setOpen(false)} aria-label={label} className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-2xl border border-foreground/15 bg-background p-5 text-foreground backdrop:bg-black/80" data-watermark-ignore="true">
             <div className="mb-4 flex items-center justify-between gap-3">
                 <h2 className="text-lg font-semibold">{label}</h2>
                 <button autoFocus type="button" aria-label={bg ? 'Затвори' : 'Close'} onClick={() => setOpen(false)} className="grid size-11 shrink-0 place-items-center rounded-full border border-foreground/20"><X aria-hidden="true" className="size-5" /></button>
             </div>
-            <fieldset className="mb-5 grid grid-cols-3 gap-2" disabled={sharing}>
+            <fieldset className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4" disabled={sharing}>
                 <legend className="sr-only">{bg ? 'Оформление' : 'Layout'}</legend>
-                {([{ value: 'photo', label: bg ? 'Снимка' : 'Image' }, { value: 'compact', label: bg ? 'Компактно' : 'Compact' }, { value: 'text', label: bg ? 'Текст' : 'Text' }] as const).map((option) => (
+                {([{ value: 'photo', label: bg ? 'Снимка' : 'Image' }, { value: 'compact', label: bg ? 'Компактно' : 'Compact' }, { value: 'editorial', label: bg ? 'Фотофон' : 'Photo backdrop' }, { value: 'text', label: bg ? 'Текст' : 'Text' }] as const).map((option) => (
                     <label key={option.value} className="min-w-0">
                         <input className="peer sr-only" type="radio" name="story-layout" value={option.value} checked={layout === option.value} disabled={option.value !== 'text' && !image} onChange={() => { setReady(null); setError(''); setLayout(option.value); }} />
-                        <span className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-foreground/15 bg-foreground/[0.025] p-2 text-xs text-muted-foreground transition-colors peer-checked:border-fuchsia-400/70 peer-checked:bg-fuchsia-500/10 peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-fuchsia-400 peer-disabled:cursor-not-allowed peer-disabled:opacity-35">
-                            <span aria-hidden="true" className="flex h-12 w-8 flex-col gap-1 rounded border border-current/40 p-1">
-                                {option.value !== 'text' && <span className={option.value === 'photo' ? 'h-5 rounded-sm bg-current opacity-40' : 'h-2.5 rounded-sm bg-current opacity-40'} />}
+                        <span className="flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-foreground/15 bg-foreground/[0.025] p-2 text-center text-xs text-muted-foreground transition-colors peer-checked:border-fuchsia-400/70 peer-checked:bg-fuchsia-500/10 peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-fuchsia-400 peer-disabled:cursor-not-allowed peer-disabled:opacity-35">
+                            <span aria-hidden="true" className={`relative flex h-10 w-6 flex-col gap-0.5 overflow-hidden rounded border border-current/40 p-0.5 ${option.value === 'editorial' ? 'justify-end bg-gradient-to-t from-current/10 to-current/30' : ''}`}>
+                                {option.value !== 'text' && option.value !== 'editorial' && <span className={option.value === 'photo' ? 'h-5 rounded-sm bg-current opacity-40' : 'h-2.5 rounded-sm bg-current opacity-40'} />}
                                 <span className="h-0.5 w-full bg-current opacity-70" />
                                 <span className="h-0.5 w-full bg-current opacity-40" />
                                 <span className="h-0.5 w-2/3 bg-current opacity-40" />
@@ -193,9 +289,19 @@ export function StoryShare(props: Props) {
                     </label>
                 ))}
             </fieldset>
-            {ready ? <img src={ready.url} alt={bg ? 'Преглед на стори картичката' : 'Story card preview'} width={1080} height={1920} className="mx-auto max-h-[48dvh] w-auto max-w-full rounded-lg" /> : !error ? <p role="status" className="py-12 text-center">{bg ? 'Подготвяне на картичката…' : 'Preparing your story…'}</p> : null}
+            {ready ? (
+                <div className="text-center">
+                    <div className="relative inline-block max-w-full align-middle">
+                        <img src={ready.url} alt={bg ? 'Преглед на стори картичката' : 'Story card preview'} width={WIDTH} height={HEIGHT} className="block max-h-[48dvh] w-auto max-w-full rounded-lg" />
+                        {layout === 'editorial' && <span data-story-sticker-guide aria-hidden="true" style={stickerGuide} className="pointer-events-none absolute rounded border border-dashed border-white/60" />}
+                    </div>
+                    {layout === 'editorial' && <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-muted-foreground">
+                        {bg ? 'Пунктирът е само в прегледа. Сложи стикера с линка там в Instagram.' : 'The dashed outline is preview-only. Place your link sticker there in Instagram.'}
+                    </p>}
+                </div>
+            ) : !error ? <p role="status" className="py-12 text-center">{bg ? 'Подготвяне на картичката…' : 'Preparing your story…'}</p> : null}
             {error && <p role="alert" className="mt-3 text-sm text-rose-500">{error}</p>}
-            <button type="button" onClick={() => { void navigator.clipboard.writeText(window.location.href).then(() => setLinkCopied(true)).catch(() => setError(bg ? 'Копирай адреса от браузъра.' : 'Copy the address from your browser.')); }} className="mt-3 min-h-11 text-sm underline">{linkCopied ? (bg ? 'Линкът е копиран' : 'Link copied') : (bg ? 'Копирай линк за стикер' : 'Copy link for sticker')}</button>
+            <button type="button" onClick={() => void copyStickerLink()} className="mt-3 min-h-11 text-sm underline">{linkCopied ? (bg ? 'Линкът е копиран' : 'Link copied') : (bg ? 'Копирай линк за стикер' : 'Copy link for sticker')}</button>
             <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" disabled={!ready || sharing} onClick={() => void share()} className="min-h-11 rounded-lg bg-foreground px-4 text-sm text-background disabled:opacity-40">{bg ? 'Сподели изображението' : 'Share image'}</button>
                 {ready && <a href={ready.url} download="necrotixlab-story.png" className="inline-flex min-h-11 items-center rounded-lg border border-foreground/20 px-4 text-sm">{bg ? 'Изтегли PNG' : 'Download PNG'}</a>}

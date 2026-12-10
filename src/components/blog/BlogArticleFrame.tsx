@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { JournalTextShare } from '@/components/blog/JournalTextShare';
 import { StoryShare } from '@/components/blog/StoryShare';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -90,6 +91,13 @@ export function BlogArticleFrame({
 }) {
     const viewRecordedRef = useRef(false);
     const shareMenuRef = useRef<HTMLDetailsElement>(null);
+
+    function closeShareMenu() {
+        const menu = shareMenuRef.current;
+        if (!menu) return;
+        menu.open = false;
+        menu.querySelector('summary')?.focus({ preventScroll: true });
+    }
 
     useEffect(() => {
         const dismissShareMenu = (event: PointerEvent) => {
@@ -283,11 +291,12 @@ export function BlogArticleFrame({
                                 {copied ? <Check className="size-4" /> : <Share2 className="size-4" />}
                                 {copied ? (activeLocale === 'bg' ? 'Копирано' : 'Copied') : (activeLocale === 'bg' ? 'Сподели' : 'Share')}
                             </summary>
-                            <div className="absolute left-0 top-full z-40 mt-2 grid w-56 gap-2 rounded-xl border border-foreground/15 bg-background p-3 shadow-xl">
+                            <div className="absolute left-1/2 top-full z-40 mt-2 grid w-48 -translate-x-1/2 gap-2 rounded-xl border border-foreground/15 bg-background p-2 shadow-xl sm:left-0 sm:w-56 sm:translate-x-0 sm:p-3">
                                 <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); void sharePublication(); }} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-foreground/5 focus-visible:outline focus-visible:outline-2">
                                     <Share2 aria-hidden="true" className="size-4" />{activeLocale === 'bg' ? 'Сподели линк' : 'Share link'}
                                 </button>
-                                <StoryShare title={displayTitle} excerpt={displayExcerpt} text={displayContent.text ?? ''} html={displayContent.html ?? ''} image={displayContent.featuredImage || featuredImage} author={author} locale={activeLocale} />
+                                <JournalTextShare title={displayTitle} text={displayContent.text ?? ''} html={displayContent.html ?? ''} author={author} poetry={postType === 'POETRY'} locale={activeLocale} onClose={closeShareMenu} />
+                                <StoryShare title={displayTitle} excerpt={displayExcerpt} text={displayContent.text ?? ''} html={displayContent.html ?? ''} image={displayContent.featuredImage || featuredImage} author={author} locale={activeLocale} onClose={closeShareMenu} />
                             </div>
                         </details>
                     </div>
