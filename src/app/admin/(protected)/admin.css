@@ -6,54 +6,57 @@
 .admin-dashboard-enter { animation: admin-enter .45s ease-out both; }
 @keyframes admin-enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .admin-dashboard-enter { animation: none; } }
-.admin-shell .admin-quick-link { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .65rem; border: 1px solid hsl(var(--foreground) / .12); border-radius: .5rem; font-size: .75rem; }
+.admin-shell .admin-quick-link { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .4rem; padding: .4rem .65rem; border: 1px solid hsl(var(--border)); border-radius: .5rem; font-size: .75rem; }
+.admin-shell .admin-quick-link[aria-current="page"] { border-color: #8b5cf6; }
 .admin-shell .admin-quick-link:hover { background: hsl(var(--foreground) / .06); }
-.admin-shell[data-density="compact"] #admin-content { padding: 1.25rem; }
+@media (min-width: 640px) {
+  .admin-shell[data-density="compact"] #admin-content { padding: 1.25rem; }
+}
 .admin-shell[data-density="compact"] :is(td, th) { padding-top: .45rem; padding-bottom: .45rem; }
 .admin-shell[data-density="compact"] nav a { min-height: 2rem; padding-top: .35rem; padding-bottom: .35rem; }
 /* Compatibility layer for legacy CMS views that were authored as dark-only utilities. */
-html:not(.dark) .admin-shell .text-white\/30,
-html:not(.dark) .admin-shell .text-white\/35,
-html:not(.dark) .admin-shell .text-white\/40,
-html:not(.dark) .admin-shell .text-white\/45,
-html:not(.dark) .admin-shell .text-white\/50,
-html:not(.dark) .admin-shell .text-white\/55,
-html:not(.dark) .admin-shell .text-white\/60,
-html:not(.dark) .admin-shell .text-white\/65,
-html:not(.dark) .admin-shell .text-white\/70,
-html:not(.dark) .admin-shell .text-white\/75,
-html:not(.dark) .admin-shell .text-white\/80 {
+html:not(.dark) .admin-shell .text-white\/30:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .text-white\/35:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .text-white\/40:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .text-white\/45:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .text-white\/50:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .text-white\/55:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .text-white\/60:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .text-white\/65:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .text-white\/70:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .text-white\/75:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .text-white\/80:not(.admin-settings-preview *) {
   color: hsl(var(--muted-foreground)) !important;
 }
 
-html:not(.dark) .admin-shell .border-white\/10,
-html:not(.dark) .admin-shell .border-white\/15,
-html:not(.dark) .admin-shell .border-white\/20 {
+html:not(.dark) .admin-shell .border-white\/10:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .border-white\/15:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .border-white\/20:not(.admin-settings-preview *) {
   border-color: hsl(var(--border)) !important;
 }
 
-html:not(.dark) .admin-shell .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
+html:not(.dark) .admin-shell .divide-white\/10:not(.admin-settings-preview *) > :not([hidden]) ~ :not([hidden]) {
   border-color: hsl(var(--border)) !important;
 }
 
-html:not(.dark) .admin-shell .bg-white\/\[0\.02\],
-html:not(.dark) .admin-shell .bg-white\/\[0\.025\],
-html:not(.dark) .admin-shell .bg-white\/\[0\.03\],
-html:not(.dark) .admin-shell .bg-white\/\[0\.04\],
-html:not(.dark) .admin-shell .bg-white\/\[0\.05\],
-html:not(.dark) .admin-shell .bg-white\/5,
-html:not(.dark) .admin-shell .bg-white\/10 {
+html:not(.dark) .admin-shell .bg-white\/\[0\.02\]:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .bg-white\/\[0\.025\]:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .bg-white\/\[0\.03\]:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .bg-white\/\[0\.04\]:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .bg-white\/\[0\.05\]:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .bg-white\/5:not(.admin-settings-preview *),
+html:not(.dark) .admin-shell .bg-white\/10:not(.admin-settings-preview *) {
   background-color: hsl(var(--foreground) / 0.035) !important;
 }
 
-html:not(.dark) .admin-shell .hover\:bg-white\/\[0\.025\]:hover,
-html:not(.dark) .admin-shell .hover\:bg-white\/\[0\.03\]:hover,
-html:not(.dark) .admin-shell .hover\:bg-white\/\[0\.05\]:hover,
-html:not(.dark) .admin-shell .hover\:bg-white\/5:hover {
+html:not(.dark) .admin-shell .hover\:bg-white\/\[0\.025\]:not(.admin-settings-preview *):hover,
+html:not(.dark) .admin-shell .hover\:bg-white\/\[0\.03\]:not(.admin-settings-preview *):hover,
+html:not(.dark) .admin-shell .hover\:bg-white\/\[0\.05\]:not(.admin-settings-preview *):hover,
+html:not(.dark) .admin-shell .hover\:bg-white\/5:not(.admin-settings-preview *):hover {
   background-color: hsl(var(--foreground) / 0.06) !important;
 }
 
-html:not(.dark) .admin-shell .hover\:text-white:hover {
+html:not(.dark) .admin-shell .hover\:text-white:not(.admin-settings-preview *):hover {
   color: hsl(var(--foreground)) !important;
 }
 
@@ -127,7 +130,9 @@ html:not(.dark) .admin-shell select option {
     max-width: 100%;
   }
 
-  .admin-shell [class*="grid-cols-["] {
+  /* Older editors still rely on this legacy stacking rule. The new settings
+     rows define their own responsive grid and do not inherit it. */
+  .admin-shell [class*="grid-cols-["]:not(.admin-settings-access-row) {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
@@ -137,7 +142,7 @@ html:not(.dark) .admin-shell select option {
   }
 
   .admin-shell textarea {
-    min-height: 8rem;
+    min-height: 6rem;
   }
 }
 
@@ -152,4 +157,18 @@ html:not(.dark) .admin-shell select option {
 }
 
 /* Keep visitor columns readable inside their own horizontal scroller. */
-.traffic-visitor-row { grid-template-columns: 105px minmax(220px,1.45fr) minmax(160px,.9fr) 100px 110px minmax(250px,1.25fr); }
+.traffic-visitor-row { grid-template-columns: minmax(95px,.75fr) minmax(170px,1.7fr) minmax(105px,1fr) minmax(82px,.8fr) minmax(80px,.8fr) minmax(138px,1.25fr); }
+@media (max-width: 1023px) {
+  .admin-shell .traffic-visitor-list { min-width: 0; }
+  .admin-shell .traffic-visitor-heading { display: none; }
+  .admin-shell .traffic-visitor-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .85rem; }
+  .traffic-visitor-row .traffic-visitor-page { grid-column: 1 / -1; grid-row: 1; }
+  .traffic-visitor-row .traffic-visitor-page a > span { overflow-wrap: anywhere; white-space: normal; }
+  .traffic-visitor-row [data-traffic-field]::before { content: attr(data-traffic-field); display: block; margin-bottom: .15rem; color: hsl(var(--muted-foreground)); font-weight: 600; }
+  .traffic-visitor-row .traffic-visitor-ip { grid-column: 1 / -1; }
+  .traffic-visitor-row .traffic-visitor-ip button { overflow-wrap: anywhere; white-space: normal; text-align: left; }
+}
+
+@media (max-width: 639px) {
+  .admin-shell .admin-quick-link-desktop { display: none; }
+}

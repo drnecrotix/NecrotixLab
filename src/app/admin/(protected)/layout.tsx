@@ -91,12 +91,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     ] as const).filter(([, items]) => items.length > 0);
 
     return (
-        <div data-lenis-prevent className="admin-shell min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
+        <div data-lenis-prevent className="admin-shell min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
             <a href="#admin-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-background focus:p-3">Skip to content</a>
             <AdminMobileNavigation siteName={siteName} role={session.user.role} dashboardItem={dashboardItem} navGroups={visibleNavGroups} signOutAction={signOutAction} />
             <AdminDesktopNavigation siteName={siteName} role={session.user.role} dashboardItem={dashboardItem} navGroups={visibleNavGroups} signOutAction={signOutAction} />
 
-            <main id="admin-content" className="min-w-0 overflow-x-hidden p-3 sm:p-5 md:p-7 lg:p-9 xl:p-10 [&_button]:max-w-full [&_input]:max-w-full [&_select]:max-w-full [&_textarea]:max-w-full">
+            <main id="admin-content" className="min-w-0 overflow-x-clip p-3 pb-8 sm:p-5 lg:p-7 xl:p-8 [&_button]:max-w-full [&_input]:max-w-full [&_select]:max-w-full [&_textarea]:max-w-full">
                 <AdminWorkspaceHeader groups={visibleNavGroups} />
                 {children}
             </main>

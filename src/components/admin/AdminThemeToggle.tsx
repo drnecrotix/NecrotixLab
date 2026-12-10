@@ -15,7 +15,7 @@ export function AdminThemeToggle() {
         <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex size-9 items-center justify-center rounded-xl border border-foreground/10 bg-foreground/[0.04] text-muted-foreground transition hover:bg-foreground/[0.08] hover:text-foreground"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-foreground/10 bg-foreground/[0.04] text-muted-foreground transition hover:bg-foreground/[0.08] hover:text-foreground"
             aria-label="Toggle light and dark mode"
             title="Toggle theme"
         >
