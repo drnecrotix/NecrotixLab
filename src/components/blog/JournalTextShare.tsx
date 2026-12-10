@@ -11,11 +11,11 @@ type Props = {
     author: string;
     poetry: boolean;
     locale: 'bg' | 'en';
+    onClose: () => void;
 };
 
-export function JournalTextShare({ title, text, html, author, poetry, locale }: Props) {
+export function JournalTextShare({ title, text, html, author, poetry, locale, onClose }: Props) {
     const dialog = useRef<HTMLDialogElement>(null);
-    const trigger = useRef<HTMLButtonElement>(null);
     const headingId = useId();
     const authorId = useId();
     const previewId = useId();
@@ -46,10 +46,10 @@ export function JournalTextShare({ title, text, html, author, poetry, locale }: 
     }
 
     return <>
-        <button ref={trigger} type="button" onClick={open} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-foreground/5 focus-visible:outline focus-visible:outline-2">
+        <button type="button" onClick={open} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-foreground/5 focus-visible:outline focus-visible:outline-2">
             <Clipboard aria-hidden="true" className="size-4 shrink-0" />{label}
         </button>
-        <dialog ref={dialog} onClose={() => trigger.current?.focus()} aria-labelledby={headingId} data-watermark-ignore="true" className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-2xl border border-foreground/15 bg-background p-4 text-foreground backdrop:bg-black/75 sm:p-5">
+        <dialog ref={dialog} onClose={onClose} aria-labelledby={headingId} data-watermark-ignore="true" className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-2xl border border-foreground/15 bg-background p-4 text-foreground backdrop:bg-black/75 sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-3">
                 <h2 id={headingId} className="text-xl font-semibold">{label}</h2>
                 <button autoFocus type="button" aria-label={bg ? 'Затвори' : 'Close'} onClick={() => dialog.current?.close()} className="grid size-11 shrink-0 place-items-center rounded-full border border-foreground/20 focus-visible:outline focus-visible:outline-2">

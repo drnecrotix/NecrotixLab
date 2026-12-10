@@ -92,6 +92,13 @@ export function BlogArticleFrame({
     const viewRecordedRef = useRef(false);
     const shareMenuRef = useRef<HTMLDetailsElement>(null);
 
+    function closeShareMenu() {
+        const menu = shareMenuRef.current;
+        if (!menu) return;
+        menu.open = false;
+        menu.querySelector('summary')?.focus({ preventScroll: true });
+    }
+
     useEffect(() => {
         const dismissShareMenu = (event: PointerEvent) => {
             const menu = shareMenuRef.current;
@@ -288,8 +295,8 @@ export function BlogArticleFrame({
                                 <button type="button" onClick={(event) => { event.currentTarget.closest('details')?.removeAttribute('open'); void sharePublication(); }} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-left text-sm hover:bg-foreground/5 focus-visible:outline focus-visible:outline-2">
                                     <Share2 aria-hidden="true" className="size-4" />{activeLocale === 'bg' ? 'Сподели линк' : 'Share link'}
                                 </button>
-                                <JournalTextShare title={displayTitle} text={displayContent.text ?? ''} html={displayContent.html ?? ''} author={author} poetry={postType === 'POETRY'} locale={activeLocale} />
-                                <StoryShare title={displayTitle} excerpt={displayExcerpt} text={displayContent.text ?? ''} html={displayContent.html ?? ''} image={displayContent.featuredImage || featuredImage} author={author} locale={activeLocale} />
+                                <JournalTextShare title={displayTitle} text={displayContent.text ?? ''} html={displayContent.html ?? ''} author={author} poetry={postType === 'POETRY'} locale={activeLocale} onClose={closeShareMenu} />
+                                <StoryShare title={displayTitle} excerpt={displayExcerpt} text={displayContent.text ?? ''} html={displayContent.html ?? ''} image={displayContent.featuredImage || featuredImage} author={author} locale={activeLocale} onClose={closeShareMenu} />
                             </div>
                         </details>
                     </div>

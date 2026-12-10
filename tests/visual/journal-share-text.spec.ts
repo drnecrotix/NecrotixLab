@@ -34,7 +34,8 @@ test('Journal shares full localized text with a customizable author signature', 
         expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('The still room\n\nFirst verse\nSecond line\n\nAnother stanza.\n\n— Niko');
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();
-        await expect(page.getByRole('button', { name: 'Copy text', exact: true })).toBeFocused();
+        await expect(page.locator('summary').filter({ hasText: /^Share$/ })).toBeFocused();
+        await expect(page.getByRole('button', { name: 'Copy text', exact: true })).toBeHidden();
         await page.getByRole('button', { name: 'bg', exact: true }).click();
         await expect(page.getByRole('heading', { name: 'Тихата стая' })).toBeVisible();
         await page.locator('summary').filter({ hasText: /^Сподели$/ }).click();
