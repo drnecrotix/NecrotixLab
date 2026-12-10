@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Link from 'next/link';
+import { ArrowUpRight, FileText, FolderKanban, Image, Layers, PencilLine } from 'lucide-react';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { AdminHealthSecurityPanel } from '@/components/admin/AdminHealthSecurityPanel';
@@ -52,13 +53,13 @@ export default async function AdminDashboardPage() {
         // the health panel can report the failure instead of claiming success.
     }
 
-    const contentStats: Array<[string, number | null, string]> = [
-        ['Projects', projects, '/admin/projects'],
-        ['Posts', posts, '/admin/blog'],
-        ['Pages', pages, '/admin/pages'],
-        ['Media', media, '/admin/media'],
-        ['Draft posts', drafts, '/admin/blog'],
-    ];
+    const contentStats = [
+        ['Projects', projects, '/admin/projects', FolderKanban],
+        ['Posts', posts, '/admin/blog', FileText],
+        ['Pages', pages, '/admin/pages', Layers],
+        ['Media', media, '/admin/media', Image],
+        ['Draft posts', drafts, '/admin/blog', PencilLine],
+    ] as const;
 
     const updateStatus = readUpdateStatus();
     const currentVersion = installedPortfolioVersion();
@@ -66,10 +67,10 @@ export default async function AdminDashboardPage() {
 
     return (
         <div className="admin-dashboard mx-auto max-w-[1500px] space-y-5">
-            <header className="admin-dashboard-enter flex flex-col gap-5 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-end sm:justify-between sm:p-8">
+            <header className="admin-dashboard-enter flex flex-col gap-4 rounded-2xl border border-border bg-gradient-to-br from-violet-500/[0.09] via-card to-card p-4 sm:flex-row sm:items-end sm:justify-between sm:p-6">
                 <div>
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400">NecrotixLab / Control center</p>
-                    <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">Dashboard</h1>
+                    <p className="text-xs font-semibold tracking-wide text-violet-800 dark:text-violet-200">NecrotixLab / Control center</p>
+                    <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">Dashboard</h1>
                     <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Content, traffic, system health and updates in one workspace.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:justify-end">
@@ -79,20 +80,19 @@ export default async function AdminDashboardPage() {
                 </div>
             </header>
 
-            <section aria-label="Content overview" className="admin-dashboard-enter grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-                {contentStats.map(([label, value, href], index) => (
-                    <Link key={label} href={href} className="group min-w-0 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-cyan-500/50 hover:bg-cyan-500/[0.04]" style={{ animationDelay: `${index * 45}ms` }}>
-                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
-                        <span className="mt-3 block text-3xl font-bold tabular-nums">{value ?? '—'}</span>
-                        <span className="mt-2 block text-xs text-cyan-700 opacity-70 transition-opacity group-hover:opacity-100 dark:text-cyan-300">Open section →</span>
+            <section aria-label="Content overview" className="admin-dashboard-enter grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5 sm:gap-3">
+                {contentStats.map(([label, value, href, Icon], index) => (
+                    <Link key={label} href={href} className="group min-w-0 rounded-xl border border-border bg-card p-3 transition-colors hover:border-violet-500/45 hover:bg-violet-500/[0.05] sm:p-4" style={{ animationDelay: `${index * 45}ms` }}>
+                        <span className="flex items-center justify-between gap-2 text-sm font-medium text-muted-foreground"><span>{label}</span><Icon className="size-4 shrink-0 text-violet-700 dark:text-violet-300" aria-hidden="true" /></span>
+                        <span className="mt-2 flex items-center justify-between gap-2 text-2xl font-semibold tabular-nums">{value ?? '—'} <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-violet-600" /></span>
                     </Link>
                 ))}
             </section>
             {!databaseHealthy && <p className="rounded-xl border border-amber-500/30 p-3 text-xs text-amber-700 dark:text-amber-300">Content totals are unavailable because the database query failed.</p>}
 
             <nav aria-label="Quick actions" className="admin-dashboard-enter flex flex-wrap gap-2">
-                {[['Blog posts', '/admin/blog'], ['Projects', '/admin/projects'], ['Media library', '/admin/media'], ...(canManageAddons ? [['Addons', '/admin/addons'], ...(bookingActive ? [['Reservations', '/admin/bookings']] : []), ['Site health', '/admin/site-health']] : [])].map(([label, href]) => (
-                    <Link key={href} href={href} className="rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-semibold transition-colors hover:border-cyan-500/50 hover:text-cyan-700 dark:hover:text-cyan-300">{label}</Link>
+                {[['Blog posts', '/admin/blog'], ['Projects', '/admin/projects'], ['Media library', '/admin/media'], ['Site settings', '/admin/settings'], ...(canManageAddons ? [['Addons', '/admin/addons'], ...(bookingActive ? [['Reservations', '/admin/bookings']] : []), ['Site health', '/admin/site-health']] : [])].map(([label, href]) => (
+                    <Link key={href} href={href} className="rounded-xl border border-border inline-flex min-h-11 items-center bg-card px-3 py-2 text-sm font-medium transition-colors hover:border-cyan-500/50 hover:text-cyan-700 dark:hover:text-cyan-300">{label}</Link>
                 ))}
             </nav>
 
@@ -107,7 +107,7 @@ export default async function AdminDashboardPage() {
                 />
             </section>
 
-            <section className="admin-dashboard-enter grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]" aria-label="Operations">
+            <section className="admin-dashboard-enter grid items-start gap-4 2xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" aria-label="Operations">
                 <div className="min-w-0">
                     <PortfolioUpdater currentVersion={currentVersion} initialStatus={updateStatus} />
                 </div>

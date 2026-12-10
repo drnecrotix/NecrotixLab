@@ -406,7 +406,7 @@ export function TrafficAnalyticsPanel({
                     <p className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground">Locations</p>
                     <h4 className="mt-1 text-sm font-semibold">Audience locations</h4>
                 </div>
-                <div className="inline-flex rounded-lg border border-foreground/10 bg-background/60 p-0.5">
+                <div className="inline-flex max-w-full flex-wrap rounded-lg border border-foreground/10 bg-background/60 p-0.5">
                     <button
                         type="button"
                         onClick={() => setLocationMode('countries')}
@@ -529,7 +529,7 @@ export function TrafficAnalyticsPanel({
                         type="search"
                         value={activityQuery}
                         onChange={(event) => setActivityQuery(event.target.value)}
-                        placeholder="Search URL, location, IP, ASN or provider…"
+                        placeholder="Search URL, location or IP…"
                         className="h-9 w-full rounded-lg border border-foreground/10 bg-background/60 pl-9 pr-3 text-[11px] outline-none transition placeholder:text-muted-foreground/65 focus:border-foreground/25"
                     />
                 </label>
@@ -552,22 +552,22 @@ export function TrafficAnalyticsPanel({
             </div>
 
             <div className="admin-contained-scroll mt-3 max-h-[360px] overflow-auto overscroll-contain rounded-xl border border-foreground/10 [scrollbar-gutter:stable]">
-                <div className="min-w-[1080px]">
-                    <div className="sticky top-0 z-10 traffic-visitor-row grid gap-3 bg-background/95 px-3 py-2 text-[8px] uppercase tracking-[0.12em] text-muted-foreground backdrop-blur">
+                <div className="traffic-visitor-list lg:min-w-[800px]">
+                    <div className="sticky top-0 z-10 traffic-visitor-heading traffic-visitor-row grid gap-3 bg-background/95 px-3 py-2 text-[8px] uppercase tracking-[0.12em] text-muted-foreground backdrop-blur">
                         <span>Visitor / last visit</span><span>Page / URL</span><span>Location</span><span>Device</span><span>OS</span><span>IP address / details</span>
                     </div>
                     {visibleActivity.length ? visibleActivity.map((item) => (
                         <div
                             key={item.id}
                             className={cn(
-                                'traffic-visitor-row grid items-center gap-3 border-t border-foreground/[0.08] px-3 py-2.5 text-[10px] transition-colors',
+                                'traffic-visitor-row grid items-center gap-3 border-t border-foreground/[0.08] px-3 py-2.5 text-xs transition-colors',
                                 item.isLiveCurrent && 'bg-emerald-500/[0.045]',
                             )}
                         >
-                            <div className="min-w-0"><button type="button" onClick={() => void openActivityDetail(item.id)} className="font-mono text-[10px] underline decoration-dotted underline-offset-4" title="Open visitor details">{item.visitorId}</button><p className="mt-1 whitespace-nowrap text-[9px] text-muted-foreground">{activityTime(item.occurredAt)}</p></div>
-                            <div className="flex min-w-0 items-center gap-2">
+                            <div className="min-w-0" data-traffic-field="Visitor"><button type="button" onClick={() => void openActivityDetail(item.id)} className="font-mono text-xs underline decoration-dotted underline-offset-4" title="Open visitor details">{item.visitorId}</button><p className="mt-1 text-[11px] text-muted-foreground">{activityTime(item.occurredAt)}</p></div>
+                            <div className="traffic-visitor-page flex min-w-0 items-start gap-2">
                                 <Link href={item.path} target="_blank" rel="noreferrer" className="inline-flex min-w-0 flex-1 items-center gap-1.5 hover:underline">
-                                    <span className="truncate font-mono text-[10px]">{item.path}</span><ExternalLink className="size-3 shrink-0 text-muted-foreground" />
+                                    <span className="truncate font-mono text-xs">{item.path}</span><ExternalLink className="size-3 shrink-0 text-muted-foreground" />
                                 </Link>
                                 {item.isLiveCurrent ? (
                                     <span
@@ -578,15 +578,15 @@ export function TrafficAnalyticsPanel({
                                     </span>
                                 ) : null}
                             </div>
-                            <div className="min-w-0">
-                                <p className="truncate">{item.city || 'City unavailable'}</p>
-                                <p className="truncate text-[9px] text-muted-foreground">{item.countryName}</p>
+                            <div className="min-w-0" data-traffic-field="Location">
+                                <p className="break-words">{item.city || 'City unavailable'}</p>
+                                <p className="break-words text-[11px] text-muted-foreground">{item.countryName}</p>
                             </div>
-                            <span className="inline-flex min-w-0 items-center gap-1.5"><DeviceIcon device={item.device} /><span className="truncate">{deviceLabel(item.device)}</span></span>
-                            <span className="truncate text-[10px]" title={item.operatingSystem}>{item.operatingSystem}</span>
-                            <div className="min-w-0">
+                            <div className="min-w-0" data-traffic-field="Device"><span className="inline-flex items-center gap-1.5"><DeviceIcon device={item.device} /><span>{deviceLabel(item.device)}</span></span></div>
+                            <div className="min-w-0 break-words" data-traffic-field="OS">{item.operatingSystem}</div>
+                            <div className="traffic-visitor-ip min-w-0" data-traffic-field="IP address">
                                 {item.ipAddress ? (
-                                    <button type="button" onClick={() => void openActivityDetail(item.id)} className={cn('max-w-full truncate font-mono text-[9px] underline decoration-dotted underline-offset-4 transition hover:text-emerald-600', item.isLiveCurrent && 'font-semibold text-emerald-700 dark:text-emerald-300')} title="Open visitor and network details">
+                                    <button type="button" onClick={() => void openActivityDetail(item.id)} className={cn('max-w-full truncate font-mono text-xs underline decoration-dotted underline-offset-4 transition hover:text-emerald-600', item.isLiveCurrent && 'font-semibold text-emerald-700 dark:text-emerald-300')} title="Open visitor and network details">
                                         {item.ipAddress}
                                     </button>
                                 ) : <span className="text-[9px] text-muted-foreground">{item.ipExpired ? 'Expired after 24h' : 'Unavailable'}</span>}
@@ -611,8 +611,8 @@ export function TrafficAnalyticsPanel({
                     <h3 className="mt-1.5 text-xl font-semibold">{title}</h3>
                     <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">{visibleDescription}</p>
                 </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    <div className="inline-flex rounded-lg border border-foreground/10 bg-background/60 p-0.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <div className="inline-flex max-w-full flex-wrap rounded-lg border border-foreground/10 bg-background/60 p-0.5">
                         {rangeOptions.map((option) => (
                             <button key={option.value} type="button" onClick={() => setRange(option.value)} className={cn('rounded-md px-3 py-1.5 text-[10px] font-medium transition', range === option.value ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>
                                 {option.label}
@@ -640,7 +640,7 @@ export function TrafficAnalyticsPanel({
                         <div className="min-w-0">
                             <p className="text-[9px] uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400">Live now</p>
                             <h4 className="mt-1 text-sm font-semibold">Pages being viewed</h4>
-                            <p className="mt-1 truncate text-[10px] text-muted-foreground">Refreshes automatically from active visitor heartbeats.</p>
+                            <p className="mt-1 text-xs leading-5 text-muted-foreground">Refreshes automatically from active visitor heartbeats.</p>
                         </div>
                         <span className="shrink-0 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[9px] font-semibold text-emerald-600 dark:text-emerald-400">{liveVisitors} online</span>
                     </div>

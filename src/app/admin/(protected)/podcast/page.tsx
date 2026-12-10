@@ -37,7 +37,7 @@ export default async function PodcastAdmin({ searchParams }: { searchParams: Pro
         <div className="grid gap-3 sm:grid-cols-3">{[['Episodes', episodes.length], ['Published / scheduled', episodes.filter(e => e.published).length], ['Drafts', episodes.filter(e => !e.published).length]].map(([label, total]) => <div key={label} className={panel}><p className="text-xs text-muted-foreground">{label}</p><p className="text-2xl font-semibold">{total}</p></div>)}</div>
         <form action={savePodcastSettings} className={panel}>
             <h2 className="text-xl font-semibold">Show settings</h2>
-            <p className="text-sm text-muted-foreground">Page availability: <strong>{access.podcast === 'PUBLIC' ? 'Public' : access.podcast === 'ADMIN_ONLY' ? 'Admin only' : 'Off'}</strong>. <Link href="/admin/settings" className="underline underline-offset-4">Manage in Settings → Page access</Link>.</p>
+            <p className="text-sm text-muted-foreground">Page availability: <strong>{access.podcast === 'PUBLIC' ? 'Public' : access.podcast === 'ADMIN_ONLY' ? 'Admin only' : 'Off'}</strong>. <Link href="/admin/settings?section=access" className="underline underline-offset-4">Manage in Settings → Page availability</Link>.</p>
             <label className="block text-sm font-medium">Page layout<select name="layout" defaultValue={settings.layout} className={field}>
                 <option value="external">Landing page · listen on external platforms</option>
                 <option value="catalog">Episode catalog · keep the site player</option>

@@ -41,18 +41,18 @@ export function AdminMobileNavigation({
         detailsRef.current?.removeAttribute('open');
     }, [pathname]);
 
-    const linkClass = (active: boolean) => `block min-w-0 rounded-xl border px-3 py-2.5 text-sm transition-colors ${active ? 'border-foreground/15 bg-foreground/[0.08] font-semibold text-foreground' : 'border-transparent text-muted-foreground hover:border-foreground/10 hover:bg-foreground/[0.05] hover:text-foreground'}`;
+    const linkClass = (active: boolean) => `block min-h-11 min-w-0 rounded-xl border px-3 py-2.5 text-sm transition-colors ${active ? 'border-foreground/15 bg-foreground/[0.08] font-semibold text-foreground' : 'border-transparent text-muted-foreground hover:border-foreground/10 hover:bg-foreground/[0.05] hover:text-foreground'}`;
 
     return (
-        <header className="sticky top-0 z-50 border-b border-foreground/10 bg-background/95 px-3 py-3 backdrop-blur-xl lg:hidden">
+        <header className="sticky top-0 z-50 border-b border-border bg-background/95 px-3 pb-2 pt-2 backdrop-blur-xl lg:hidden">
             <div className="flex items-center gap-2">
                 <details ref={detailsRef} onKeyDown={(event) => { if (event.key === 'Escape') { closeMenu(); detailsRef.current?.querySelector('summary')?.focus(); } }} className="group min-w-0 flex-1">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl border border-foreground/10 bg-foreground/[0.03] px-4 py-3 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between min-h-11 gap-2 rounded-lg border border-border bg-card px-3 py-1 [&::-webkit-details-marker]:hidden">
                         <div className="min-w-0">
                             <p className="truncate text-base font-semibold">NecrotixLab Admin</p>
-                            <p className="mt-1 truncate text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{siteName} · {role}</p>
+                            <p className="truncate text-xs text-muted-foreground">{siteName} · {role}</p>
                         </div>
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-foreground/10 bg-foreground/[0.04] text-muted-foreground transition group-open:bg-foreground group-open:text-background">
+                        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground transition group-open:bg-violet-500/15">
                             <Menu className="size-5" />
                         </span>
                     </summary>

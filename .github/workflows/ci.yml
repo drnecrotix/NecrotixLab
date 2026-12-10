@@ -196,6 +196,8 @@ jobs:
       AUTH_SECRET: ci-only-auth-secret-not-for-production
       AUTH_TRUST_HOST: true
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      VISUAL_ADMIN_EMAIL: admin-dashboard@example.test
+      VISUAL_ADMIN_PASSWORD: only-for-ephemeral-visual-tests
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -207,12 +209,15 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Deploy migrations to clean CI database
         run: npm run db:deploy
+      - name: Seed isolated visual-test admin
+        run: OWNER_EMAIL="$VISUAL_ADMIN_EMAIL" OWNER_PASSWORD="$VISUAL_ADMIN_PASSWORD" OWNER_NAME="Visual test owner" npm run db:seed
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Run visual smoke tests
         run: |
           if [ "${{ matrix.project }}" = "mobile-small-chromium" ]; then
             npx playwright test tests/visual/public-routes.spec.ts --project=mobile-small-chromium --grep='/tools/(gcode-editor|svg-to-gcode|dxf-inspector|whois|video-download)'
+            npx playwright test tests/visual/admin-workspace.spec.ts --project=mobile-small-chromium
           else
             npx playwright test --project="${{ matrix.project }}"
           fi

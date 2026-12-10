@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { ArrowUpRight, Activity, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Activity, Settings2, ShieldCheck } from 'lucide-react';
 import type { AdminNavGroup } from './AdminMobileNavigation';
 
 export function AdminWorkspaceHeader({ groups }: { groups: readonly AdminNavGroup[] }) {
@@ -20,8 +20,18 @@ export function AdminWorkspaceHeader({ groups }: { groups: readonly AdminNavGrou
         return () => window.removeEventListener('necrotix-admin-preferences', apply);
     }, []);
     const allowed = new Set(groups.flatMap(([, items]) => items.map(([, href]) => href)));
-    return <div className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-foreground/10 pb-4">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted-foreground"><Link href="/admin" className="font-semibold text-foreground">NecrotixLab</Link><span>/</span>{group ? <><span>{group[0]}</span><span>/</span></> : null}<span aria-current="page">{page}</span></nav>
-        <div className="flex items-center gap-2">{allowed.has('/admin/site-health') ? <Link href="/admin/site-health" className="admin-quick-link"><Activity className="size-3.5" />Health</Link> : null}{allowed.has('/admin/security') ? <Link href="/admin/security" className="admin-quick-link"><ShieldCheck className="size-3.5" />Security</Link> : null}<Link href="/" target="_blank" className="admin-quick-link">View site<ArrowUpRight className="size-3.5" /></Link></div>
-    </div>;
+    return (
+        <div className="mx-auto mb-4 flex max-w-[1500px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border pb-3 sm:mb-6">
+            <nav aria-label="Breadcrumb" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                <Link href="/admin" className="font-semibold text-foreground">Dashboard</Link>
+                {group ? <><span aria-hidden="true">/</span><span className="hidden sm:inline">{group[0]}</span><span className="hidden sm:inline" aria-hidden="true">/</span><span aria-current="page" className="break-words text-foreground">{page}</span></> : null}
+            </nav>
+            <nav aria-label="Workspace shortcuts" className="flex flex-wrap items-center gap-1.5">
+                {allowed.has('/admin/settings') ? <Link href="/admin/settings" aria-current={path === '/admin/settings' ? 'page' : undefined} className="admin-quick-link"><Settings2 className="size-3.5" aria-hidden="true" />Settings</Link> : null}
+                {allowed.has('/admin/site-health') ? <Link href="/admin/site-health" className="admin-quick-link admin-quick-link-desktop"><Activity className="size-3.5" aria-hidden="true" />Health</Link> : null}
+                {allowed.has('/admin/security') ? <Link href="/admin/security" className="admin-quick-link admin-quick-link-desktop"><ShieldCheck className="size-3.5" aria-hidden="true" />Security</Link> : null}
+                <Link href="/" target="_blank" rel="noreferrer" className="admin-quick-link">View site<ArrowUpRight className="size-3.5" aria-hidden="true" /></Link>
+            </nav>
+        </div>
+    );
 }

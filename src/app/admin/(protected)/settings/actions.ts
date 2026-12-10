@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma';
 import { PAGE_ACCESS_CONFIG_SLUG, normalizeManagedPageAccessSettings } from '@/lib/page-access';
 import { safeCmsMediaUrl } from '@/lib/sanitize-cms-html';
 import { readContactMessengers } from '@/lib/contact-messengers';
+import { normalizeSettingsSection } from '@/lib/admin-settings-sections';
 import { normalizeGeneralSiteSettings } from '@/lib/site-settings';
 
 function field(form: FormData, key: string, max = 500) {
@@ -37,7 +38,8 @@ async function requireAdministrator() {
 }
 
 export async function updateGeneralSettings(form: FormData) {
-    let destination = '/admin/settings?saved=1';
+    const section = normalizeSettingsSection(form.get('section'));
+    let destination = `/admin/settings?section=${section}&saved=1`;
     try {
         await requireAdministrator();
 
@@ -88,13 +90,13 @@ export async function updateGeneralSettings(form: FormData) {
         revalidatePath('/blog');
         revalidatePath('/admin/settings');
     } catch (error) {
-        destination = `/admin/settings?error=${encodeURIComponent(error instanceof Error ? error.message : 'Unable to save settings.')}`;
+        destination = `/admin/settings?section=${section}&error=${encodeURIComponent(error instanceof Error ? error.message : 'Unable to save settings.')}`;
     }
     redirect(destination);
 }
 
 export async function updatePageAccessSettings(form: FormData) {
-    let destination = '/admin/settings?pageAccessSaved=1';
+    let destination = '/admin/settings?section=access&pageAccessSaved=1';
     try {
         await requireAdministrator();
 
@@ -135,7 +137,7 @@ export async function updatePageAccessSettings(form: FormData) {
         revalidatePath('/sitemap.xml');
         revalidatePath('/admin/settings');
     } catch (error) {
-        destination = `/admin/settings?error=${encodeURIComponent(error instanceof Error ? error.message : 'Unable to save page access settings.')}`;
+        destination = `/admin/settings?section=access&error=${encodeURIComponent(error instanceof Error ? error.message : 'Unable to save page access settings.')}`;
     }
     redirect(destination);
 }
