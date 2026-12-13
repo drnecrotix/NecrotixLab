@@ -1,3 +1,6 @@
+import { getPublicCreator } from '@/lib/creator-profile';
+import { serializeStructuredData } from '@/lib/creator-structured-data';
+import { getPublicSiteUrl } from '@/lib/social-metadata';
 import { getLocale } from 'next-intl/server';
 import { prisma } from '@/lib/prisma';
 import { normalizeHomepageContent } from '@/lib/homepage-content';
@@ -73,15 +76,28 @@ export default async function HomePage() {
     }));
     const partners = homePartnerLogos(homepage.about, journeyConfig?.content, defaultExperienceContent.partnerLogos.map(logo => logo.src));
 
+    const creator = access.wiki ? await getPublicCreator() : null;
+    const homeUrl = new URL('/', getPublicSiteUrl()).href;
+    const websiteSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        '@id': `${homeUrl}#website`,
+        url: homeUrl,
+        name: 'Necrotix Lab',
+        creator: creator ?? undefined,
+    };
     return (
-        <HomeClient
-            content={{ ...homepage, about: { ...homepage.about, partners } }}
-            identity={identity}
-            locale={locale}
-            access={access}
-            aboutJourney={aboutJourney}
-            aboutProjects={aboutProjects}
-            galleryItems={galleryItems}
-        />
+        <>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(websiteSchema) }} />
+            <HomeClient
+                content={{ ...homepage, about: { ...homepage.about, partners } }}
+                identity={identity}
+                locale={locale}
+                access={access}
+                aboutJourney={aboutJourney}
+                aboutProjects={aboutProjects}
+                galleryItems={galleryItems}
+            />
+        </>
     );
 }

@@ -62,6 +62,7 @@ export function BlogArticleFrame({
     typeLabel,
     categoryLabel,
     author,
+    authorProfileUrl,
     publishedAt,
     tags,
     relatedPosts,
@@ -82,6 +83,7 @@ export function BlogArticleFrame({
     typeLabel: string;
     categoryLabel: string;
     author: string;
+    authorProfileUrl?: string;
     publishedAt: string;
     tags: string[];
     relatedPosts: RelatedBlogPost[];
@@ -258,7 +260,9 @@ export function BlogArticleFrame({
                     </AnimatePresence>
 
                     <div className={cn('mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground', isNote && 'justify-center text-center')}>
-                        <span className="font-medium text-foreground">{author}</span>
+                        {authorProfileUrl ? (
+                            <Link href={authorProfileUrl} className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:underline">{author}</Link>
+                        ) : <span className="font-medium text-foreground">{author}</span>}
                         <span aria-hidden="true">·</span>
                         <time dateTime={publishedAt}>{dateLabel}</time>
                         <span aria-hidden="true">·</span>
