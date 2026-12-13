@@ -1,3 +1,6 @@
+import { galleryPhotoSearchPaths } from '@/lib/gallery-photo-indexing.server';
+import { getPublicCreator } from '@/lib/creator-profile';
+import { journalAuthor } from '@/lib/creator-structured-data';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
@@ -65,6 +68,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const socialImageAbsolute = managed
     ? `${siteUrl}/api/gallery/social-image/${encodeURIComponent(item.slug)}`
     : absoluteSocialMediaUrl(socialImage);
+  const selectedPreview = (await galleryPhotoSearchPaths()).get(item.slug);
+  const preview = selectedPreview ? absoluteMediaUrl(selectedPreview) : undefined;
+  const shareImage = preview || socialImageAbsolute;
   const socialAlt = item.isNsfw ? 'NSFW sensitive Gallery work' : item.altText || item.title;
 
   return {
@@ -78,13 +84,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: canonical,
       title,
       description,
-      images: socialImageAbsolute ? [{ url: socialImageAbsolute, alt: socialAlt, ...(managed ? { type: 'image/jpeg' } : {}) }] : undefined,
+      images: shareImage ? [{ url: shareImage, alt: socialAlt, ...(preview ? { type: 'image/webp' } : managed ? { type: 'image/jpeg' } : {}) }] : undefined,
     },
     twitter: {
-      card: socialImageAbsolute ? 'summary_large_image' : 'summary',
+      card: shareImage ? 'summary_large_image' : 'summary',
       title,
       description,
-      images: socialImageAbsolute ? [socialImageAbsolute] : undefined,
+      images: shareImage ? [shareImage] : undefined,
     },
   };
 }
@@ -208,9 +214,14 @@ export default async function GalleryWorkPage({ params }: { params: Promise<{ sl
 
   const { item, siteName, updatedAt } = loaded;
   const canonical = `${siteUrl}${galleryItemHref(item.slug)}`;
-  const images = galleryItemImages(item);
-  const schemaImages = item.isNsfw ? [NSFW_PREVIEW] : images;
+  const storedImages = galleryItemImages(item);
+  const selectedPreview = !item.isNsfw ? (await galleryPhotoSearchPaths()).get(item.slug) : undefined;
+  const images = selectedPreview ? [selectedPreview, ...storedImages.slice(1)] : storedImages;
+  const schemaImages = item.isNsfw ? [NSFW_PREVIEW] : selectedPreview ? [selectedPreview] : storedImages;
   const creator = primaryCreator(item, siteName);
+  const photoCredit = item.creativeType === 'photography' ? item.photographer || item.artist : '';
+  const creatorSchema = (photoCredit ? journalAuthor(photoCredit, await getPublicCreator()) : undefined)
+    || (creator ? { '@type': 'Person', name: creator } : undefined);
   const copyrightHolder = item.copyrightHolder || creator;
   const description = descriptionFor(item);
   const creativeType = galleryCreativeTypeLabel(item.creativeType);
@@ -260,7 +271,7 @@ export default async function GalleryWorkPage({ params }: { params: Promise<{ sl
     name: item.isNsfw ? `${item.title} - NSFW preview` : index === 0 ? item.title : `${item.title} - ${index + 1}`,
     caption: item.isNsfw ? 'Sensitive Gallery work preview' : item.description || item.title,
     representativeOfPage: index === 0,
-    creator: creator ? { '@type': 'Person', name: creator } : undefined,
+    creator: creatorSchema,
     copyrightNotice: copyrightHolder ? `© ${copyrightHolder}` : undefined,
     creditText: creator || undefined,
   }));
@@ -278,8 +289,8 @@ export default async function GalleryWorkPage({ params }: { params: Promise<{ sl
     description,
     url: canonical,
     image: imageObjects.length ? imageObjects : undefined,
-    creator: creator ? { '@type': 'Person', name: creator } : undefined,
-    author: creator ? { '@type': 'Person', name: creator } : undefined,
+    creator: creatorSchema,
+    author: creatorSchema,
     contributor: item.creativeType === 'photography' && item.model ? { '@type': 'Person', name: item.model } : undefined,
     dateCreated: item.dateCreated || undefined,
     dateModified: updatedAt.toISOString(),

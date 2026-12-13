@@ -1,7 +1,8 @@
+import { galleryPhotoSearchPaths } from '@/lib/gallery-photo-indexing.server';
 import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
 import { loadPodcastEpisodes } from '@/lib/podcast-server';
-import { galleryItemHref, galleryItemImages, normalizeGallerySettings } from '@/lib/gallery-settings';
+import { galleryItemHref, normalizeGallerySettings } from '@/lib/gallery-settings';
 import { getManagedPageAccessSettings, isManagedPagePublic } from '@/lib/page-access';
 import { defaultSeoDefaults, normalizeSeoDefaults } from '@/lib/seo-settings';
 import { defaultPersonalWikiContent, normalizePersonalWikiContent, PERSONAL_WIKI_CONFIG_SLUG } from '@/lib/wiki-content';
@@ -9,12 +10,6 @@ import { normalizeWikiArticleContent, WIKI_ARTICLE_PREFIX } from '@/lib/wiki-art
 import { defaultWikiFaqContent, normalizeWikiFaqContent, WIKI_FAQ_CONFIG_SLUG } from '@/lib/wiki-faq';
 
 export const revalidate = 3600;
-
-function absoluteMediaUrl(baseUrl: string, value: string) {
-    if (!value) return '';
-    if (value.startsWith('/')) return `${baseUrl}${value}`;
-    return value;
-}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -52,11 +47,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     if (!seo.sitemapEnabled) return [];
 
-    const galleryImages = gallery.items
-        .filter((item) => item.isVisible && item.isIndexable && !item.isNsfw)
-        .flatMap(galleryItemImages)
-        .map((image) => absoluteMediaUrl(baseUrl, image))
-        .filter(Boolean);
+    const photoPaths = galleryPublic ? await galleryPhotoSearchPaths() : new Map<string, string>();
+    const galleryImages = [...photoPaths.values()].map((path) => `${baseUrl}${path}`);
 
     const podcastPublic = isManagedPagePublic(pageAccess, 'podcast');
     const staticEntries: MetadataRoute.Sitemap = [
@@ -118,7 +110,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             ? gallery.items
                 .filter((item) => item.isVisible && item.isIndexable && item.slug)
                 .map((item) => {
-                    const images = item.isNsfw ? [] : galleryItemImages(item).map((image) => absoluteMediaUrl(baseUrl, image)).filter(Boolean);
+                    const preview = !item.isNsfw && photoPaths.get(item.slug);
+                    const images = preview ? [`${baseUrl}${preview}`] : [];
                     return { url: `${baseUrl}${galleryItemHref(item.slug)}`, lastModified: galleryUpdatedAt, changeFrequency: 'monthly' as const, priority: 0.75, images: images.length ? images : undefined };
                 })
             : [];
