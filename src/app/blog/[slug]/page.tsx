@@ -1,3 +1,5 @@
+import { getPublicCreator } from '@/lib/creator-profile';
+import { journalAuthor, serializeStructuredData } from '@/lib/creator-structured-data';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { getLocale } from 'next-intl/server';
@@ -27,7 +29,7 @@ function isPublicPost(post: { status: string; publishedAt: Date | null }) {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const { slug } = await params;
-    const canonical = `${siteUrl}/blog/${slug}`;
+    const canonical = `${siteUrl}/blog/${encodeURIComponent(slug)}`;
     const [cmsPost, settings, locale] = await Promise.all([
         prisma.post.findUnique({ where: { slug } }),
         prisma.siteSettings.findUnique({ where: { id: 'default' } }),
@@ -160,10 +162,28 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         enabled: watermark.enabled,
         position: 'bottom-right' as const,
     };
+    const author = journalAuthor(cmsPost.authorName, await getPublicCreator());
+    const authorProfileUrl = author && 'url' in author && author.url ? '/wiki' : undefined;
+    const canonical = `${siteUrl}/blog/${encodeURIComponent(cmsPost.slug)}`;
+    const articleSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        '@id': `${canonical}#article`,
+        url: canonical,
+        mainEntityOfPage: canonical,
+        headline: localized.title,
+        description: socialDescription(localized.excerpt) || undefined,
+        inLanguage: localized.translated ? localized.locale : localized.primaryLocale,
+        datePublished: publishedAt,
+        dateModified: cmsPost.updatedAt.toISOString(),
+        image: absoluteSocialMediaUrl(content.featuredImage),
+        author,
+    };
     const isNote = cmsPost.type === 'NOTE';
 
     return (
         <div data-note-publication={isNote ? 'true' : undefined}>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(articleSchema) }} />
             <ContentWatermarkScope
                 settings={articleWatermark}
                 mode="all"
@@ -184,6 +204,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     typeLabel={typeLabel}
                     categoryLabel={categoryLabel}
                     author={cmsPost.authorName}
+                    authorProfileUrl={authorProfileUrl}
                     publishedAt={publishedAt}
                     tags={cmsPost.tags}
                     relatedPosts={relatedPosts}

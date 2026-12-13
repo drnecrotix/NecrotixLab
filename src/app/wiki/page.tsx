@@ -1,3 +1,5 @@
+import { creatorProfilePage, serializeStructuredData } from '@/lib/creator-structured-data';
+import { personFromWiki } from '@/lib/creator-profile';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PersonalWikiPage } from '@/components/wiki/PersonalWikiPage';
@@ -44,36 +46,11 @@ export default async function WikiPage() {
     if (!content.enabled) notFound();
 
     const canonical = `${siteUrl}/wiki`;
-    const description = wikiHtmlToText(content.lead).slice(0, 300);
-    const image = content.portrait || identity.avatar;
-    const absoluteImage = image ? (/^https?:\/\//i.test(image) ? image : `${siteUrl}${image.startsWith('/') ? '' : '/'}${image}`) : undefined;
-    const sameAs = [identity.githubUrl, identity.linkedinUrl, identity.instagramUrl].filter(Boolean);
-    const personSchema = {
-        '@context': 'https://schema.org',
-        '@type': 'Person',
-        '@id': `${canonical}#person`,
-        name: content.title || identity.name,
-        alternateName: content.aliases,
-        url: canonical,
-        description,
-        image: absoluteImage,
-        sameAs,
-        nationality: 'Bulgarian',
-        knowsAbout: ['software development', 'digital design', 'CNC programming', 'rail transport', 'online communities', 'poetry', 'creative technology'],
-    };
-    const profileSchema = {
-        '@context': 'https://schema.org',
-        '@type': 'ProfilePage',
-        '@id': `${canonical}#profile`,
-        url: canonical,
-        name: `${content.title || identity.name} - Personal Wiki`,
-        description,
-        dateModified: page?.updatedAt?.toISOString(),
-        mainEntity: { '@id': `${canonical}#person` },
-    };
+    const person = personFromWiki(content, identity);
+    const profileSchema = creatorProfilePage(canonical, `${person.name} - Personal Wiki`, person, page?.updatedAt?.toISOString());
 
     return <>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([personSchema, profileSchema]).replace(/</g, '\\u003c') }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(profileSchema) }} />
         <PersonalWikiPage content={content} identity={identity} updatedAt={page?.updatedAt ?? null} />
     </>;
 }

@@ -1,3 +1,6 @@
+import { creatorProfilePage, serializeStructuredData } from '@/lib/creator-structured-data';
+import { getPublicCreator } from '@/lib/creator-profile';
+import { getPublicSiteUrl } from '@/lib/social-metadata';
 import { mergeBackgroundEntries } from '@/lib/background-entries';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -29,12 +32,13 @@ export const metadata: Metadata = {
 };
 
 export default async function ResumePage() {
-    const [configPage, entryStatePage, settings, wikiPage, resumePage] = await Promise.all([
+    const [configPage, entryStatePage, settings, wikiPage, resumePage, publicCreator] = await Promise.all([
         prisma.page.findUnique({ where: { slug: EXPERIENCE_CONFIG_SLUG }, select: { content: true } }).catch(() => null),
         prisma.page.findUnique({ where: { slug: ENTRY_STATE_SLUG }, select: { content: true } }).catch(() => null),
         prisma.siteSettings.findUnique({ where: { id: 'default' } }).catch(() => null),
         prisma.page.findUnique({ where: { slug: PERSONAL_WIKI_CONFIG_SLUG }, select: { content: true } }).catch(() => null),
         prisma.page.findUnique({ where: { slug: RESUME_CONFIG_SLUG }, select: { content: true } }).catch(() => null),
+        getPublicCreator(),
     ]);
 
     const resume = normalizeResumeSettings(resumePage?.content);
@@ -53,23 +57,13 @@ export default async function ResumePage() {
     const identity = buildPublicIdentity(settings, homepage.profileImage);
     const wiki = normalizePersonalWikiContent(wikiPage?.content);
 
-    const personSchema = {
-        '@context': 'https://schema.org',
-        '@type': 'ProfilePage',
-        name: `${wiki.title || identity.name} - Career Dossier`,
-        url: '/resume',
-        mainEntity: {
-            '@type': 'Person',
-            name: wiki.title || identity.name,
-            alternateName: wiki.aliases,
-            image: wiki.portrait || identity.avatar || undefined,
-            sameAs: [identity.githubUrl, identity.linkedinUrl, identity.instagramUrl].filter(Boolean),
-        },
-    };
+    const profileSchema = publicCreator ? creatorProfilePage(
+        `${getPublicSiteUrl()}/resume`, `${publicCreator.name} - Career Dossier`, publicCreator,
+    ) : null;
 
     return (
         <>
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
+            {profileSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(profileSchema) }} />}
             <CareerDossierPage identity={identity} wiki={wiki} experience={experience} resume={resume} />
         </>
     );
