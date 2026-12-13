@@ -18,7 +18,7 @@ export function GalleryImage({ retryable = true, ...props }: ImageProps & { retr
         <Image {...props} src={publicPreview && attempt ? `${src}?retry=${attempt}` : props.src} alt={props.alt} key={`${src}:${attempt}`} loader={managed ? ({ src: source, width }) => {
             const url = galleryImageUrl(source, width);
             return attempt ? `${url}&retry=${attempt}` : url;
-        } : undefined} unoptimized={publicPreview || (!managed && /^https?:/.test(src))} onError={(event) => {
+        } : undefined} quality={publicPreview ? undefined : props.quality} unoptimized={publicPreview || (!managed && /^https?:/.test(src))} onError={(event) => {
             setFailed(true);
             reportRuntimeError('resource', { resource: src, code: 'GalleryImageError' });
             props.onError?.(event);

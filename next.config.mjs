@@ -78,6 +78,12 @@ const nextConfig = {
                 ],
             },
             {
+                source: '/uploads/:path*',
+                headers: [
+                    { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet, noimageindex' },
+                ],
+            },
+            {
                 source: '/api/:path*',
                 headers: [
                     { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive, nosnippet' },
