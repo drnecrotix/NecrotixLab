@@ -121,6 +121,7 @@ function emptyItem(order: number): GalleryItemSetting {
     isVisible: true,
     isIndexable: true,
     indexPhotoPreview: false,
+    excludePhotoPreview: false,
     order,
   };
 }
@@ -571,9 +572,17 @@ export function GalleryItemsEditor({ initialItems, categories }: { initialItems:
                   <label className="text-xs text-muted-foreground md:col-span-2">SEO description<textarea rows={4} value={selected.seoDescription} onChange={(event) => update(selectedIndex, { seoDescription: event.target.value })} placeholder="Leave blank to use the short description" className={area} /></label>
                   <div className="md:col-span-2"><MediaPicker value={selected.socialImageUrl} onChange={(url) => update(selectedIndex, { socialImageUrl: url })} label="Optional social / OpenGraph image" initialKind="image" lockKind /></div>
                   {selected.type === 'image' && selected.creativeType === 'photography' && (
-                    <label className="flex items-start gap-3 rounded-xl border border-foreground/10 p-4 text-xs leading-5 text-muted-foreground md:col-span-2">
-                      <input type="checkbox" className="mt-1" checked={selected.indexPhotoPreview} disabled={!selected.isVisible || !selected.isIndexable || selected.isNsfw} onChange={(event) => update(selectedIndex, { indexPhotoPreview: event.target.checked })} />
-                      <span><strong className="block text-foreground/80">Allow the watermarked cover in Google Images</strong>Only enable this for photos you have permission to publish in image search. Requires a public, indexable photo from the Media Library and an enabled pixel watermark. The original and other series images stay excluded.</span>
+                    <label className="space-y-2 rounded-xl border border-foreground/10 p-4 text-xs leading-5 text-muted-foreground md:col-span-2">
+                      <strong className="block text-foreground/80">Watermarked cover in Google Images</strong>
+                      <select className={input} value={selected.excludePhotoPreview ? 'exclude' : selected.indexPhotoPreview ? 'allow' : 'auto'} onChange={(event) => update(selectedIndex, {
+                        indexPhotoPreview: event.target.value === 'allow',
+                        excludePhotoPreview: event.target.value === 'exclude',
+                      })}>
+                        <option value="auto">Automatic (matches your Wiki name or alias)</option>
+                        <option value="exclude">Exclude this photo</option>
+                        <option value="allow">Allow manually (I have publication rights)</option>
+                      </select>
+                      <span className="block">Only public, indexable Media Library photographs with an enabled pixel watermark qualify. The original and other series images stay excluded.</span>
                     </label>
                   )}
                   <div className="md:col-span-2 rounded-xl border border-foreground/10 bg-foreground/[0.02] p-4 text-xs leading-5 text-muted-foreground"><p><strong className="text-foreground/80">Public URL:</strong> /gallery/{selected.slug || 'work'}</p><p className="mt-1"><strong className="text-foreground/80">Search engines:</strong> {selected.isVisible && selected.isIndexable ? 'index/follow + sitemap' : selected.isVisible ? 'noindex/follow' : 'not publicly available'}</p><p className="mt-1"><strong className="text-foreground/80">NSFW:</strong> {selected.isNsfw ? 'thumbnail blurred; full work remains available' : 'off'}</p></div>
