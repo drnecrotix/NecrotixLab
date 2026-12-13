@@ -272,7 +272,7 @@ export function TrafficAnalyticsPanel({
     locationLimit,
     title = 'Traffic overview',
     description = 'See who is online now, what they are viewing, total visits and where visitors come from.',
-    refreshIntervalMs = 10000,
+    refreshIntervalMs = 30000,
 }: {
     showMap?: boolean;
     showActivity?: boolean;

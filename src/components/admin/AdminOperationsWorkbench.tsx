@@ -33,14 +33,18 @@ function StatusIcon({ status, className }: { status: CheckStatus; className?: st
 
 function CheckCard({ check }: { check: OperationalCheck }) {
     return (
-        <article className="rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-4">
-            <div className="flex items-start justify-between gap-3">
+        <article className="min-w-0 rounded-2xl border border-foreground/10 bg-foreground/[0.02] p-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0"><p className="text-[8px] uppercase tracking-[0.16em] text-muted-foreground">{check.category}</p><h3 className="mt-1.5 flex items-center gap-2 text-sm font-semibold"><StatusIcon status={check.status} />{check.label}</h3></div>
-                <span className={cn('max-w-[48%] truncate rounded-full border px-2 py-1 font-mono text-[8px]', tone(check.status))} title={check.summary}>{check.summary}</span>
+                <span className={cn('rounded-full border px-2 py-1 text-xs', tone(check.status))} >{check.status === 'ok' ? 'Passed' : check.status === 'warning' ? 'Needs attention' : 'Problem'}</span>
             </div>
-            <p className="mt-3 text-xs leading-5 text-muted-foreground">{check.detail}</p>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">{check.detail}</p>
+            <details className="group mt-3 rounded-lg border border-border">
+                <summary className="min-h-11 cursor-pointer px-3 py-3 text-xs font-medium">Technical details</summary>
+                <pre className="mx-3 mb-3 max-h-48 overflow-auto whitespace-pre-wrap rounded-md bg-background p-3 text-xs leading-5 [overflow-wrap:anywhere]" tabIndex={0} aria-label={`Technical value: ${check.label}`}>{check.summary}</pre>
+            </details>
             <details className="group mt-4 border-t border-foreground/10 pt-3">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-[10px] font-medium text-muted-foreground hover:text-foreground"><span className="inline-flex items-center gap-1.5"><Wrench className="size-3" /> Resolution guide</span><ChevronDown className="size-3.5 transition group-open:rotate-180" /></summary>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-xs font-medium text-muted-foreground hover:text-foreground"><span className="inline-flex items-center gap-1.5"><Wrench className="size-3" /> Resolution guide</span><ChevronDown className="size-3.5 transition group-open:rotate-180" /></summary>
                 <div className="mt-3 rounded-xl border border-foreground/10 bg-background/45 p-3">
                     <p className="text-[10px] leading-4 text-muted-foreground"><strong className="text-foreground">Impact:</strong> {check.impact}</p>
                     <ol className="mt-2 space-y-1.5 text-[10px] leading-4 text-muted-foreground">{check.resolution.map((step, index) => <li key={step} className="flex gap-2"><span className="font-mono text-foreground/45">{index + 1}.</span><span>{step}</span></li>)}</ol>
@@ -112,7 +116,7 @@ export function AdminOperationsWorkbench({ mode }: { mode: 'health' | 'security'
                 <button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-foreground/10 bg-foreground/[0.04] px-4 text-xs font-semibold transition hover:bg-foreground/[0.08] disabled:opacity-50"><RefreshCw className={cn('size-4', loading && 'animate-spin')} /> Run analysis</button>
             </header>
 
-            {error ? <div className="rounded-xl border border-red-500/20 bg-red-500/[0.05] px-4 py-3 text-xs text-red-600 dark:text-red-300">{error}</div> : null}
+            {error ? <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/[0.05] px-4 py-3 text-xs text-red-600 dark:text-red-300">{error}</div> : null}
 
             <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.025] p-4"><p className="text-[9px] uppercase tracking-[0.16em] text-muted-foreground">Current state</p><div className="mt-3 flex items-center justify-between"><span className="text-xl font-semibold capitalize">{currentStatus || 'Checking'}</span>{currentStatus ? <StatusIcon status={currentStatus} className="size-5" /> : <Loader2 className="size-5 animate-spin text-muted-foreground" />}</div></div>
@@ -125,7 +129,7 @@ export function AdminOperationsWorkbench({ mode }: { mode: 'health' | 'security'
 
             <section>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div><p className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground">Analysis</p><h2 className="mt-1 text-lg font-semibold">{mode === 'health' ? 'Operational checks' : 'Protection layers'}</h2></div><div className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-foreground/10 bg-background/60 p-0.5">{categories.map((value) => <button key={value} type="button" onClick={() => setCategory(value)} className={cn('shrink-0 rounded-md px-2.5 py-1.5 text-[9px] font-medium', category === value ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground')}>{value}</button>)}</div></div>
-                <div className="grid gap-3 lg:grid-cols-2">{visibleChecks.map((entry) => <CheckCard key={entry.id} check={entry} />)}</div>
+                <div className="grid min-w-0 items-start gap-3 xl:grid-cols-2">{visibleChecks.map((entry) => <CheckCard key={entry.id} check={entry} />)}</div>
             </section>
 
             {mode === 'health' ? <OperationalErrorLog logs={logs} clearing={clearing} onClear={() => void clearLogs()} /> : <section className="rounded-2xl border border-foreground/10 bg-foreground/[0.018] p-4 sm:p-5"><div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 size-5 text-emerald-500" /><div><h2 className="text-sm font-semibold">Analysis boundaries</h2><p className="mt-1 text-[10px] leading-5 text-muted-foreground">This panel verifies configured safeguards and current operational signals. It does not label normal visitors as attackers and does not replace edge DDoS protection, a WAF or dependency scanning in CI.</p><a href="https://github.com/drnecrotix/Portfolio/actions" target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-medium underline decoration-dotted underline-offset-4">Open GitHub security and CI results <ExternalLink className="size-3" /></a></div></div></section>}

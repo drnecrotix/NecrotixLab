@@ -1,143 +1,131 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { PAGE_ACCESS_CONFIG_SLUG, normalizeManagedPageAccessSettings } from '@/lib/page-access';
 import { safeCmsMediaUrl } from '@/lib/sanitize-cms-html';
 import { readContactMessengers } from '@/lib/contact-messengers';
-import { normalizeSettingsSection } from '@/lib/admin-settings-sections';
-import { normalizeGeneralSiteSettings } from '@/lib/site-settings';
+import { defaultGeneralSiteSettings } from '@/lib/site-settings';
+import type { SettingsSaveResult } from '@/lib/admin-settings-sections';
+
+class InvalidSetting extends Error {
+    constructor(message: string, readonly field?: string) { super(message); }
+}
 
 function field(form: FormData, key: string, max = 500) {
-    const value = String(form.get(key) ?? '').trim();
-    if (value.length > max) throw new Error(`${key} is too long.`);
+    const input = form.get(key);
+    if (typeof input !== 'string') throw new InvalidSetting('A required field is missing. Reload the page and try again.', key);
+    const value = input.trim();
+    if (value.length > max) throw new InvalidSetting(`Use ${max} characters or fewer.`, key);
     return value;
 }
 
-function urlOrEmpty(value: string) {
+function readUrl(form: FormData, key: string) {
+    const value = field(form, key, 2048);
     if (!value) return '';
-    if (value.length > 2048 || /[\u0000-\u001f\u007f]/.test(value)) throw new Error('Invalid URL.');
-    const parsed = new URL(value);
-    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error('Only HTTP/HTTPS URLs without embedded credentials are allowed.');
-    return parsed.toString();
-}
-
-function validTimezone(value: string) {
-    try { new Intl.DateTimeFormat('en-US', { timeZone: value }).format(); return true; } catch { return false; }
-}
-
-function validEmail(value: string) {
-    return !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
-
-async function requireAdministrator() {
-    const session = await auth();
-    if (!session?.user || !['OWNER', 'ADMIN'].includes(session.user.role)) throw new Error('Forbidden');
-}
-
-export async function updateGeneralSettings(form: FormData) {
-    const section = normalizeSettingsSection(form.get('section'));
-    let destination = `/admin/settings?section=${section}&saved=1`;
     try {
-        await requireAdministrator();
+        const parsed = new URL(value);
+        if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || /[\u0000-\u001f\u007f]/.test(value)) throw new Error();
+        return parsed.toString();
+    } catch { throw new InvalidSetting('Enter an HTTP or HTTPS address without embedded credentials.', key); }
+}
 
-        const siteName = field(form, 'siteName', 120);
-        const siteDescription = field(form, 'siteDescription', 500);
-        const faviconUrl = safeCmsMediaUrl(field(form, 'faviconUrl', 2048));
-        const defaultTheme = field(form, 'defaultTheme', 16) === 'light' ? 'light' : 'dark';
-        const allowDayMode = form.has('allowDayMode');
-        const locale = field(form, 'locale', 20) || 'en';
-        const timezone = field(form, 'timezone', 80) || 'Europe/Sofia';
-        const accentColor = field(form, 'accentColor', 16);
+function readEmail(form: FormData, key: string) {
+    const value = field(form, key, 254);
+    if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) throw new InvalidSetting('Enter a valid email address.', key);
+    return value;
+}
 
-        if (!siteName) throw new Error('Site name is required.');
-        if (!/^[a-zA-Z]{2,3}(?:[-_][a-zA-Z]{2,8})?$/.test(locale)) throw new Error('Locale is invalid.');
-        if (!validTimezone(timezone)) throw new Error('Timezone is invalid.');
-        if (accentColor && !/^#[0-9a-fA-F]{6}$/.test(accentColor)) throw new Error('Accent color must be a 6-digit hex color.');
+async function canManageSettings() {
+    const session = await auth();
+    return session?.user && ['OWNER', 'ADMIN'].includes(session.user.role);
+}
 
-        const email = field(form, 'email', 254);
-        const formRecipientEmail = field(form, 'formRecipientEmail', 254);
-        if (!validEmail(email)) throw new Error('Contact email is invalid.');
-        if (!validEmail(formRecipientEmail)) throw new Error('Contact form recipient email is invalid.');
+function generalPatch(form: FormData) {
+    switch (form.get('section')) {
+        case 'identity': {
+            const siteName = field(form, 'siteName', 120);
+            if (!siteName) throw new InvalidSetting('Enter the site name.', 'siteName');
+            const siteDescription = field(form, 'siteDescription');
+            const favicon = field(form, 'faviconUrl', 2048);
+            const faviconUrl = safeCmsMediaUrl(favicon);
+            if (favicon && !faviconUrl) throw new InvalidSetting('Choose a valid favicon from the media library.', 'faviconUrl');
+            return { siteName, siteDescription, faviconUrl: faviconUrl || null };
+        }
+        case 'appearance': {
+            const defaultTheme = field(form, 'defaultTheme', 16);
+            const accentColor = field(form, 'accentColor', 16);
+            if (defaultTheme !== 'dark' && defaultTheme !== 'light') throw new InvalidSetting('Choose Night or Day.', 'defaultTheme');
+            if (accentColor && !/^#[0-9a-fA-F]{6}$/.test(accentColor)) throw new InvalidSetting('Use a six-digit hex color, such as #d1ff4d.', 'accentColor');
+            return { defaultTheme, allowDayMode: form.has('allowDayMode'), accentColor: accentColor || null };
+        }
+        case 'regional': {
+            const locale = field(form, 'locale', 20).replaceAll('_', '-') || 'en';
+            const timezone = field(form, 'timezone', 80) || 'Europe/Sofia';
+            let canonicalLocale: string;
+            try { canonicalLocale = Intl.getCanonicalLocales(locale)[0]; } catch { throw new InvalidSetting('Enter a locale such as bg or en-GB.', 'locale'); }
+            if (!canonicalLocale) throw new InvalidSetting('Enter a locale such as bg or en-GB.', 'locale');
+            try { new Intl.DateTimeFormat('en', { timeZone: timezone }); } catch { throw new InvalidSetting('Enter a timezone such as Europe/Sofia.', 'timezone'); }
+            return { locale: canonicalLocale, timezone };
+        }
+        case 'contact': {
+            for (const key of ['viberUrl', 'whatsappUrl', 'whatsappUsername']) field(form, key, 2048);
+            let messengers;
+            try { messengers = readContactMessengers(form, defaultGeneralSiteSettings.contactDetails); }
+            catch (error) { throw new InvalidSetting(error instanceof Error ? error.message : 'Check the messaging links.'); }
+            return { contactDetails: { ...messengers, email: readEmail(form, 'email'), formRecipientEmail: readEmail(form, 'formRecipientEmail'), phone: field(form, 'phone', 64), location: field(form, 'location', 160), website: readUrl(form, 'website') } };
+        }
+        case 'social':
+            return { socialLinks: { github: readUrl(form, 'github'), instagram: readUrl(form, 'instagram'), linkedin: readUrl(form, 'linkedin'), twitter: readUrl(form, 'twitter'), discord: readUrl(form, 'discord'), spotify: readUrl(form, 'spotify') } };
+        default:
+            throw new InvalidSetting('Choose a valid settings section.');
+    }
+}
 
-        const socialLinks = {
-            github: urlOrEmpty(field(form, 'github', 2048)), instagram: urlOrEmpty(field(form, 'instagram', 2048)),
-            linkedin: urlOrEmpty(field(form, 'linkedin', 2048)), twitter: urlOrEmpty(field(form, 'twitter', 2048)),
-            discord: urlOrEmpty(field(form, 'discord', 2048)), spotify: urlOrEmpty(field(form, 'spotify', 2048)),
-        };
-        const current = form.has('viberUrl') && form.has('whatsappUrl') && form.has('whatsappUsername')
-            ? null : await prisma.siteSettings.findUnique({ where: { id: 'default' }, select: { contactDetails: true } });
-        const contactDetails = {
-            ...readContactMessengers(form, normalizeGeneralSiteSettings(current).contactDetails),
-            email,
-            formRecipientEmail,
-            phone: field(form, 'phone', 64),
-            location: field(form, 'location', 160),
-            website: urlOrEmpty(field(form, 'website', 2048)),
-        };
+function saveError(error: unknown): SettingsSaveResult {
+    if (error instanceof InvalidSetting) return { status: 'error', message: error.message, field: error.field };
+    console.error('Unable to save admin settings', error);
+    return { status: 'error', message: 'Could not save your changes. Try again.' };
+}
 
-        await prisma.siteSettings.upsert({
-            where: { id: 'default' },
-            create: { id: 'default', siteName, siteDescription, faviconUrl: faviconUrl || null, defaultTheme, allowDayMode, accentColor: accentColor || null, locale, timezone, socialLinks, contactDetails },
-            update: { siteName, siteDescription, faviconUrl: faviconUrl || null, defaultTheme, allowDayMode, accentColor: accentColor || null, locale, timezone, socialLinks, contactDetails },
-        });
-
+export async function updateGeneralSettings(form: FormData): Promise<SettingsSaveResult> {
+    try {
+        if (!await canManageSettings()) return { status: 'error', message: 'You do not have permission to change site settings.' };
+        const data = generalPatch(form);
+        await prisma.siteSettings.upsert({ where: { id: 'default' }, create: { id: 'default', ...data }, update: data });
         revalidatePath('/', 'layout');
         revalidatePath('/contact');
         revalidatePath('/projects');
         revalidatePath('/blog');
         revalidatePath('/admin/settings');
-    } catch (error) {
-        destination = `/admin/settings?section=${section}&error=${encodeURIComponent(error instanceof Error ? error.message : 'Unable to save settings.')}`;
-    }
-    redirect(destination);
+        return { status: 'success', message: 'Settings saved.' };
+    } catch (error) { return saveError(error); }
 }
 
-export async function updatePageAccessSettings(form: FormData) {
-    let destination = '/admin/settings?section=access&pageAccessSaved=1';
+const managedPages = ['wiki', 'blog', 'gallery', 'store', 'projects', 'journey', 'resume', 'podcast'] as const;
+
+export async function updatePageAccessSettings(form: FormData): Promise<SettingsSaveResult> {
     try {
-        await requireAdministrator();
-
-        const content = normalizeManagedPageAccessSettings({
-            wiki: field(form, 'wikiAccess', 20),
-            blog: field(form, 'blogAccess', 20),
-            gallery: field(form, 'galleryAccess', 20),
-            store: field(form, 'storeAccess', 20),
-            projects: field(form, 'projectsAccess', 20),
-            journey: field(form, 'journeyAccess', 20),
-            resume: field(form, 'resumeAccess', 20),
-            podcast: field(form, 'podcastAccess', 20),
-        });
-
+        if (!await canManageSettings()) return { status: 'error', message: 'You do not have permission to change page availability.' };
+        const values = Object.fromEntries(managedPages.map((key) => {
+            const fieldName = `${key}Access`;
+            const value = field(form, fieldName, 20);
+            if (value !== 'PUBLIC' && value !== 'ADMIN_ONLY' && value !== 'DISABLED') throw new InvalidSetting('Select Public, Admin only or Off.', fieldName);
+            return [key, value];
+        }));
+        const content = normalizeManagedPageAccessSettings(values);
         await prisma.page.upsert({
             where: { slug: PAGE_ACCESS_CONFIG_SLUG },
-            create: {
-                slug: PAGE_ACCESS_CONFIG_SLUG,
-                title: 'Page access configuration',
-                status: 'DRAFT',
-                content,
-            },
+            create: { slug: PAGE_ACCESS_CONFIG_SLUG, title: 'Page access configuration', status: 'DRAFT', content },
             update: { content },
         });
-
         revalidatePath('/', 'layout');
-        revalidatePath('/wiki', 'layout');
-        revalidatePath('/blog', 'layout');
-        revalidatePath('/gallery', 'layout');
-        revalidatePath('/store', 'layout');
-        revalidatePath('/projects', 'layout');
-        revalidatePath('/journey', 'layout');
-        revalidatePath('/experience', 'layout');
-        revalidatePath('/resume', 'layout');
-        revalidatePath('/podcast', 'layout');
+        for (const route of ['/wiki', '/blog', '/gallery', '/store', '/projects', '/journey', '/experience', '/resume', '/podcast']) revalidatePath(route, 'layout');
         revalidatePath('/admin/podcast');
         revalidatePath('/api/navigation');
         revalidatePath('/sitemap.xml');
         revalidatePath('/admin/settings');
-    } catch (error) {
-        destination = `/admin/settings?section=access&error=${encodeURIComponent(error instanceof Error ? error.message : 'Unable to save page access settings.')}`;
-    }
-    redirect(destination);
+        return { status: 'success', message: 'Page access saved.' };
+    } catch (error) { return saveError(error); }
 }
