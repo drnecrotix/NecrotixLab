@@ -66,6 +66,7 @@ export type GalleryItemSetting = {
   isVisible: boolean;
   isIndexable: boolean;
   indexPhotoPreview: boolean;
+  excludePhotoPreview: boolean;
   order: number;
 };
 
@@ -479,6 +480,7 @@ function normalizeItems(value: unknown): GalleryItemSetting[] {
       isVisible: raw.isVisible !== false,
       isIndexable: raw.isIndexable !== false,
       indexPhotoPreview: raw.indexPhotoPreview === true,
+      excludePhotoPreview: raw.excludePhotoPreview === true,
       order: Number.isFinite(Number(raw.order)) ? Math.max(0, Math.min(100000, Number(raw.order))) : index,
     };
   }).filter((item) => item.mediaUrl);

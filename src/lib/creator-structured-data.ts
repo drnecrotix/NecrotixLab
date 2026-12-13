@@ -39,11 +39,17 @@ export function creatorPerson({ siteUrl, name, aliases, description, image, prof
 }
 
 type Creator = ReturnType<typeof creatorPerson>;
+export type CreatorNames = Pick<Creator, 'name' | 'alternateName'>;
+
+export function isCreatorByline(name: string, creator: CreatorNames | null) {
+    const key = authorKey(name);
+    return Boolean(key && creator && [creator.name, ...creator.alternateName].some((alias) => authorKey(alias) === key));
+}
 
 export function journalAuthor(name: string, creator: Creator | null) {
     const byline = name.trim();
     if (!byline) return undefined;
-    if (creator && [creator.name, ...creator.alternateName].some((alias) => authorKey(alias) === authorKey(byline))) {
+    if (creator && isCreatorByline(byline, creator)) {
         return { '@type': creator['@type'], '@id': creator['@id'], name: byline, url: creator.url };
     }
     return { '@type': 'Person' as const, name: byline };

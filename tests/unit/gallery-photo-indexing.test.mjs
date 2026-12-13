@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { normalizeGallerySettings } from '../../src/lib/gallery-settings.ts';
+import { isCreatorByline } from '../../src/lib/creator-structured-data.ts';
 import { defaultContentWatermarkSettings } from '../../src/lib/content-watermark.ts';
 import { galleryPhotoPreviewWidth, indexableGalleryPhotoPath } from '../../src/lib/gallery-photo-indexing.ts';
 import { renderWatermarkedWebp } from '../../src/lib/watermarked-image.ts';
@@ -12,7 +13,7 @@ function photo(options = {}) {
     return normalizeGallerySettings({ items: [{ slug: 'test-photo', mediaUrl: sourceUrl, creativeType: 'photography', ...options }] }).items[0];
 }
 
-test('photo image indexing is explicit opt-in and uses a standalone stable preview', () => {
+test('manual photo approvals remain supported without an author match', () => {
     assert.equal(indexableGalleryPhotoPath(photo(), managed), undefined);
     assert.equal(indexableGalleryPhotoPath(photo({ indexPhotoPreview: 'true' }), managed), undefined);
     assert.equal(indexableGalleryPhotoPath(photo({ indexPhotoPreview: true }), managed), '/gallery-photo-preview/test-photo');
@@ -24,6 +25,19 @@ test('hidden, sensitive, non-indexable, non-photo and unmanaged works cannot pub
         assert.equal(indexableGalleryPhotoPath(photo({ ...optedIn, ...change }), managed), undefined);
     }
     assert.equal(indexableGalleryPhotoPath(photo(optedIn), new Set()), undefined);
+});
+
+test('public owner photographs qualify by explicit byline without a manual switch', () => {
+    const matchesOwner = (credit) => isCreatorByline(credit, { name: 'Nikola Stoyanov', alternateName: ['Dr Necrotix', 'Никола Стоянов'] });
+    const path = (fields) => indexableGalleryPhotoPath(photo(fields), managed, matchesOwner);
+    assert.equal(path({ photographer: 'Dr. Necrotix' }), '/gallery-photo-preview/test-photo');
+    assert.equal(path({ artist: 'Никола Стоянов', copyrightHolder: '© Nikola Stoyanov' }), '/gallery-photo-preview/test-photo');
+    for (const fields of [
+        {}, { model: 'Nikola Stoyanov' }, { photographer: 'Guest', artist: 'Nikola Stoyanov' },
+        { photographer: 'Nikola Stoyanov and Guest' }, { photographer: 'Nikola Stoyanov', copyrightHolder: 'Guest' },
+        { photographer: 'Nikola Stoyanov', excludePhotoPreview: true },
+        { indexPhotoPreview: true, excludePhotoPreview: true }, { photographer: 'Nikola Stoyanov', isNsfw: true },
+    ]) assert.equal(path(fields), undefined);
 });
 
 test('preview is a re-encoded WebP with the current watermark in the pixels and no EXIF', async () => {
