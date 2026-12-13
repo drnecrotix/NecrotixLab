@@ -2,6 +2,7 @@
 
 import Image, { type ImageProps } from 'next/image';
 import { useState } from 'react';
+import { galleryPhotoPreviewPrefix } from '@/lib/gallery-photo-indexing';
 import { galleryImageUrl } from '@/lib/gallery-image';
 import { reportRuntimeError } from '@/lib/runtime-errors.client';
 
@@ -12,11 +13,12 @@ export function GalleryImage({ retryable = true, ...props }: ImageProps & { retr
     const [failed, setFailed] = useState(false);
     const src = typeof props.src === 'string' ? props.src : '';
     const managed = src.startsWith('/api/protected-media/');
+    const publicPreview = src.startsWith(galleryPhotoPreviewPrefix);
     return <>
-        <Image {...props} alt={props.alt} key={`${src}:${attempt}`} loader={managed ? ({ src: source, width }) => {
+        <Image {...props} src={publicPreview && attempt ? `${src}?retry=${attempt}` : props.src} alt={props.alt} key={`${src}:${attempt}`} loader={managed ? ({ src: source, width }) => {
             const url = galleryImageUrl(source, width);
             return attempt ? `${url}&retry=${attempt}` : url;
-        } : undefined} unoptimized={!managed && /^https?:/.test(src)} onError={(event) => {
+        } : undefined} unoptimized={publicPreview || (!managed && /^https?:/.test(src))} onError={(event) => {
             setFailed(true);
             reportRuntimeError('resource', { resource: src, code: 'GalleryImageError' });
             props.onError?.(event);

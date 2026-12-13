@@ -1,15 +1,15 @@
+import { galleryPhotoSearchPaths } from '@/lib/gallery-photo-indexing.server';
 import type { Metadata } from 'next';
 import { GalleryPageClient } from '@/components/sections/gallery/GalleryPageClient';
 import { prisma } from '@/lib/prisma';
 import { getLocale } from 'next-intl/server';
 import { CONTENT_WATERMARK_CONFIG_SLUG, normalizeContentWatermarkSettings } from '@/lib/content-watermark';
-import { galleryItemHref, galleryItemImages, normalizeGallerySettings } from '@/lib/gallery-settings';
+import { galleryItemHref, normalizeGallerySettings } from '@/lib/gallery-settings';
 import { getPublicSiteUrl } from '@/lib/social-metadata';
 import { protectGalleryMedia } from '@/lib/blog-media-protection';
 
 export const dynamic = 'force-dynamic';
 const siteUrl = getPublicSiteUrl();
-const NSFW_PREVIEW = '/nsfw-preview.svg';
 
 function absoluteMediaUrl(value: string) {
   if (!value) return '';
@@ -33,7 +33,8 @@ async function loadGallery() {
 export async function generateMetadata(): Promise<Metadata> {
   const { siteName, siteDescription, content: rawContent } = await loadGallery();
   const content = await protectGalleryMedia(rawContent);
-  const firstImage = content.items
+  const photoPaths = await galleryPhotoSearchPaths();
+  const firstImage = photoPaths.values().next().value || content.items
     .filter((item) => item.isVisible && item.type === 'image' && !item.isNsfw)
     .map((item) => item.socialImageUrl || item.mediaUrl)
     .find(Boolean);
@@ -63,11 +64,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function GalleryPage({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
-  const [{ siteName, content: rawContent }, watermarkPage, params, locale] = await Promise.all([
+  const [{ siteName, content: rawContent }, watermarkPage, params, locale, photoPaths] = await Promise.all([
     loadGallery(),
     prisma.page.findUnique({ where: { slug: CONTENT_WATERMARK_CONFIG_SLUG }, select: { content: true } }).catch(() => null),
     searchParams,
     getLocale(),
+    galleryPhotoSearchPaths(),
   ]);
   const content = await protectGalleryMedia(rawContent);
   const watermark = normalizeContentWatermarkSettings(watermarkPage?.content);
@@ -86,7 +88,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
         position: index + 1,
         url: `${siteUrl}${galleryItemHref(item.slug)}`,
         name: item.title,
-        image: (item.isNsfw ? [NSFW_PREVIEW] : galleryItemImages(item)).map(absoluteMediaUrl),
+        image: !item.isNsfw && photoPaths.has(item.slug) ? absoluteMediaUrl(photoPaths.get(item.slug)!) : undefined,
       })),
     },
   };
