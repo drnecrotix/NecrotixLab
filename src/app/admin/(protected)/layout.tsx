@@ -86,7 +86,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             .filter(([, href]) => href !== '/admin/bookings' || bookingActive)
             .filter(([label]) => label !== 'Comments' || canManageSensitiveTools)
             .filter(([label]) => label !== 'Podcast' || ['OWNER', 'ADMIN', 'EDITOR'].includes(session.user.role))
-            .filter(([label]) => !['Site Health', 'Security', 'API & Tokens', 'Audience & traffic', 'Service Requests', 'Appointments', 'Service Pricing', 'Service Tools', 'Service Monitoring', 'Addons'].includes(label) || canManageSensitiveTools)
+            .filter(([label]) => !['Site Health', 'Security', 'API & Tokens', 'Audience & traffic', 'Service Requests', 'Appointments', 'Service Pricing', 'Service Tools', 'Service Monitoring', 'Addons', 'Settings'].includes(label) || canManageSensitiveTools)
             .map(([label, href]) => [href === '/admin/experience' ? journeyPageName : label, href] as const),
     ] as const).filter(([, items]) => items.length > 0);
 

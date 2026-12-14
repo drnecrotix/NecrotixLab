@@ -13,7 +13,9 @@
   .admin-shell[data-density="compact"] #admin-content { padding: 1.25rem; }
 }
 .admin-shell[data-density="compact"] :is(td, th) { padding-top: .45rem; padding-bottom: .45rem; }
-.admin-shell[data-density="compact"] nav a { min-height: 2rem; padding-top: .35rem; padding-bottom: .35rem; }
+@media (min-width: 1024px) {
+  .admin-shell[data-density="compact"] aside nav a { min-height: 2rem; padding-top: .35rem; padding-bottom: .35rem; }
+}
 /* Compatibility layer for legacy CMS views that were authored as dark-only utilities. */
 html:not(.dark) .admin-shell .text-white\/30:not(.admin-settings-preview *),
 html:not(.dark) .admin-shell .text-white\/35:not(.admin-settings-preview *),

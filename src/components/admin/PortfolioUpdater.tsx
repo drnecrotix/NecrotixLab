@@ -243,15 +243,17 @@ export function PortfolioUpdater({ currentVersion, initialStatus }: { currentVer
     const animated = ['checking', 'starting', 'running'].includes(displayStatus.state || '');
     const failed = displayStatus.state === 'error';
     const complete = displayStatus.state === 'success' || displayStatus.state === 'current';
-    const installLabel = isUpdating ? 'Update running…' : isStarting ? 'Starting…' : checkResult?.state === 'available' ? 'Install update' : 'Check update first';
+    const installLabel = isStarting ? 'Starting…' : isUpdating ? 'Update running…' : 'Install update';
     const inferredStage = inferStage(displayStatus);
     const progress = Math.max(0, Math.min(100, inferProgress(displayStatus, inferredStage)));
     const currentStepIndex = stepIndex(inferredStage);
-    const targetVersion = displayStatus.targetVersion || checkResult?.remoteVersion || null;
+    // A completed installer may be awaiting a Passenger restart. Only the
+    // GitHub version check can mark a newer release available to install.
+    const availableVersion = checkResult?.state === 'available' ? checkResult.remoteVersion : undefined;
 
     return (
         <>
-            <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.025] p-5 sm:p-6">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.025] p-4 sm:p-6">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                         <p className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">Portfolio updates</p>
@@ -259,7 +261,7 @@ export function PortfolioUpdater({ currentVersion, initialStatus }: { currentVer
                     </div>
                     <div className="flex flex-wrap gap-2 text-xs">
                         <span className="rounded-lg border border-foreground/10 bg-background/45 px-3 py-2"><span className="text-muted-foreground">Installed </span><strong className="font-mono">v{currentVersion}</strong></span>
-                        {targetVersion && targetVersion !== currentVersion ? <span className="rounded-lg border border-sky-500/20 bg-sky-500/[0.055] px-3 py-2"><span className="text-muted-foreground">Available </span><strong className="font-mono">v{targetVersion}</strong></span> : null}
+                        {availableVersion && availableVersion !== currentVersion ? <span className="rounded-lg border border-sky-500/20 bg-sky-500/[0.055] px-3 py-2"><span className="text-muted-foreground">Available </span><strong className="font-mono">v{availableVersion}</strong></span> : null}
                     </div>
                 </div>
 
@@ -287,19 +289,19 @@ export function PortfolioUpdater({ currentVersion, initialStatus }: { currentVer
                 </div>
 
                 <div className="mt-5">
-                    <div className="flex items-center justify-between gap-3"><p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Update pipeline</p><span className="text-[10px] text-muted-foreground">GitHub main → N0C production</span></div>
-                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Update pipeline</p><span className="text-[10px] text-muted-foreground">GitHub main → N0C production</span></div>
+                    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 min-[1680px]:grid-cols-6">
                         {updateSteps.map((step, index) => {
                             const StepIcon = step.icon;
                             const done = displayStatus.state === 'success' || currentStepIndex > index;
                             const active = isUpdating && currentStepIndex === index;
                             return (
-                                <div key={step.id} className={cn('rounded-xl border px-3 py-3 transition-colors duration-300', done ? 'border-emerald-500/20 bg-emerald-500/[0.035]' : active ? 'border-sky-500/25 bg-sky-500/[0.045]' : 'border-foreground/10 bg-background/35')}>
+                                <div key={step.id} className={cn('min-w-0 rounded-xl border px-3 py-3 transition-colors duration-300', done ? 'border-emerald-500/20 bg-emerald-500/[0.035]' : active ? 'border-sky-500/25 bg-sky-500/[0.045]' : 'border-foreground/10 bg-background/35')}>
                                     <div className="flex items-center justify-between gap-2">
                                         <StepIcon className={cn('size-4', done ? 'text-emerald-500' : active ? 'text-sky-500' : 'text-muted-foreground')} />
                                         {done ? <Check className="size-3.5 text-emerald-500" /> : active ? <Circle className="size-3.5 animate-pulse fill-sky-500/20 text-sky-500" /> : <Circle className="size-3.5 text-foreground/15" />}
                                     </div>
-                                    <p className="mt-2 text-[11px] font-medium">{step.label}</p>
+                                    <p className="mt-2 break-words text-xs font-medium">{step.label}</p>
                                 </div>
                             );
                         })}
@@ -307,8 +309,8 @@ export function PortfolioUpdater({ currentVersion, initialStatus }: { currentVer
                 </div>
 
                 <div className="mt-5 flex flex-col gap-2 border-t border-foreground/10 pt-5 sm:flex-row sm:flex-wrap">
-                    <button type="button" onClick={handleCheck} disabled={isChecking || isUpdating} className="rounded-xl border border-foreground/15 px-4 py-2.5 text-sm font-medium transition hover:bg-foreground/[0.05] disabled:cursor-not-allowed disabled:opacity-40">{isChecking ? 'Checking…' : 'Check for update'}</button>
-                    {isCurrent ? <span aria-disabled="true" className="inline-flex items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400">Up to date</span> : <button type="button" onClick={handleInstall} disabled={!canInstall} className="rounded-xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">{installLabel}</button>}
+                    <button type="button" onClick={handleCheck} disabled={isChecking || isUpdating} className="min-h-11 rounded-xl border border-foreground/15 px-4 py-2.5 text-sm font-medium transition hover:bg-foreground/[0.05] disabled:cursor-not-allowed disabled:opacity-40">{isChecking ? 'Checking…' : 'Check for update'}</button>
+                    {isCurrent ? <span aria-disabled="true" className="inline-flex items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-2.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400">Up to date</span> : (canInstall || isUpdating) ? <button type="button" onClick={handleInstall} disabled={!canInstall} className="min-h-11 rounded-xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">{installLabel}</button> : null}
                 </div>
             </div>
 

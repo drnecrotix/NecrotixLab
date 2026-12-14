@@ -91,35 +91,35 @@ export default async function AdminDashboardPage() {
             {!databaseHealthy && <p className="rounded-xl border border-amber-500/30 p-3 text-xs text-amber-700 dark:text-amber-300">Content totals are unavailable because the database query failed.</p>}
 
             <nav aria-label="Quick actions" className="admin-dashboard-enter flex flex-wrap gap-2">
-                {[['Blog posts', '/admin/blog'], ['Projects', '/admin/projects'], ['Media library', '/admin/media'], ['Site settings', '/admin/settings'], ...(canManageAddons ? [['Addons', '/admin/addons'], ...(bookingActive ? [['Reservations', '/admin/bookings']] : []), ['Site health', '/admin/site-health']] : [])].map(([label, href]) => (
+                {[['Blog posts', '/admin/blog'], ['Projects', '/admin/projects'], ['Media library', '/admin/media'], ...(canManageAddons ? [['Site settings', '/admin/settings'], ['Addons', '/admin/addons'], ...(bookingActive ? [['Reservations', '/admin/bookings']] : []), ['Site health', '/admin/site-health']] : [])].map(([label, href]) => (
                     <Link key={href} href={href} className="rounded-xl border border-border inline-flex min-h-11 items-center bg-card px-3 py-2 text-sm font-medium transition-colors hover:border-cyan-500/50 hover:text-cyan-700 dark:hover:text-cyan-300">{label}</Link>
                 ))}
             </nav>
 
             <BookingRequestsPanel role={session?.user?.role} />
 
-            <section className="admin-dashboard-enter" aria-label="Traffic">
-                <TrafficAnalyticsPanel
-                    locationLimit={4}
-                    refreshIntervalMs={10000}
-                    title="Traffic overview"
-                    description="See visitors online right now, the pages they are viewing, total visits for the selected period and which countries those visits came from."
-                />
-            </section>
-
-            <section className="admin-dashboard-enter grid items-start gap-4 2xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" aria-label="Operations">
+            <section className="admin-dashboard-enter grid items-start gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" aria-label="Operations">
                 <div className="min-w-0">
                     <PortfolioUpdater currentVersion={currentVersion} initialStatus={updateStatus} />
                 </div>
 
                 <div className="min-w-0 space-y-4">
-                    <AdminHealthSecurityPanel />
+                    {canManageAddons ? <AdminHealthSecurityPanel /> : null}
                     <div className="rounded-2xl border border-border bg-card p-5">
                         <h2 className="text-sm font-semibold">Maintenance</h2>
                         <p className="mt-1 text-xs text-muted-foreground">Clear cached content after a configuration change.</p>
                         <div className="mt-4"><PurgeCacheButton /></div>
                     </div>
                 </div>
+            </section>
+
+            <section className="admin-dashboard-enter" aria-label="Traffic">
+                <TrafficAnalyticsPanel
+                    locationLimit={4}
+                    refreshIntervalMs={30000}
+                    title="Traffic overview"
+                    description="See visitors online right now, the pages they are viewing, total visits for the selected period and which countries those visits came from."
+                />
             </section>
         </div>
     );

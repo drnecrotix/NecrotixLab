@@ -82,7 +82,7 @@ export function normalizeGeneralSiteSettings(value?: {
 
     return {
         siteName: value?.siteName || defaultGeneralSiteSettings.siteName,
-        siteDescription: value?.siteDescription || defaultGeneralSiteSettings.siteDescription,
+        siteDescription: value?.siteDescription ?? defaultGeneralSiteSettings.siteDescription,
         faviconUrl: value?.faviconUrl || defaultGeneralSiteSettings.faviconUrl,
         defaultTheme: value?.defaultTheme === 'light' ? 'light' : 'dark',
         allowDayMode: value?.allowDayMode ?? defaultGeneralSiteSettings.allowDayMode,
