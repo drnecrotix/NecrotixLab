@@ -47,6 +47,8 @@ export function LoadingScreen({ onComplete, onExitStart, duration = 2500 }: Load
         <AnimatePresence mode="wait">
             {isLoading && (
                 <motion.div
+                    aria-hidden="true"
+                    data-home-intro
                     initial={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                     exit={{
                         opacity: 0,
