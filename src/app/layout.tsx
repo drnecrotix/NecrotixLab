@@ -194,7 +194,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                         <SmoothScrollProvider>
                             <PodcastPlaybackProvider>
                                 <ThemeAwareClickSpark>
-                                    <ArcPreloaderWrapper>
+                                    <ArcPreloaderWrapper showHomepageIntro={homepage.showHero}>
                                         <ConditionalNavigation>{children}</ConditionalNavigation>
                                     </ArcPreloaderWrapper>
                                     <TrafficAnalyticsTracker />

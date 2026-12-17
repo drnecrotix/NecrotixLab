@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArcRevealHero, PreloadContext } from "@/components/ui/arc-preloader-hero";
+import { HomepageIntro } from "./HomepageIntro";
 
-export function ArcPreloaderWrapper({ children }: { children: React.ReactNode }) {
+export function ArcPreloaderWrapper({ children, showHomepageIntro }: { children: React.ReactNode; showHomepageIntro: boolean }) {
     const pathname = usePathname();
     const initialPath = useRef(pathname);
     const [hasNavigated, setHasNavigated] = useState(false);
@@ -13,14 +14,12 @@ export function ArcPreloaderWrapper({ children }: { children: React.ReactNode })
         if (pathname !== initialPath.current) setHasNavigated(true);
     }, [pathname]);
 
-    // Render the editorial homepage immediately; retain the reveal on other
-    // initial public loads. When the reveal is
-    // bypassed, still provide an explicit completed preload state so components
-    // using usePreloadState() never remain stuck in the default intro phase.
+    // The homepage keeps its own signature overlay; other public routes keep the arc reveal.
     if (pathname === '/' || pathname.startsWith('/admin') || hasNavigated) {
         return (
             <PreloadContext.Provider value={{ isPreloading: false, phase: 'done' }}>
                 {children}
+                {showHomepageIntro && pathname === '/' && initialPath.current === '/' && !hasNavigated && <HomepageIntro />}
             </PreloadContext.Provider>
         );
     }
